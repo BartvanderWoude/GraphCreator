@@ -68,7 +68,7 @@ export const arrowsLesson: Lesson = {
     },
     {
       title: 'Done',
-      body: 'Evidence and notes are kept in the GraphCreator file, and in GML, DOT and networkx JSON. A dagitty file keeps them only when you include GraphCreator details.',
+      body: 'Evidence and notes are kept in the GraphCreator file, and in GML, DOT and networkx JSON. A DAGitty file keeps them only when you include GraphCreator details.',
     },
   ],
 }

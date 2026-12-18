@@ -136,7 +136,7 @@ function tokenize(text: string): Token[] {
       tokens.push({ kind: 'punct', value: c, line })
       i++
     } else {
-      throw new DagittySyntaxError(line, `"${c}" is not valid dagitty syntax.`)
+      throw new DagittySyntaxError(line, `"${c}" is not valid DAGitty syntax.`)
     }
   }
   tokens.push({ kind: 'eof', value: '', line })
@@ -155,7 +155,7 @@ function edgeDirection(tok: Token): 'forward' | 'backward' {
   if (op === '<->') throw unsupported('bidirected edges')
   if (op === '--') throw unsupported('undirected edges')
   if (/[@o]/.test(op)) throw unsupported('edges with circle marks')
-  throw new DagittySyntaxError(tok.line, `"${op}" is not valid dagitty syntax.`)
+  throw new DagittySyntaxError(tok.line, `"${op}" is not valid DAGitty syntax.`)
 }
 
 interface Attr {
@@ -293,7 +293,7 @@ function parseTokens(tokens: Token[]): Parsed {
       if (!Number.isFinite(x) || !Number.isFinite(y)) {
         throw new DagittySyntaxError(
           attr.line,
-          `pos="${attr.value ?? ''}" is not a valid position; dagitty positions look like pos="1.5,-0.3".`,
+          `pos="${attr.value ?? ''}" is not a valid position; DAGitty positions look like pos="1.5,-0.3".`,
         )
       }
       node.pos = { x: toPx(x), y: toPx(y) }
@@ -537,7 +537,7 @@ export function parseDagitty(text: string): Result<Graph> {
   for (const n of nodes) byName.set(n.name, (byName.get(n.name) ?? 0) + 1)
   const collisions = [...byName].filter(([name, count]) => name && count > 1)
   for (const [name] of collisions) {
-    errors.push({ message: `Two dagitty nodes have the label "${name}".` })
+    errors.push({ message: `Two DAGitty nodes have the label "${name}".` })
   }
 
   const edges: GEdge[] = parsed.edges.map((e, i) => {
@@ -558,7 +558,7 @@ export function parseDagitty(text: string): Result<Graph> {
   if (errors.length > 0) return { ok: false, errors }
 
   const warnings: Issue[] = [...parsed.ignored].map(([key, line]) => ({
-    message: `Ignored dagitty attribute "${key}" (not used by GraphCreator).`,
+    message: `Ignored DAGitty attribute "${key}" (not used by GraphCreator).`,
     line,
   }))
   if (missingPos) {

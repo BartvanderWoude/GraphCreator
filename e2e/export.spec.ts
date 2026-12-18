@@ -128,7 +128,7 @@ test('TikZ shows the code, copies and downloads it', async ({ page }) => {
   await openFile(page, fixture('smoking.dag.yaml'))
   await button(page, 'Export…').click()
   const dialog = exportDialog(page)
-  await choose(page, 'Format', 'TikZ')
+  await choose(page, 'Format', 'LaTeX (TikZ)')
   await expect(dialog.getByRole('img')).toHaveCount(0)
   const code = dialog.getByRole('textbox', { name: 'TikZ code' })
   await expect(code).toHaveValue(
@@ -198,7 +198,7 @@ test('Theme and Legend change the image, and are kept when the dialog reopens', 
   }
   expect(svg).not.toContain('>Adjusted</text>')
 
-  await choose(page, 'Format', 'TikZ')
+  await choose(page, 'Format', 'LaTeX (TikZ)')
   await expect(dialog.getByRole('combobox', { name: 'Theme' })).toHaveCount(0)
   await expect(dialog.getByRole('textbox', { name: 'TikZ code' })).toHaveValue(
     /\{Exposure\};/,
@@ -245,7 +245,7 @@ test('Signs comes from the Display section, not the dialog, and adds the badges 
   const withSigns = await svg()
   expect(withSigns.match(/>\+<\/text>/g)).toHaveLength(1)
   expect(withSigns.match(/>±<\/text>/g)).toHaveLength(2)
-  await choose(page, 'Format', 'TikZ')
+  await choose(page, 'Format', 'LaTeX (TikZ)')
   await expect(tikz).toHaveValue(/\{\$\\pm\$\}/)
   await page.keyboard.press('Escape')
   await expect(dialog).toHaveCount(0)

@@ -70,7 +70,7 @@ export function OpenDialog({
         <DialogHeader>
           <DialogTitle>Open a graph</DialogTitle>
           <DialogDescription>
-            Paste GraphCreator, dagitty, GML, DOT or networkx JSON code, or open
+            Paste GraphCreator, DAGitty, GML, DOT or networkx JSON code, or open
             a file. Opening replaces the current graph.
           </DialogDescription>
         </DialogHeader>

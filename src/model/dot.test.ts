@@ -414,7 +414,7 @@ describe('round trip', () => {
       return result.ok
     })
 
-  it('covers the valid YAML and dagitty fixtures', () => {
+  it('covers the valid YAML and DAGitty fixtures', () => {
     expect(valid).toContain('smoking.dag.yaml')
     expect(valid).toContain('quoted-names.dagitty.txt')
     expect(valid).toContain('analysis/m-bias.dagitty.txt')

@@ -90,7 +90,7 @@ describe('files lesson', () => {
     expect(after({ kind: 'code-downloaded', format: 'dagitty' })).toBe(false)
   })
 
-  it('step 3 needs a dagitty copy or download', () => {
+  it('step 3 needs a DAGitty copy or download', () => {
     const start = startOf(3)
     const after = (e: LessonEvent) => done(3, withEvent(start, e))
     expect(after({ kind: 'code-downloaded', format: 'dagitty' })).toBe(true)

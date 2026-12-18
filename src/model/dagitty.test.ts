@@ -249,7 +249,7 @@ describe('parseDagitty syntax', () => {
 
   it('rejects tokens the grammar does not allow, naming the line', () => {
     expect(firstError('dag {\na -> b\nc % d\n}')).toEqual({
-      message: 'Line 3: "%" is not valid dagitty syntax.',
+      message: 'Line 3: "%" is not valid DAGitty syntax.',
       line: 3,
     })
     expect(firstError('dag {\na -> b c\n}')).toEqual({
@@ -269,7 +269,7 @@ describe('parseDagitty syntax', () => {
       line: 2,
     })
     expect(firstError('a > b')).toEqual({
-      message: 'Line 1: ">" is not valid dagitty syntax.',
+      message: 'Line 1: ">" is not valid DAGitty syntax.',
       line: 1,
     })
     expect(firstError('dag {\n"open\n}')).toEqual({
@@ -283,7 +283,7 @@ describe('parseDagitty syntax', () => {
     })
     expect(firstError('a [pos="1"]')).toEqual({
       message:
-        'Line 1: pos="1" is not a valid position; dagitty positions look like pos="1.5,-0.3".',
+        'Line 1: pos="1" is not a valid position; DAGitty positions look like pos="1.5,-0.3".',
       line: 1,
     })
     expect(firstError('a [label]')).toEqual({
@@ -338,9 +338,9 @@ describe('parseDagitty syntax', () => {
       ),
     )
     expect(messages(warnings).filter((m) => m.startsWith('Ignored'))).toEqual([
-      'Ignored dagitty attribute "beta" (not used by GraphCreator).',
-      'Ignored dagitty attribute "color" (not used by GraphCreator).',
-      'Ignored dagitty attribute "pos" (not used by GraphCreator).',
+      'Ignored DAGitty attribute "beta" (not used by GraphCreator).',
+      'Ignored DAGitty attribute "color" (not used by GraphCreator).',
+      'Ignored DAGitty attribute "pos" (not used by GraphCreator).',
     ])
     expect(warnings[0].line).toBe(2)
   })
@@ -362,7 +362,7 @@ describe('parseDagitty syntax', () => {
         ),
       ),
     ).toEqual([
-      'Two dagitty nodes have the label "Age".',
+      'Two DAGitty nodes have the label "Age".',
       'A node has no name.',
     ])
   })
@@ -378,7 +378,7 @@ describe('parseDagitty syntax', () => {
     ])
   })
 
-  it('parses real dagitty output with edge attributes (Didelez et al., 2010)', () => {
+  it('parses real DAGitty output with edge attributes (Didelez et al., 2010)', () => {
     const text = `dag {
 Age [adjusted,pos="-1.973,-0.123"]
 HRT [exposure,pos="-0.536,-0.016"]
@@ -411,7 +411,7 @@ Thist -> TCI
     ])
     expect(graph.edges).toHaveLength(11)
     expect(warnings[0]).toEqual({
-      message: 'Ignored dagitty attribute "pos" (not used by GraphCreator).',
+      message: 'Ignored DAGitty attribute "pos" (not used by GraphCreator).',
       line: 11,
     })
   })
@@ -443,7 +443,7 @@ describe('toDagittyIds', () => {
     expect(ids('')).toEqual(['node_2'])
   })
 
-  it('never uses graph or node, which dagitty refuses as variable names', () => {
+  it('never uses graph or node, which DAGitty refuses as variable names', () => {
     expect(ids('graph', 'node', 'Node', 'node_2')).toEqual([
       'graph_2',
       'node_2',
@@ -624,7 +624,7 @@ describe('round trip', () => {
     const result = parseDagitty(
       'dag {\nA [pos="0.1,0.1"]\nB [pos="0.7,0.1"]\nC [pos="0.1,0.9"]\nA -> B\n}',
     )
-    if (!result.ok) throw new Error('expected the dagitty text to parse')
+    if (!result.ok) throw new Error('expected the DAGitty text to parse')
     const [a, b, c] = result.value.nodes
     expect(b.pos.x - a.pos.x).toBeCloseTo(SPREAD_TO_PX, 3)
     expect(b.pos.y).toBeCloseTo(a.pos.y, 3)
@@ -636,7 +636,7 @@ describe('round trip', () => {
     const result = parseDagitty(
       'dag {\nA [pos="1,1"]\nB [pos="1,1"]\nA -> B\n}',
     )
-    if (!result.ok) throw new Error('expected the dagitty text to parse')
+    if (!result.ok) throw new Error('expected the DAGitty text to parse')
     const [a, b] = result.value.nodes
     expect(a.pos).not.toEqual(b.pos)
     expect(result.warnings.map((w) => w.message)).toContain(OVERLAP_WARNING)
@@ -644,7 +644,7 @@ describe('round trip', () => {
 
   it('keeps positions that do not overlap', () => {
     const result = parseDagitty('dag {\nA [pos="0,0"]\nB [pos="1,0"]\n}')
-    if (!result.ok) throw new Error('expected the dagitty text to parse')
+    if (!result.ok) throw new Error('expected the DAGitty text to parse')
     expect(result.value.nodes.map((n) => n.pos)).toEqual([
       { x: 0, y: 0 },
       { x: 100, y: 0 },
@@ -656,7 +656,7 @@ describe('round trip', () => {
   })
 })
 
-describe('GraphCreator details in dagitty (phase 32)', () => {
+describe('GraphCreator details in DAGitty (phase 32)', () => {
   const smokingDetails = `dag {
 Maternal_smoking [exposure,label="Maternal smoking",pos="0.000,0.000",gc.var_type="categorical",gc.levels="never;former;current",gc.description="Self-reported during pregnancy"]
 Birth_weight [outcome,label="Birth weight",pos="3.000,0.000",gc.var_type="continuous",gc.unit="g"]
@@ -675,7 +675,7 @@ Genetic_factors -> Birth_weight
     expect(toDagitty(smokingGraph(), { details: true })).toBe(smokingDetails)
   })
 
-  it('writes plain dagitty without the option or with details: false', () => {
+  it('writes plain DAGitty without the option or with details: false', () => {
     const plain = toDagitty(smokingGraph())
     expect(plain).not.toContain('gc.')
     expect(toDagitty(smokingGraph(), {})).toBe(plain)
@@ -805,17 +805,17 @@ Genetic_factors -> Birth_weight
     expect(warnings.filter((w) => w.message.startsWith('Ignored'))).toEqual([
       {
         message:
-          'Ignored dagitty attribute "gc.foo" (not used by GraphCreator).',
+          'Ignored DAGitty attribute "gc.foo" (not used by GraphCreator).',
         line: 2,
       },
       {
         message:
-          'Ignored dagitty attribute "gc.note" (not used by GraphCreator).',
+          'Ignored DAGitty attribute "gc.note" (not used by GraphCreator).',
         line: 3,
       },
       {
         message:
-          'Ignored dagitty attribute "gc.unit" (not used by GraphCreator).',
+          'Ignored DAGitty attribute "gc.unit" (not used by GraphCreator).',
         line: 4,
       },
     ])

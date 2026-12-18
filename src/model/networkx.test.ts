@@ -205,7 +205,7 @@ describe('round trip', () => {
     expect(toYaml(graph)).toBe(toYaml(g))
   }
 
-  it('round-trips every valid YAML and dagitty fixture', () => {
+  it('round-trips every valid YAML and DAGitty fixture', () => {
     let count = 0
     for (const [path, text] of Object.entries(yamlFixtures)) {
       if (path.endsWith('/simulation.dag.yaml')) continue

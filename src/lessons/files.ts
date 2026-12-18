@@ -21,17 +21,17 @@ export const filesLesson: Lesson = {
     },
     {
       title: 'Files for other tools',
-      body: 'Save as… writes formats that other tools read: dagitty, GML for DoWhy and networkx, DOT, bnlearn, Tetrad and Mermaid. Each dialog says what its format keeps.',
+      body: 'Save as… writes formats that other tools read: DAGitty, GML for DoWhy and networkx, DOT, bnlearn, Tetrad and Mermaid. Each dialog says what its format keeps.',
       keyIdea:
         'Names become safe ids such as Maternal_smoking, so they can match the column names in your data.',
-      task: 'Open Save as… → dagitty… and copy or download the code.',
+      task: 'Open Save as… → DAGitty… and copy or download the code.',
       check: (ctx) =>
         hasEvent(ctx, 'code-copied', ['dagitty']) ||
         hasEvent(ctx, 'code-downloaded', ['dagitty']),
     },
     {
       title: 'Export a picture',
-      body: 'Export… draws the graph as SVG, PNG, PDF or TikZ, in a light or dark theme. A legend can explain the role colors.',
+      body: 'Export… draws the graph as SVG, PNG, PDF or LaTeX (TikZ), in a light or dark theme. A legend can explain the role colors.',
       task: 'Export the graph as a PDF.',
       check: (ctx) => hasEvent(ctx, 'export-downloaded', ['pdf']),
     },
@@ -49,7 +49,7 @@ export const filesLesson: Lesson = {
     },
     {
       title: 'Done',
-      body: 'Open… reads GraphCreator, dagitty, GML, DOT and networkx JSON, from a file or pasted code. It is not available during a lesson, so your own graph stays safe.',
+      body: 'Open… reads GraphCreator, DAGitty, GML, DOT and networkx JSON, from a file or pasted code. It is not available during a lesson, so your own graph stays safe.',
     },
   ],
 }

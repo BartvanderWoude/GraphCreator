@@ -278,7 +278,7 @@ test('lesson 3: drawing Birth weight → SES is refused, which completes step 5'
   await expectUserGraph(page)
 })
 
-test('lesson 4: Save, Save as… dagitty, Export PDF, Share and Ctrl+Z complete their steps', async ({
+test('lesson 4: Save, Save as… DAGitty, Export PDF, Share and Ctrl+Z complete their steps', async ({
   page,
 }) => {
   await startLesson(page, 'Saving, sharing and exporting')
@@ -303,11 +303,11 @@ test('lesson 4: Save, Save as… dagitty, Export PDF, Share and Ctrl+Z complete 
   await expectStep(page, 3, 7, 'Files for other tools')
   await expect(nextButton(page)).toBeDisabled()
   await button(page, 'Save as…').click()
-  await page.getByRole('menuitem', { name: 'dagitty…' }).click()
-  const dagitty = page.getByRole('dialog', { name: 'Save as dagitty' })
+  await page.getByRole('menuitem', { name: 'DAGitty…' }).click()
+  const dagitty = page.getByRole('dialog', { name: 'Save as DAGitty' })
   await dagitty.getByRole('button', { name: 'Copy' }).click()
   await expect(
-    page.getByText('Copied dagitty code to the clipboard.'),
+    page.getByText('Copied DAGitty code to the clipboard.'),
   ).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(dagitty).toHaveCount(0)

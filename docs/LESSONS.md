@@ -121,7 +121,7 @@ edges:
 | 3 | Notes | A note says why you drew the edge, or what is uncertain about it. | | Add a note to the edge, such as Well established. | `note(SES, Maternal smoking)` | |
 | 4 | Missing edges are claims too | There is no edge from Genetic factors to Maternal smoking. That says genes do not affect smoking at all, which is a strong claim. | Draw an edge whenever an effect is plausible; leave it out only when you are confident there is none. | | | Genetic factors: "No edge out" |
 | 5 | No cycles | A DAG has no cycles: following the edges never leads back to where you started. GraphCreator refuses an edge that would close a cycle and says why. | | Try to draw an edge from Birth weight to SES. | `event(edge-refused, cycle)` | Birth weight: "Start here" |
-| 6 | Done | Evidence and notes are kept in the GraphCreator file, and in GML, DOT and networkx JSON. A dagitty file keeps them only when you include GraphCreator details. | | | | |
+| 6 | Done | Evidence and notes are kept in the GraphCreator file, and in GML, DOT and networkx JSON. A DAGitty file keeps them only when you include GraphCreator details. | | | | |
 
 Claims: step 4 is true of the practice graph: there is `no edge(Genetic factors, Maternal smoking)`. Step 5 is true too: `canAddEdge(Birth weight, SES)` returns reason `cycle`.
 
@@ -135,11 +135,11 @@ Practice graph: `src/model/__fixtures__/smoking.dag.yaml`, copied into the lesso
 |---|---|---|---|---|---|---|
 | 1 | Your work stays here | GraphCreator keeps your graph in this browser as you work. Nothing is uploaded. To keep a copy or send it, save a file. | | | | |
 | 2 | Save a GraphCreator file | The GraphCreator file (.dag.yaml) keeps everything: roles, types, levels, evidence and positions. Open… reads it back later. | | Click Save, then Download. | `event(code-downloaded, yaml)` | |
-| 3 | Files for other tools | Save as… writes formats that other tools read: dagitty, GML for DoWhy and networkx, DOT, bnlearn, Tetrad and Mermaid. Each dialog says what its format keeps. | Names become safe ids such as Maternal_smoking, so they can match the column names in your data. | Open Save as… → dagitty… and copy or download the code. | `event(code-copied, dagitty) ∨ event(code-downloaded, dagitty)` | |
-| 4 | Export a picture | Export… draws the graph as SVG, PNG, PDF or TikZ, in a light or dark theme. A legend can explain the role colors. | | Export the graph as a PDF. | `event(export-downloaded, pdf)` | |
+| 3 | Files for other tools | Save as… writes formats that other tools read: DAGitty, GML for DoWhy and networkx, DOT, bnlearn, Tetrad and Mermaid. Each dialog says what its format keeps. | Names become safe ids such as Maternal_smoking, so they can match the column names in your data. | Open Save as… → DAGitty… and copy or download the code. | `event(code-copied, DAGitty) ∨ event(code-downloaded, DAGitty)` | |
+| 4 | Export a picture | Export… draws the graph as SVG, PNG, PDF or LaTeX (TikZ), in a light or dark theme. A legend can explain the role colors. | | Export the graph as a PDF. | `event(export-downloaded, pdf)` | |
 | 5 | Share a link | Share copies a link that holds the whole graph. The graph travels inside the link, not on a server. | | Click Share. | `event(link-copied)` | |
 | 6 | Undo | Every change can be undone with Ctrl+Z and redone with Ctrl+Shift+Z, or with the buttons at the bottom left of the canvas. | | Move a circle, then press Ctrl+Z. | `event(undo)` | |
-| 7 | Done | Open… reads GraphCreator, dagitty, GML, DOT and networkx JSON, from a file or pasted code. It is not available during a lesson, so your own graph stays safe. | | | | |
+| 7 | Done | Open… reads GraphCreator, DAGitty, GML, DOT and networkx JSON, from a file or pasted code. It is not available during a lesson, so your own graph stays safe. | | | | |
 
 On a Mac the panel shows ⌘ instead of Ctrl, as the sidebar does (SPEC.md 5.1). Claims: none about the analysis.
 

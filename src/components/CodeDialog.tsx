@@ -34,11 +34,11 @@ const COPY: Record<
     note: 'The GraphCreator file keeps everything: roles, variable types, levels, descriptions, units, evidence, positions and simulation details.',
   },
   dagitty: {
-    title: 'Save as dagitty',
-    code: 'dagitty code',
-    note: 'Variable types, levels, descriptions, units and evidence are not included in dagitty files. Simulation details are not included either. Save as GraphCreator to keep them.',
+    title: 'Save as DAGitty',
+    code: 'DAGitty code',
+    note: 'Variable types, levels, descriptions, units and evidence are not included in DAGitty files. Simulation details are not included either. Save as GraphCreator to keep them.',
     detailsNote:
-      'Variable types, levels, descriptions, units and evidence are added as gc.* attributes. dagitty keeps them but does not use them. Simulation details are not included.',
+      'Variable types, levels, descriptions, units and evidence are added as gc.* attributes. DAGitty keeps them but does not use them. Simulation details are not included.',
   },
   gml: {
     title: 'Save as GML',

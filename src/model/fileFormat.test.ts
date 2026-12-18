@@ -36,7 +36,7 @@ describe('detectFormat', () => {
     }
   })
 
-  it('recognises every dagitty fixture from its text alone', () => {
+  it('recognises every DAGitty fixture from its text alone', () => {
     for (const name of [
       'confounding.dagitty.txt',
       'bidirected.dagitty.txt',
@@ -49,7 +49,7 @@ describe('detectFormat', () => {
     }
   })
 
-  it('reads dagitty without a header', () => {
+  it('reads DAGitty without a header', () => {
     expect(detectFormat('A -> B\nB -> C')).toBe('dagitty')
   })
 
@@ -91,7 +91,7 @@ describe('detectFormat', () => {
     )
   })
 
-  it('keeps dagitty groups, JSON without nodes and dagitty graph headers as dagitty', () => {
+  it('keeps DAGitty groups, JSON without nodes and DAGitty graph headers as dagitty', () => {
     expect(detectFormat('{a b} -> c')).toBe('dagitty')
     expect(detectFormat('{ "x": 1 }')).toBe('dagitty')
     expect(detectFormat('graph { a -- b }')).toBe('dagitty')
@@ -106,7 +106,7 @@ describe('parseGraphText', () => {
     if (result.ok) expect(result.value.name).toBe('Smoking and birth weight')
   })
 
-  it('parses dagitty with parseDagitty', () => {
+  it('parses DAGitty with parseDagitty', () => {
     const result = parseGraphText(fixture('confounding.dagitty.txt'))
     expect(result.ok).toBe(true)
     if (result.ok) {
