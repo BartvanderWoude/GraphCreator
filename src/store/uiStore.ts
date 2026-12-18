@@ -8,10 +8,8 @@ import {
 import { safeLocalStorage } from '@/lib/welcome'
 
 export type Tool = 'select' | 'add' | 'connect'
-/** Autosave status shown by the saved indicator. `paused`: a lesson is running. */
 export type AutosaveStatus = 'on' | 'blocked' | 'paused'
 
-/** A section of the Analysis tab (spec 5.8); also the section order. */
 export type AnalysisKey =
   'report' | 'adjustment' | 'paths' | 'instruments' | 'independencies'
 
@@ -23,10 +21,8 @@ export const ANALYSIS_KEYS: readonly AnalysisKey[] = [
   'independencies',
 ]
 
-/** localStorage key holding the Analysis section switches (a viewer preference). */
 export const ANALYSIS_KEY = 'graphcreator:analysis'
 
-/** Report and Adjustment sets on, the rest off. */
 export const ANALYSIS_DEFAULTS: Record<AnalysisKey, boolean> = {
   report: true,
   adjustment: true,
@@ -37,10 +33,6 @@ export const ANALYSIS_DEFAULTS: Record<AnalysisKey, boolean> = {
 
 export type SidePanelTab = 'edit' | 'analysis'
 
-/**
- * The stored section switches: each key's stored boolean, else its default. Null or failing
- * storage and malformed JSON give the defaults.
- */
 export function readAnalysisOn(
   storage: Pick<Storage, 'getItem'> | null,
 ): Record<AnalysisKey, boolean> {
@@ -68,7 +60,6 @@ export function readAnalysisOn(
   }
 }
 
-/** Stores the section switches. A null or failing storage only means they are not remembered. */
 export function writeAnalysisOn(
   storage: Pick<Storage, 'setItem'> | null,
   on: Record<AnalysisKey, boolean>,
@@ -79,13 +70,8 @@ export function writeAnalysisOn(
   } catch {}
 }
 
-/** localStorage key holding the display options (spec 4.18; a viewer preference). */
 export const DISPLAY_STORAGE_KEY = 'graphcreator:display'
 
-/**
- * The stored display options (spec 4.18): each key's stored boolean, else its default. Null or
- * failing storage and malformed JSON give the defaults.
- */
 export function readDisplay(
   storage: Pick<Storage, 'getItem'> | null,
 ): DisplayOptions {
@@ -113,7 +99,6 @@ export function readDisplay(
   }
 }
 
-/** Stores the display options. A null or failing storage only means they are not remembered. */
 export function writeDisplay(
   storage: Pick<Storage, 'setItem'> | null,
   display: DisplayOptions,
@@ -124,10 +109,8 @@ export function writeDisplay(
   } catch {}
 }
 
-/** localStorage key holding the "Include GraphCreator details" checkbox of Save as dagitty. */
 export const DAGITTY_DETAILS_KEY = 'graphcreator:dagitty-details'
 
-/** The stored dagitty-details choice: true only for `'1'`. Null or failing storage gives false. */
 export function readDagittyDetails(
   storage: Pick<Storage, 'getItem'> | null,
 ): boolean {
@@ -139,7 +122,6 @@ export function readDagittyDetails(
   }
 }
 
-/** Stores the dagitty-details choice as `'1'` or `'0'`; null or failing storage is ignored. */
 export function writeDagittyDetails(
   storage: Pick<Storage, 'setItem'> | null,
   on: boolean,
@@ -150,10 +132,8 @@ export function writeDagittyDetails(
   } catch {}
 }
 
-/** localStorage key holding whether the editors' Simulation section is open (spec 5.9). */
 export const SIMULATION_OPEN_KEY = 'graphcreator:simulation-open'
 
-/** The stored Simulation section state: true only for `'1'`. Null or failing storage gives false. */
 export function readSimulationOpen(
   storage: Pick<Storage, 'getItem'> | null,
 ): boolean {
@@ -165,7 +145,6 @@ export function readSimulationOpen(
   }
 }
 
-/** Stores the Simulation section state as `'1'` or `'0'`; null or failing storage is ignored. */
 export function writeSimulationOpen(
   storage: Pick<Storage, 'setItem'> | null,
   open: boolean,
@@ -178,57 +157,34 @@ export function writeSimulationOpen(
 
 const LAST_WELCOME_SLIDE = 3
 
-/** Editor state that is not part of the graph (spec 4.7). Never autosaved. */
 export interface UiState {
   tool: Tool
-  /** Node id picked first in connect mode; null otherwise. */
   connectFrom: string | null
   welcomeOpen: boolean
-  /** 0..3; default 0. */
   welcomeSlide: number
   autosave: AutosaveStatus
-  /** Also clears `connectFrom`. */
   setTool(tool: Tool): void
   pickConnectSource(nodeId: string | null): void
-  /** `welcomeOpen = true`, `welcomeSlide = 0`. */
   openWelcome(): void
   closeWelcome(): void
-  /** Clamped to 0..3. */
   setWelcomeSlide(index: number): void
   setAutosave(status: AutosaveStatus): void
-  /** Side panel tab; default 'edit'. Not remembered across reloads. */
   sidePanelTab: SidePanelTab
-  /** Analysis section switches; initial value from `readAnalysisOn(safeLocalStorage())`. */
   analysisOn: Record<AnalysisKey, boolean>
-  /** Nodes a hovered or focused Analysis item points at; default []. */
   hoverNodeIds: string[]
   setSidePanelTab(tab: SidePanelTab): void
-  /** Also writes all switches with `writeAnalysisOn`. */
   setAnalysisOn(key: AnalysisKey, on: boolean): void
   setHoverNodeIds(ids: string[]): void
-  /** Save as dagitty's "Include GraphCreator details"; initial value from `readDagittyDetails`. */
   dagittyDetails: boolean
-  /** Also writes it with `writeDagittyDetails`. */
   setDagittyDetails(on: boolean): void
-  /** The editors' Simulation section is open (spec 5.9); initial value from `readSimulationOpen`. */
   simulationOpen: boolean
-  /** Also writes it with `writeSimulationOpen`. */
   setSimulationOpen(open: boolean): void
   lessonsOpen: boolean
   openLessons(): void
   closeLessons(): void
-  /**
-   * The name being typed in the node editor, shown on the circle while it differs from the
-   * stored name (spec 4.17, 5.3). Null when no name is being edited.
-   */
   namePreview: { id: string; name: string } | null
   setNamePreview(preview: { id: string; name: string } | null): void
-  /**
-   * What the canvas and exported images show (spec 4.18); a viewer preference, not part of the
-   * graph. Initial value from `readDisplay(safeLocalStorage())`.
-   */
   display: DisplayOptions
-  /** Also writes all options with `writeDisplay`. */
   setDisplay(key: DisplayKey, on: boolean): void
 }
 

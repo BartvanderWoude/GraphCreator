@@ -101,7 +101,7 @@ function RailButton({
   )
 }
 
-/** Must be rendered inside App's `<ReactFlowProvider>`. */
+/** Needs a surrounding provider: https://reactflow.dev/api-reference/react-flow-provider */
 export function ToolRail() {
   const tool = useUiStore((s) => s.tool)
   const setTool = useUiStore((s) => s.setTool)

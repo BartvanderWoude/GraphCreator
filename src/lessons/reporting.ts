@@ -23,11 +23,6 @@ function edge(graph: Graph, from: string, to: string): GEdge {
   return found
 }
 
-/**
- * The practice graph of lesson 14 (docs/LESSONS.md): lesson 11's graph with SES and Maternal age
- * adjusted, evidence and a note on SES → Maternal smoking, and a latent Genetic factors with an
- * arrow to Birth weight.
- */
 export function reportingGraph(): Graph {
   let graph = extendedExample()
   graph = updateNode(graph, node(graph, 'SES').id, { role: 'adjusted' })

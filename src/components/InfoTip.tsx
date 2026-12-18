@@ -7,12 +7,10 @@ import {
 } from '@/components/ui/tooltip'
 
 export interface InfoTipProps {
-  /** The field the tip explains, e.g. "Role" or "Variable type"; named "About <label>". */
   label: string
   text: string
 }
 
-/** Brings its own `TooltipProvider`, so it works without an app-level one. */
 export function InfoTip({ label, text }: InfoTipProps) {
   return (
     <TooltipProvider>

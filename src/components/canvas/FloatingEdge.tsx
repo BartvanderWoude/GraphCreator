@@ -8,7 +8,7 @@ import {
 } from '@xyflow/react'
 import { Bookmark } from 'lucide-react'
 import type { CSSProperties } from 'react'
-import { EDGE_WIDTH, arrowSize } from '@/lib/display'
+import { EDGE_WIDTH_PX, arrowSizePx } from '@/lib/display'
 import { edgeEndpoints, type Circle } from '@/lib/geometry'
 import { useGraphStore } from '@/store/graphStore'
 import type { CircleFlowNode, FloatingFlowEdge } from './types'
@@ -61,9 +61,9 @@ export function FloatingEdge({
   const { sx, sy, tx, ty } = ends
   const pathKind = data?.path
   const tone = data?.tone
-  const width = data?.width
-  const arrow = arrowSize(
-    pathKind === undefined ? (width ?? EDGE_WIDTH) : EDGE_WIDTH,
+  const width = data?.widthPx
+  const arrow = arrowSizePx(
+    pathKind === undefined ? (width ?? EDGE_WIDTH_PX) : EDGE_WIDTH_PX,
   )
 
   const length = Math.hypot(tx - sx, ty - sy)

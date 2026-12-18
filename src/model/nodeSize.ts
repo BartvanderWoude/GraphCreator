@@ -1,10 +1,6 @@
-/** Diameter of every circle, in px. */
-export const NODE_DIAMETER = 96
-/** Largest label font size, in px. */
-export const LABEL_FONT_MAX = 14
-/** Smallest label font size, in px. */
-export const LABEL_FONT_MIN = 9
-/** Most lines a label is wrapped into. */
+export const NODE_DIAMETER_PX = 96
+export const LABEL_FONT_MAX_PX = 14
+export const LABEL_FONT_MIN_PX = 9
 export const LABEL_MAX_LINES = 5
 
 const CHAR_WIDTH_RATIO = 7.5 / 13
@@ -14,13 +10,11 @@ const FONT_STEP = 0.5
 
 export interface NodeLabel {
   lines: string[]
-  /** Font size of the lines, in px. */
-  fontSize: number
+  fontSizePx: number
   truncated: boolean
 }
 
-/** Line pitch for `fontSize`, in px. */
-export function lineHeight(fontSize: number): number {
+export function lineHeightPx(fontSize: number): number {
   return LINE_HEIGHT_RATIO * fontSize
 }
 
@@ -29,8 +23,8 @@ function len(text: string): number {
 }
 
 function lineCapacity(index: number, count: number, fontSize: number): number {
-  const radius = NODE_DIAMETER / 2 - LABEL_INSET
-  const pitch = lineHeight(fontSize)
+  const radius = NODE_DIAMETER_PX / 2 - LABEL_INSET
+  const pitch = lineHeightPx(fontSize)
   const top = (index - count / 2) * pitch
   const edge = Math.max(Math.abs(top), Math.abs(top + pitch))
   if (edge >= radius) return 0
@@ -112,23 +106,20 @@ function pack(
 }
 
 function cut(parts: string[]): NodeLabel {
-  const fontSize = LABEL_FONT_MIN
+  const fontSize = LABEL_FONT_MIN_PX
   for (let count = 1; count <= LABEL_MAX_LINES; count++) {
     const { lines, rest } = pack(parts, count, fontSize)
-    if (rest.length === 0) return { lines, fontSize, truncated: false }
+    if (rest.length === 0)
+      return { lines, fontSizePx: fontSize, truncated: false }
   }
   const { lines } = pack(parts, LABEL_MAX_LINES, fontSize)
   const last = lines.length - 1
   const room = Math.max(1, lineCapacity(last, lines.length, fontSize) - 1)
   lines[last] =
     Array.from(lines[last]).slice(0, room).join('').replace(/\s+$/, '') + '…'
-  return { lines, fontSize, truncated: true }
+  return { lines, fontSizePx: fontSize, truncated: true }
 }
 
-/**
- * Wrapping, font size and truncation of a node's name: the largest font size at which the name
- * fits the circle, preferring fewer lines.
- */
 export function nodeLabel(name: string): NodeLabel {
   const parts = words(name)
   const candidates: string[][] = []
@@ -137,12 +128,13 @@ export function nodeLabel(name: string): NodeLabel {
     if (lines) candidates.push(lines)
   }
   for (
-    let fontSize = LABEL_FONT_MAX;
-    fontSize >= LABEL_FONT_MIN;
+    let fontSize = LABEL_FONT_MAX_PX;
+    fontSize >= LABEL_FONT_MIN_PX;
     fontSize -= FONT_STEP
   ) {
     for (const lines of candidates) {
-      if (fits(lines, fontSize)) return { lines, fontSize, truncated: false }
+      if (fits(lines, fontSize))
+        return { lines, fontSizePx: fontSize, truncated: false }
     }
   }
   return cut(parts)

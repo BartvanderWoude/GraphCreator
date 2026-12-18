@@ -13,30 +13,15 @@ import {
 } from './lessonEvents'
 import { useUiStore } from './uiStore'
 
-/** The running lesson (spec 4.8, 5.7.10). */
 export interface LessonState {
   active: { lessonId: string; step: number } | null
-  /** Names of the wrongly picked nodes in the current step, oldest first. */
   wrongPicks: string[]
-  /** Show answer was used in the current step. */
   revealed: boolean
-  /** Ids of finished lessons; initial value `readLessonsDone(safeLocalStorage())`. */
   done: ReadonlySet<string>
-  /**
-   * Sets `active` first, then sets the user's graph aside and loads `lesson.sample()` via
-   * `replaceGraph`; step 0. Exits a running lesson first. Throws on an unknown id.
-   */
   start(lessonId: string): void
-  /**
-   * Step + 1 when the current step is done; on the last step, marks the lesson done and calls
-   * `exit()`.
-   */
   next(): void
-  /** Step - 1, at least 0. */
   back(): void
-  /** Restores the set-aside graph via `replaceGraph`, then `active = null`. */
   exit(): void
-  /** Selects the node named `pick.answers[0]` and sets `revealed`. */
   revealAnswer(): void
 }
 
@@ -150,7 +135,6 @@ export const useLessonStore = create<LessonState>()((set, get) => ({
   },
 }))
 
-/** What a step's check sees (spec 4.8), built from the stores at call time. */
 export function lessonContext(): LessonContext {
   const { graph, selection } = useGraphStore.getState()
   const { sidePanelTab, analysisOn } = useUiStore.getState()
@@ -163,7 +147,6 @@ export function lessonContext(): LessonContext {
   }
 }
 
-/** `stepDone` for the current step on `lessonContext()`; true when no lesson runs. */
 export function isStepDone(): boolean {
   const step = currentStep()
   return step ? stepDone(step, lessonContext()) : true

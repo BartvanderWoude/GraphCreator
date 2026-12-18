@@ -4,10 +4,8 @@ import { useGraphStore } from '@/store/graphStore'
 import { useLessonStore } from '@/store/lessonStore'
 import { useUiStore, type AutosaveStatus } from '@/store/uiStore'
 
-/** localStorage key holding the current graph as YAML text (spec 5.5). */
 export const AUTOSAVE_KEY = 'graphcreator:current'
 
-/** Delay between the last change and the write (spec 5.5). */
 export const AUTOSAVE_DELAY_MS = 500
 
 export const RESTORE_FAILED_MESSAGE = 'Could not restore the previous graph.'
@@ -16,22 +14,6 @@ type AutosaveStorage = Pick<Storage, 'getItem' | 'setItem'>
 
 const inLesson = () => useLessonStore.getState().active !== null
 
-/**
- * Restores the graph saved in `storage`, then keeps writing the store's graph back to it as
- * `toYaml` text, debounced by 500 ms (spec 5.5). If the stored text cannot be parsed, the app
- * keeps the empty graph and shows a toast; the stored text is only overwritten after the next
- * change. Every storage access is guarded, so a blocked or full storage only disables autosave.
- *
- * While a lesson runs, the practice graph is never written: a write that comes due is skipped,
- * and a pending write of the user's graph is made at once when the lesson starts (the lesson
- * store sets `active` before it loads the practice graph). The user's graph, restored when the
- * lesson ends, is written again by the usual debounce.
- *
- * Keeps `useUiStore().autosave` up to date: `paused` during a lesson, otherwise `blocked` when
- * `storage` is null or the last write threw, otherwise `on`. `storage === null` disables saving.
- *
- * Returns a function that stops autosaving and cancels a pending write.
- */
 export function startAutosave(storage: AutosaveStorage | null): () => void {
   let writeFailed = false
   let timer: ReturnType<typeof setTimeout> | null = null

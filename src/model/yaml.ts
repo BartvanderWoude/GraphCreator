@@ -205,21 +205,6 @@ function optionalText(value: string | undefined): string | undefined {
   return value === undefined || value.trim() === '' ? undefined : value
 }
 
-/**
- * Parses a GraphCreator YAML file (spec 4.1).
- *
- * 1. Parses with `yaml`'s `parseDocument`; syntax errors become issues with a 1-based `line`.
- * 2. Checks the `schema` line: missing → `This file has no "schema" line, so it is not a
- *    GraphCreator file.`; unknown → `This file uses format "<value>", which this version of
- *    GraphCreator cannot read.`
- * 3. Validates with `GraphFileSchema`; Zod issues get a dotted `path` and name the node where possible.
- * 4. Semantic checks, all collected: empty or duplicate names, `from`/`to` naming no node,
- *    self-edges, duplicate edges, misplaced `levels`/`unit`, a directed cycle.
- * 5. Any errors → `{ ok: false, errors }`; nothing is loaded.
- * 6. Builds the graph with fresh internal ids. If any node lacks `pos`, the whole graph is
- *    auto-laid out with the warning `Some nodes had no position, so the graph was laid out automatically.`
- * 7. Adds the `validateGraph` warnings.
- */
 export function parseYaml(text: string): Result<Graph> {
   const counter = new LineCounter()
   const doc = parseDocument(text, {
@@ -402,17 +387,6 @@ function isYaml11NonString(text: string): boolean {
   return YAML11_NON_STRING.test(text)
 }
 
-/**
- * Writes a graph as canonical GraphCreator YAML (spec 4.1): keys in table order, undefined,
- * default and empty fields omitted, flow style for `levels`, `pos` and `evidence`, positions
- * rounded to integers, trailing newline. For a canonical file `toYaml(parseYaml(text).value) === text`.
- * Evidence items are always double-quoted (they often contain `:`), as in the spec example.
- * Edges whose endpoints are not in the graph are skipped.
- *
- * Simulation details (spec 4.16) follow the same rules: `shares` and a sign map in flow style, the
- * map's keys in the level order of `signLevelsNode` and any other keys after them.
- * Text that a YAML 1.1 reader would take for a boolean, null, number or date is double-quoted.
- */
 export function toYaml(graph: Graph): string {
   const nameById = new Map(graph.nodes.map((n) => [n.id, n.name]))
   const doc = new Document({})
@@ -482,11 +456,6 @@ export function toYaml(graph: Graph): string {
   return doc.toString({ flowCollectionPadding: false, lineWidth: 0 })
 }
 
-/**
- * File name stem for a graph name (spec 4.1): lower-cased, runs of characters outside `[a-z0-9]`
- * replaced by `-`, leading/trailing `-` trimmed; empty → `graph`. E.g. `"Smoking & BW"` → `smoking-bw`.
- * The file is saved as `<slug>.dag.yaml`.
- */
 export function fileSlug(name?: string): string {
   const slug = (name ?? '')
     .toLowerCase()

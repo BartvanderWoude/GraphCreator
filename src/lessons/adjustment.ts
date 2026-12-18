@@ -2,10 +2,6 @@ import type { Graph } from '@/model/graph'
 import { adjustedIs, practiceGraph } from './helpers'
 import type { Lesson } from './types'
 
-/**
- * The extended running example (docs/LESSONS.md, lesson 11): the practice graph of lessons 11
- * and 12, and the base of lesson 14's.
- */
 export const EXTENDED_EXAMPLE_YAML = `schema: graphcreator/0.1
 name: Smoking and birth weight, extended
 nodes:

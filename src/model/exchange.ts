@@ -1,27 +1,22 @@
 import type { GEdge, GNode, Graph } from './graph'
 import { autoLayout } from './layout'
-import { NODE_DIAMETER } from './nodeSize'
+import { NODE_DIAMETER_PX } from './nodeSize'
 import type { Issue, Result } from './result'
 import { ROLES, VAR_TYPES, type Role, type VarType } from './schema'
 import { validateGraph } from './validate'
 
-/** A node read from GML, DOT or networkx JSON, before checking. Fields are as written in the file. */
 export interface ExchangeNode {
-  /** The format's own node id (GML id, DOT id, JSON id), as text. */
   key: string
-  /** `name ?? label ?? key`, trimmed. */
   name: string
   role?: unknown
   varType?: unknown
   levels?: unknown
   description?: unknown
   unit?: unknown
-  /** Canvas px, y down, the centre of the circle. */
   centre?: { x: number; y: number }
   line?: number
 }
 
-/** An edge read from GML, DOT or networkx JSON; `source` and `target` are node keys. */
 export interface ExchangeEdge {
   source: string
   target: string
@@ -33,7 +28,6 @@ export interface ExchangeEdge {
 const LAYOUT_WARNING =
   'Some nodes had no position, so the graph was laid out automatically.'
 
-/** The message for an attribute GraphCreator does not use. */
 export function ignoredAttribute(
   format: string,
   key: string,
@@ -46,12 +40,10 @@ export function ignoredAttribute(
   return issue
 }
 
-/** Items joined by `;`; inside an item `\` becomes `\\` and `;` becomes `\;`. */
 export function encodeList(items: string[]): string {
   return items.map((item) => item.replace(/[\\;]/g, (c) => `\\${c}`)).join(';')
 }
 
-/** The reverse of `encodeList`. Empty items are dropped; a lone trailing `\` is kept. */
 export function decodeList(text: string): string[] {
   const items: string[] = []
   let current = ''
@@ -107,11 +99,6 @@ function readEnum<T extends string>(
     : { ok: false }
 }
 
-/**
- * Turns parsed nodes and edges into a `Graph` (spec 4.15 "Shared parts"): field types, edges,
- * positions and `validateGraph`, with every problem collected. `warnings` (the parser's own, e.g.
- * ignored attributes) come first in the result.
- */
 export function buildGraph(
   input: { name?: string; nodes: ExchangeNode[]; edges: ExchangeEdge[] },
   warnings: Issue[],
@@ -160,7 +147,7 @@ export function buildGraph(
       node.description = description.value
     if (unit.ok && unit.value) node.unit = unit.value
     if (p.centre) {
-      const d = NODE_DIAMETER
+      const d = NODE_DIAMETER_PX
       node.pos = { x: p.centre.x - d / 2, y: p.centre.y - d / 2 }
     } else {
       missingPos = true

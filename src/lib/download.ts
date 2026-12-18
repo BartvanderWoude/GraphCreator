@@ -1,7 +1,3 @@
-/**
- * Offers `blob` to the user as a file download named `filename` (spec 4.11, 5.4: Save and
- * Export). Everything happens in the browser; nothing is sent to a server.
- */
 export function downloadBlob(filename: string, blob: Blob): void {
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')

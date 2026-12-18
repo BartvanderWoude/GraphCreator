@@ -7,7 +7,12 @@ import noPositions from './__fixtures__/no-positions.dagitty.txt?raw'
 import pdag from './__fixtures__/pdag.dagitty.txt?raw'
 import quotedNames from './__fixtures__/quoted-names.dagitty.txt?raw'
 import twoRoles from './__fixtures__/two-roles.dagitty.txt?raw'
-import { DAGITTY_SCALE, parseDagitty, toDagitty, toDagittyIds } from './dagitty'
+import {
+  DAGITTY_PX_PER_UNIT,
+  parseDagitty,
+  toDagitty,
+  toDagittyIds,
+} from './dagitty'
 import type { GNode, Graph } from './graph'
 import type { Issue, Result } from './result'
 import { parseYaml, toYaml } from './yaml'
@@ -613,7 +618,7 @@ describe('round trip', () => {
   })
 
   it('uses a scale of 100', () => {
-    expect(DAGITTY_SCALE).toBe(100)
+    expect(DAGITTY_PX_PER_UNIT).toBe(100)
   })
 })
 

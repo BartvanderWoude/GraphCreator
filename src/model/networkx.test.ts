@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { parseDagitty } from './dagitty'
 import type { Graph } from './graph'
-import { NODE_DIAMETER } from './nodeSize'
+import { NODE_DIAMETER_PX } from './nodeSize'
 import { parseNetworkx, toNetworkx } from './networkx'
 import type { Issue, Result } from './result'
 import { parseYaml, toYaml } from './yaml'
@@ -110,7 +110,7 @@ describe('toNetworkx', () => {
     const g = smoking()
     const data = JSON.parse(toNetworkx(g))
     data.nodes.forEach((n: { pos: number[] }, i: number) => {
-      const r = NODE_DIAMETER / 2
+      const r = NODE_DIAMETER_PX / 2
       expect(n.pos).toEqual([g.nodes[i].pos.x + r, g.nodes[i].pos.y + r])
     })
   })
@@ -127,7 +127,7 @@ describe('toNetworkx', () => {
   })
 
   it('rounds to two decimals, never writes -0, and skips dangling edges', () => {
-    const d = NODE_DIAMETER
+    const d = NODE_DIAMETER_PX
     const g: Graph = {
       nodes: [
         {
@@ -420,7 +420,7 @@ describe('parseNetworkx', () => {
     const { graph } = ok(
       parseNetworkx(graphJson([{ id: 'SES', pos: [182, -88.5] }])),
     )
-    const r = NODE_DIAMETER / 2
+    const r = NODE_DIAMETER_PX / 2
     expect(graph.nodes[0].pos).toEqual({ x: 182 - r, y: -88.5 - r })
   })
 

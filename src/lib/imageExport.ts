@@ -1,7 +1,7 @@
 import {
-  arrowSize,
-  EDGE_WIDTH,
-  edgeWidth,
+  arrowSizePx,
+  EDGE_WIDTH_PX,
+  edgeWidthPx,
   glyphPathData,
   signTone,
   type DisplayOptions,
@@ -9,7 +9,7 @@ import {
   type Tone,
 } from '@/lib/display'
 import {
-  EXPORT_MARGIN,
+  EXPORT_MARGIN_PX,
   imageScene,
   type SceneCircle,
   type SceneEdge,
@@ -17,19 +17,15 @@ import {
   type SceneText,
 } from '@/lib/imageScene'
 import type { GNode, Graph } from '@/model/graph'
-import { lineHeight, NODE_DIAMETER, nodeLabel } from '@/model/nodeSize'
+import { lineHeightPx, NODE_DIAMETER_PX, nodeLabel } from '@/model/nodeSize'
 import { EXPORT_PALETTES, type ImageTheme } from '@/model/palette'
 import { ROLES } from '@/model/schema'
 import { fileSlug } from '@/model/yaml'
 
-export { EXPORT_MARGIN, EXPORT_PALETTES, type ImageTheme }
+export { EXPORT_MARGIN_PX, EXPORT_PALETTES, type ImageTheme }
 
 export type ImageFormat = 'svg' | 'png' | 'pdf' | 'tikz'
 
-/**
- * Picture options (spec 4.11 "PDF, legend and dark theme", 4.16 "Images", 4.18 "Images"): the
- * theme, the legend and the display options. Defaults: light, no legend, every display option off.
- */
 export type ImageOptions = {
   theme?: ImageTheme
   legend?: boolean
@@ -77,10 +73,6 @@ function escapeLatex(text: string): string {
   return text.replace(/[\\{}$&#^_~%]/g, (c) => LATEX_ESCAPES[c])
 }
 
-/**
- * Width and height of the image: the nodes' bounding box plus the margin on each side, rounded
- * up, widened (and if needed heightened) by a legend placed beside the graph.
- */
 export function svgSize(
   graph: Graph,
   opts: ImageOptions = {},
@@ -124,10 +116,6 @@ function svgFontGroup(t: Pick<SceneText, 'size' | 'weight' | 'anchor'>) {
   return `<g font-family="${FONT_FAMILY}" font-size="${t.size}" font-weight="${t.weight}"${anchor}>`
 }
 
-/**
- * The graph as a standalone SVG document. With `fontDataUrl` (a data URL of IBM Plex Sans 500),
- * the font is embedded, so the image looks like the canvas where the font is not installed.
- */
 export function toSvg(
   graph: Graph,
   opts: ImageOptions & { fontDataUrl?: string } = {},
@@ -200,10 +188,6 @@ export function toSvg(
   return out.join('\n') + '\n'
 }
 
-/**
- * Renders `svg` (as made by `toSvg`) to a PNG of `width × scale` by `height × scale` pixels.
- * The only function here that needs the DOM.
- */
 export function svgToPng(svg: string, scale: 1 | 2 | 3): Promise<Blob> {
   return new Promise((resolve, reject) => {
     const fail = () => reject(new Error('Could not create the PNG image.'))
@@ -240,7 +224,7 @@ function htmlColor(hex: string): string {
 }
 
 function canvasCentre(node: GNode): { x: number; y: number } {
-  const d = NODE_DIAMETER
+  const d = NODE_DIAMETER_PX
   return { x: node.pos.x + d / 2, y: node.pos.y + d / 2 }
 }
 
@@ -279,13 +263,6 @@ function tikzPath(
     .join(' ')
 }
 
-/**
- * The graph as a TikZ picture for a LaTeX document with `tikz` and `arrows.meta`. Coordinates
- * are canvas pixels (`x=0.75pt, y=-0.75pt`: 96 px per inch, y down); TikZ finds the rims itself.
- * The display options are drawn as in the scene: edge tones and widths, badges, dashed latent
- * nodes, rim marks and the legend's rows. With `legend`, the scene's legend box is drawn where
- * the scene places it. Always light.
- */
 export function toTikz(
   graph: Graph,
   opts: { legend?: boolean } & Partial<DisplayOptions> = {},
@@ -311,7 +288,7 @@ export function toTikz(
   graph.nodes.forEach((node, i) => {
     const id = `v${i + 1}`
     ids.set(node.id, id)
-    const d = NODE_DIAMETER
+    const d = NODE_DIAMETER_PX
     const c = canvasCentre(node)
     const name = `gc${capitalize(node.role)}`
     const label = nodeLabel(node.name)
@@ -322,7 +299,7 @@ export function toTikz(
           : escapeLatex(line),
       )
       .join('\\\\')
-    const font = `\\sffamily\\fontsize{${num(0.75 * label.fontSize)}}{${num(0.75 * lineHeight(label.fontSize))}}\\selectfont`
+    const font = `\\sffamily\\fontsize{${num(0.75 * label.fontSizePx)}}{${num(0.75 * lineHeightPx(label.fontSizePx))}}\\selectfont`
     const dashed = opts.dashedLatent && node.role === 'latent' ? ', dashed' : ''
     body.push(
       `\\node[circle, draw=${name}Line, fill=${name}Fill, text=${name}Text, line width=1.5pt${dashed}, minimum size=${num(0.75 * d)}pt, inner sep=0pt, align=center, font=${font}] (${id}) at (${num(c.x)},${num(c.y)}) {${text}};`,
@@ -332,16 +309,16 @@ export function toTikz(
     const s = ids.get(edge.source)
     const t = ids.get(edge.target)
     if (!s || !t) continue
-    const width = opts.strength ? edgeWidth(edge.strength) : EDGE_WIDTH
-    const head = pt(arrowSize(width))
+    const width = opts.strength ? edgeWidthPx(edge.strength) : EDGE_WIDTH_PX
+    const head = pt(arrowSizePx(width))
     const color = opts.signColors ? toneName(signTone(edge.sign)) : 'gcEdge'
     body.push(
       `\\draw[-{Stealth[length=${head},width=${head}]}, line width=${pt(width)}, draw=${color}, shorten >=1.5pt] (${s}) -- (${t});`,
     )
   }
 
-  const ox = Math.min(...graph.nodes.map((n) => n.pos.x)) - EXPORT_MARGIN
-  const oy = Math.min(...graph.nodes.map((n) => n.pos.y)) - EXPORT_MARGIN
+  const ox = Math.min(...graph.nodes.map((n) => n.pos.x)) - EXPORT_MARGIN_PX
+  const oy = Math.min(...graph.nodes.map((n) => n.pos.y)) - EXPORT_MARGIN_PX
   const at = (x: number, y: number) => `(${num(x + ox)},${num(y + oy)})`
   const size = (c: SceneCircle) => pt(2 * (c.r + c.strokeWidth / 2))
   const badge = (circle: SceneCircle, glyph: string) => {
@@ -443,7 +420,6 @@ const EXTENSIONS: Record<ImageFormat, string> = {
   tikz: 'tex',
 }
 
-/** The download's file name: `<slug>.svg`, `<slug>.png`, `<slug>.pdf` or `<slug>.tex`. */
 export function imageFileName(
   graphName: string | undefined,
   format: ImageFormat,

@@ -33,11 +33,9 @@ function RoleSwatch({ role, className }: { role: Role; className?: string }) {
 }
 
 export interface RolePickerProps {
-  /** Id of the trigger, for the field's `<Label htmlFor>`. */
   id: string
   value: Role
   onChange(role: Role): void
-  /** Locked graph (spec 5.10): the role can be read but not changed. */
   disabled?: boolean
 }
 

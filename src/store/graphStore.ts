@@ -22,81 +22,40 @@ import type { Role } from '@/model/schema'
 import { setLevels } from '@/model/simulation'
 import { lessonEvent } from './lessonEvents'
 
-/** Most graphs kept on `past` and on `future` (spec 4.10). */
 export const HISTORY_LIMIT = 100
 
-/** Shown when an action is refused because the graph is locked (spec 4.17). */
 export const GRAPH_LOCKED_MESSAGE = 'This graph is locked.'
 
 type Selection = { kind: 'node' | 'edge'; id: string } | null
 
-/**
- * The app's single store (spec 4.6). Every action delegates to the pure model and replaces
- * `graph`. Each action that changes the graph records the previous one for undo (spec 4.10); an
- * action that leaves it as it was records nothing and keeps the same `graph` object.
- */
 export interface GraphState {
   graph: Graph
   selection: Selection
-  /** Node whose name field should be focused next. */
   focusNameOf: string | null
-  /** Adds a node with `defaultNodeName`, selects it and sets `focusNameOf`; returns its id. */
   addNodeAt(pos: Position): string
-  /**
-   * Applies the rename on success and returns the model result. A locked graph fails with
-   * `GRAPH_LOCKED_MESSAGE` (spec 4.17).
-   */
   renameNode(nodeId: string, name: string): Result<Graph>
   updateNode(nodeId: string, patch: Partial<Omit<GNode, 'id' | 'name'>>): void
   moveNode(nodeId: string, pos: Position): void
-  /** Moves any number of nodes as one undo step. */
   moveNodes(moves: { id: string; pos: Position }[]): void
-  /** Adds the edge when `canAddEdge` allows it; returns the check either way. */
   connect(source: string, target: string): EdgeCheck
-  /**
-   * Replaces a node's levels; shares and sign-map keys follow them (spec 4.16, `setLevels` in
-   * `simulation.ts`). `origin[i]` is the old index of new item `i`, or null for a new item. One
-   * undo step.
-   */
   setLevels(nodeId: string, levels: string[], origin: (number | null)[]): void
   updateEdge(
     edgeId: string,
     patch: Partial<Pick<GEdge, 'evidence' | 'note' | 'sign' | 'strength'>>,
   ): void
-  /** Removes nodes (with their incident edges) and edges; clears the selection if it was removed. */
   removeSelection(nodeIds: string[], edgeIds: string[]): void
   select(selection: GraphState['selection']): void
-  /** Selects the node and sets `focusNameOf`, so its name field is focused for renaming. */
   focusName(nodeId: string): void
   clearFocusName(): void
-  /**
-   * Replaces the whole graph and clears selection, `focusNameOf` and the undo history (New, Open,
-   * autosave restore, lessons): none of these can be undone.
-   */
   replaceGraph(graph: Graph): void
-  /** Sets the graph title; a blank name clears it. */
   setGraphName(name: string): void
   layout(): void
-  /**
-   * Makes `nodeIds` the adjusted set (spec 4.14, "Use this set"): each listed node whose role is
-   * `other` or `adjusted` becomes `adjusted`; every other `adjusted` node becomes `other`.
-   * Exposure, outcome, latent and selected nodes never change. One undo step.
-   */
   setAdjustedSet(nodeIds: string[]): void
-  /**
-   * Locks or unlocks the graph (spec 4.17). While it is locked, every other action that would
-   * change the graph does nothing; `setLocked` and `replaceGraph` are the way out. One undo step.
-   */
   setLocked(on: boolean): void
-  /** Older graphs, most recent last; at most `HISTORY_LIMIT`. */
   past: Graph[]
-  /** Graphs undone, most recent last; at most `HISTORY_LIMIT`. */
   future: Graph[]
-  /** Starts at 0; +1 on every undo and redo, so editors re-read their fields. */
   revision: number
-  /** Restores the last graph of `past`; no-op when it is empty. */
   undo(): void
-  /** Restores the last graph of `future`; no-op when it is empty. */
   redo(): void
 }
 

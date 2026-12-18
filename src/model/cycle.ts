@@ -7,10 +7,6 @@ function childrenMap(graph: Graph): Map<string, string[]> {
   return children
 }
 
-/**
- * Finds a directed cycle. Returns its node ids with the first id repeated at the end
- * (e.g. `['n1', 'n2', 'n1']`), or null if the graph is acyclic.
- */
 export function findCycle(graph: Graph): string[] | null {
   const children = childrenMap(graph)
   const state = new Map<string, 'active' | 'done'>()
@@ -43,10 +39,6 @@ export function findCycle(graph: Graph): string[] | null {
   return null
 }
 
-/**
- * Finds a shortest directed path from `from` to `to` (both included), or null if there is none.
- * `findPath(g, a, a)` is `[a]`.
- */
 export function findPath(
   graph: Graph,
   from: string,

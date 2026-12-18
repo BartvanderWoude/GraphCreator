@@ -1,18 +1,18 @@
 import { describe, expect, it } from 'vitest'
 import { FORMS, STRENGTHS, VAR_TYPES } from '@/model/schema'
 import {
-  arrowSize,
+  arrowSizePx,
   DISPLAY_DEFAULTS,
   DISPLAY_KEYS,
-  EDGE_WIDTH,
-  edgeWidth,
+  EDGE_WIDTH_PX,
+  edgeWidthPx,
   FORM_GLYPHS,
   GLYPH_BOX,
   glyphPathData,
   markCentre,
   placeGlyph,
   signTone,
-  STRENGTH_WIDTHS,
+  STRENGTH_WIDTHS_PX,
   TYPE_LETTERS,
   type GlyphSegment,
 } from './display'
@@ -51,16 +51,16 @@ describe('signTone', () => {
 
 describe('edge widths and arrowheads', () => {
   it('gives each strength its width and none the default', () => {
-    expect(STRENGTHS.map((s) => edgeWidth(s))).toEqual([1.5, 3, 4.5])
-    expect(STRENGTHS.map((s) => STRENGTH_WIDTHS[s])).toEqual([1.5, 3, 4.5])
-    expect(edgeWidth(undefined)).toBe(EDGE_WIDTH)
-    expect(EDGE_WIDTH).toBe(1.5)
+    expect(STRENGTHS.map((s) => edgeWidthPx(s))).toEqual([1.5, 3, 4.5])
+    expect(STRENGTHS.map((s) => STRENGTH_WIDTHS_PX[s])).toEqual([1.5, 3, 4.5])
+    expect(edgeWidthPx(undefined)).toBe(EDGE_WIDTH_PX)
+    expect(EDGE_WIDTH_PX).toBe(1.5)
   })
 
   it('grows the arrowhead with the width', () => {
-    expect(arrowSize(1.5)).toBe(9)
-    expect(arrowSize(3)).toBe(12)
-    expect(arrowSize(4.5)).toBe(15)
+    expect(arrowSizePx(1.5)).toBe(9)
+    expect(arrowSizePx(3)).toBe(12)
+    expect(arrowSizePx(4.5)).toBe(15)
   })
 })
 

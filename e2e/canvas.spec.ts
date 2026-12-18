@@ -5,7 +5,7 @@ import {
   clickEdgeBetween,
   clickEmptyCanvas,
   connect,
-  diameter,
+  diameterPx,
   edges,
   expect,
   nameField,
@@ -43,7 +43,7 @@ test('double-click adds a "Node 1" circle centred on the pointer, selects it and
   const c = await centre(node(page, 'Node 1'))
   expect(c.x - paneBox!.x).toBeCloseTo(200, -1)
   expect(c.y - paneBox!.y).toBeCloseTo(200, -1)
-  expect(await diameter(node(page, 'Node 1'))).toBeCloseTo(96, 0)
+  expect(await diameterPx(node(page, 'Node 1'))).toBeCloseTo(96, 0)
 
   await expect(nameField(page)).toHaveValue('Node 1')
   await expect(nameField(page)).toBeFocused()
@@ -235,12 +235,12 @@ test('renaming to a long name keeps the circle the same size and place', async (
 }) => {
   await addNodeAt(page, 300, 250)
   const before = await centre(node(page, 'Node 1'))
-  expect(await diameter(node(page, 'Node 1'))).toBeCloseTo(96, 0)
+  expect(await diameterPx(node(page, 'Node 1'))).toBeCloseTo(96, 0)
   await nameField(page).fill('Maternal smoking during pregnancy')
   await nameField(page).press('Enter')
   const renamed = node(page, 'Maternal smoking during pregnancy')
   await expect(renamed).toBeVisible()
-  await expect.poll(() => diameter(renamed)).toBeCloseTo(96, 0)
+  await expect.poll(() => diameterPx(renamed)).toBeCloseTo(96, 0)
   const after = await centre(renamed)
   expect(Math.abs(after.x - before.x)).toBeLessThan(2)
   expect(Math.abs(after.y - before.y)).toBeLessThan(2)
@@ -408,7 +408,7 @@ test('the circle follows the name being typed, and Escape puts it back', async (
   await nameField(page).fill('Maternal smoking during pregnancy')
   const long = node(page, 'Maternal smoking during pregnancy')
   await expect(long.locator('.gc-circle')).toHaveCSS('font-size', '11.5px')
-  await expect.poll(() => diameter(long)).toBeCloseTo(96, 0)
+  await expect.poll(() => diameterPx(long)).toBeCloseTo(96, 0)
 
   await nameField(page).press('Escape')
   await expect(nameField(page)).toHaveValue('Node 1')

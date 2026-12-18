@@ -175,7 +175,7 @@ function ThemeToggle() {
   )
 }
 
-/** Must be rendered inside App's `<ReactFlowProvider>`. */
+/** Needs a surrounding provider: https://reactflow.dev/api-reference/react-flow-provider */
 export function TopBar() {
   const graph = useGraphStore((s) => s.graph)
   const replaceGraph = useGraphStore((s) => s.replaceGraph)

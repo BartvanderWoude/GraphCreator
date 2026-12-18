@@ -1,10 +1,5 @@
-/** localStorage key holding the ids of the finished lessons as a JSON array. */
 export const LESSONS_DONE_KEY = 'graphcreator:lessons-done'
 
-/**
- * The stored ids of finished lessons. Null or throwing storage, bad JSON or a non-array give an
- * empty set; items that are not strings are skipped.
- */
 export function readLessonsDone(
   storage: Pick<Storage, 'getItem'> | null,
 ): Set<string> {
@@ -22,7 +17,6 @@ export function readLessonsDone(
   }
 }
 
-/** Stores the ids, sorted, as a JSON array. A null or throwing storage is ignored. */
 export function writeLessonsDone(
   storage: Pick<Storage, 'setItem'> | null,
   done: ReadonlySet<string>,

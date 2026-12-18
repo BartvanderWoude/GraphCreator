@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from 'react'
 import { useReactFlow, useStoreApi } from '@xyflow/react'
-import { NODE_DIAMETER } from '@/model/nodeSize'
+import { NODE_DIAMETER_PX } from '@/model/nodeSize'
 import { useGraphStore } from '@/store/graphStore'
 import { useUiStore } from '@/store/uiStore'
 
@@ -16,21 +16,17 @@ function fitDuration(): number {
   }
 }
 
-/** View actions shared by the top bar, the tool rail and the shortcuts (spec 5.1, 5.2, 5.4). */
 export interface CanvasActions {
-  /** Fits the view once React Flow has rendered the store's current graph. */
   fitView(): void
   zoomIn(): void
   zoomOut(): void
-  /** `layout()`, then fit the view. */
   autoLayout(): void
-  /** Adds a node centred on the centre of the visible canvas. */
   addNodeAtCentre(): void
 }
 
 let registered: CanvasActions | null = null
 
-/** Must be called inside a `<ReactFlowProvider>`. While mounted, its actions run the shortcuts. */
+/** Needs a surrounding provider: https://reactflow.dev/api-reference/react-flow-provider */
 export function useCanvasActions(): CanvasActions {
   const flow = useReactFlow()
   const flowStore = useStoreApi()
@@ -58,7 +54,7 @@ export function useCanvasActions(): CanvasActions {
           : { x: window.innerWidth / 2, y: window.innerHeight / 2 }
         const pos = flow.screenToFlowPosition(centre)
         const { addNodeAt } = useGraphStore.getState()
-        const half = NODE_DIAMETER / 2
+        const half = NODE_DIAMETER_PX / 2
         addNodeAt({ x: Math.round(pos.x - half), y: Math.round(pos.y - half) })
       },
     }

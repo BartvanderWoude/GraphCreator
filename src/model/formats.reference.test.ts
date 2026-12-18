@@ -3,7 +3,7 @@ import { parseDagitty, toDagittyIds } from './dagitty'
 import { decodeList } from './exchange'
 import { exportText, type ExportFormat } from './fileFormat'
 import type { Graph } from './graph'
-import { NODE_DIAMETER } from './nodeSize'
+import { NODE_DIAMETER_PX } from './nodeSize'
 import { parseYaml } from './yaml'
 
 const fsModule: string = 'node:fs'
@@ -125,7 +125,7 @@ function expected(graph: Graph) {
   const id = (nodeId: string) => ids.get(nodeId)!
   const centre = (nodeId: string) => {
     const n = graph.nodes.find((m) => m.id === nodeId)!
-    const d = NODE_DIAMETER
+    const d = NODE_DIAMETER_PX
     return [n.pos.x + d / 2, n.pos.y + d / 2]
   }
   return {

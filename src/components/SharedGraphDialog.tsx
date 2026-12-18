@@ -71,7 +71,7 @@ export function offerSharedGraph(result: Result<Graph>): void {
   }
 }
 
-/** Must be rendered inside App's `<ReactFlowProvider>`. */
+/** Needs a surrounding provider: https://reactflow.dev/api-reference/react-flow-provider */
 export function SharedGraphDialog() {
   const pending = useSharedGraphStore((s) => s.pending)
   const fitRequests = useSharedGraphStore((s) => s.fitRequests)

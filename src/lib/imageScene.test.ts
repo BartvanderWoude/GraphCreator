@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { ROLE_LABELS } from '@/lib/copy'
 import {
-  arrowSize,
+  arrowSizePx,
   DISPLAY_DEFAULTS,
   FORM_GLYPHS,
   markCentre,
@@ -10,12 +10,17 @@ import {
   type MarkCorner,
 } from '@/lib/display'
 import { emptyGraph, type GNode, type Graph } from '@/model/graph'
-import { lineHeight, NODE_DIAMETER, nodeLabel } from '@/model/nodeSize'
+import { lineHeightPx, NODE_DIAMETER_PX, nodeLabel } from '@/model/nodeSize'
 import { EXPORT_PALETTES } from '@/model/palette'
 import type { Form, Role } from '@/model/schema'
 import { parseYaml } from '@/model/yaml'
 import { svgSize } from './imageExport'
-import { EXPORT_MARGIN, imageScene, LEGEND, type Scene } from './imageScene'
+import {
+  EXPORT_MARGIN_PX,
+  imageScene,
+  LEGEND_PX,
+  type Scene,
+} from './imageScene'
 
 const fixtures: Record<string, string> = import.meta.glob(
   '../model/__fixtures__/smoking.dag.yaml',
@@ -73,13 +78,13 @@ describe('imageScene', () => {
       labels.flatMap((label) => label.lines),
     )
     expect(scene.texts.map((t) => t.size)).toEqual(
-      labels.flatMap((label) => label.lines.map(() => label.fontSize)),
+      labels.flatMap((label) => label.lines.map(() => label.fontSizePx)),
     )
     expect(scene.texts.every((t) => t.weight === 500)).toBe(true)
-    const d = NODE_DIAMETER
+    const d = NODE_DIAMETER_PX
     expect(scene.circles[0]).toMatchObject({
-      cx: EXPORT_MARGIN + d / 2,
-      cy: EXPORT_MARGIN + 120 + d / 2,
+      cx: EXPORT_MARGIN_PX + d / 2,
+      cy: EXPORT_MARGIN_PX + 120 + d / 2,
       r: d / 2 - 1,
       strokeWidth: 2,
     })
@@ -97,19 +102,19 @@ describe('imageScene', () => {
     const scene = imageScene(g)
     const label = nodeLabel(name)
     expect(label.lines.length).toBe(4)
-    expect(label.fontSize).toBeLessThan(13)
-    const cy = EXPORT_MARGIN + NODE_DIAMETER / 2
-    const pitch = lineHeight(label.fontSize)
+    expect(label.fontSizePx).toBeLessThan(13)
+    const cy = EXPORT_MARGIN_PX + NODE_DIAMETER_PX / 2
+    const pitch = lineHeightPx(label.fontSizePx)
     scene.texts.forEach((text, i) => {
       const middle = cy + (i - (label.lines.length - 1) / 2) * pitch
-      expect(text.size).toBe(label.fontSize)
-      expect(text.y).toBeCloseTo(middle + 0.375 * label.fontSize)
-      expect(text.x).toBe(EXPORT_MARGIN + NODE_DIAMETER / 2)
+      expect(text.size).toBe(label.fontSizePx)
+      expect(text.y).toBeCloseTo(middle + 0.375 * label.fontSizePx)
+      expect(text.x).toBe(EXPORT_MARGIN_PX + NODE_DIAMETER_PX / 2)
     })
-    const top = scene.texts[0].y - label.fontSize
+    const top = scene.texts[0].y - label.fontSizePx
     const bottom = scene.texts.at(-1)!.y
-    expect(cy - top).toBeLessThan(NODE_DIAMETER / 2 - 2)
-    expect(bottom - cy).toBeLessThan(NODE_DIAMETER / 2 - 2)
+    expect(cy - top).toBeLessThan(NODE_DIAMETER_PX / 2 - 2)
+    expect(bottom - cy).toBeLessThan(NODE_DIAMETER_PX / 2 - 2)
   })
 
   it('has the size of svgSize, with and without the legend', () => {
@@ -141,8 +146,8 @@ describe('imageScene', () => {
       ROLE_LABELS.latent,
       ROLE_LABELS.other,
     ])
-    expect(legend.width).toBe(LEGEND.width)
-    expect(legend.height).toBe(2 * LEGEND.padding + 3 * LEGEND.row)
+    expect(legend.width).toBe(LEGEND_PX.width)
+    expect(legend.height).toBe(2 * LEGEND_PX.padding + 3 * LEGEND_PX.row)
   })
 
   it('draws each legend row as a swatch and a label', () => {
@@ -152,25 +157,25 @@ describe('imageScene', () => {
     expect(legend.background).toBe(light.background)
     expect(legend.border).toBe(light.border)
     const [first, second] = legend.items
-    const middle = legend.y + LEGEND.padding + LEGEND.row / 2
+    const middle = legend.y + LEGEND_PX.padding + LEGEND_PX.row / 2
     expect(first.swatch).toEqual({
-      cx: legend.x + LEGEND.padding + LEGEND.swatch / 2,
+      cx: legend.x + LEGEND_PX.padding + LEGEND_PX.swatch / 2,
       cy: middle,
-      r: LEGEND.swatch / 2 - 0.75,
+      r: LEGEND_PX.swatch / 2 - 0.75,
       fill: light.roles.exposure.fill,
       stroke: light.roles.exposure.line,
       strokeWidth: 1.5,
     })
     expect(first.text).toEqual({
-      x: legend.x + LEGEND.padding + LEGEND.swatch + LEGEND.gap,
+      x: legend.x + LEGEND_PX.padding + LEGEND_PX.swatch + LEGEND_PX.gap,
       y: middle + 4.5,
       text: 'Exposure',
-      size: LEGEND.font,
+      size: LEGEND_PX.font,
       weight: 400,
       color: light.foreground,
       anchor: 'start',
     })
-    expect(second.swatch.cy).toBe(middle + LEGEND.row)
+    expect(second.swatch.cy).toBe(middle + LEGEND_PX.row)
   })
 
   it('takes the first free corner: top right, top left, bottom right, bottom left', () => {
@@ -178,16 +183,16 @@ describe('imageScene', () => {
       const l = imageScene(g, { legend: true }).legend!
       return [l.corner, l.x, l.y]
     }
-    const right = EXPORT_MARGIN + 496 - LEGEND.width
-    const bottom = EXPORT_MARGIN + 396 - 36
-    expect(at(corners('TR'))).toEqual(['top-right', right, EXPORT_MARGIN])
+    const right = EXPORT_MARGIN_PX + 496 - LEGEND_PX.width
+    const bottom = EXPORT_MARGIN_PX + 396 - 36
+    expect(at(corners('TR'))).toEqual(['top-right', right, EXPORT_MARGIN_PX])
     expect(at(corners('TL'))).toEqual([
       'top-left',
-      EXPORT_MARGIN,
-      EXPORT_MARGIN,
+      EXPORT_MARGIN_PX,
+      EXPORT_MARGIN_PX,
     ])
     expect(at(corners('BR'))).toEqual(['bottom-right', right, bottom])
-    expect(at(corners('BL'))).toEqual(['bottom-left', EXPORT_MARGIN, bottom])
+    expect(at(corners('BL'))).toEqual(['bottom-left', EXPORT_MARGIN_PX, bottom])
     expect(imageScene(corners('BL'), { legend: true })).toMatchObject({
       width: 544,
       height: 444,
@@ -232,13 +237,13 @@ describe('imageScene', () => {
     const g = corners()
     const plain = imageScene(g)
     const scene = imageScene(g, { legend: true })
-    expect(LEGEND.beside + LEGEND.width).toBe(112)
+    expect(LEGEND_PX.beside + LEGEND_PX.width).toBe(112)
     expect(scene.width).toBe(plain.width + 112)
     expect(scene.height).toBe(plain.height)
     expect(scene.legend).toMatchObject({
       corner: 'beside',
-      x: EXPORT_MARGIN + 496 + LEGEND.beside,
-      y: EXPORT_MARGIN,
+      x: EXPORT_MARGIN_PX + 496 + LEGEND_PX.beside,
+      y: EXPORT_MARGIN_PX,
     })
     expect({ ...scene, width: 0, legend: null }).toEqual({
       ...plain,
@@ -249,7 +254,7 @@ describe('imageScene', () => {
   it('puts a one-node graph’s legend beside it, since the box covers the node', () => {
     const scene = imageScene(graph([node('A', 10, 20)]), { legend: true })
     expect(scene.legend!.corner).toBe('beside')
-    expect(scene.width).toBe(NODE_DIAMETER + 2 * EXPORT_MARGIN + 112)
+    expect(scene.width).toBe(NODE_DIAMETER_PX + 2 * EXPORT_MARGIN_PX + 112)
   })
 
   it('grows the height when a legend beside the graph is taller than it', () => {
@@ -264,8 +269,8 @@ describe('imageScene', () => {
     const g = graph(roles.map((role, i) => node(role, i * 100, 0, role)))
     const scene = imageScene(g, { legend: true })
     expect(scene.legend!.corner).toBe('beside')
-    expect(scene.legend!.height).toBe(2 * LEGEND.padding + 6 * LEGEND.row)
-    expect(scene.height).toBe(136 + 2 * EXPORT_MARGIN)
+    expect(scene.legend!.height).toBe(2 * LEGEND_PX.padding + 6 * LEGEND_PX.row)
+    expect(scene.height).toBe(136 + 2 * EXPORT_MARGIN_PX)
   })
 
   it('swaps only the colours in the dark theme', () => {
@@ -470,12 +475,12 @@ describe('imageScene', () => {
       ])
     })
 
-    it('draws strength widths with heads of arrowSize, the line 1 px into them', () => {
+    it('draws strength widths with heads of arrowSizePx, the line 1 px into them', () => {
       const scene = imageScene(display(), { strength: true })
       expect(scene.edges.map((e) => e.width)).toEqual([3, 1.5, 4.5, 1.5])
       for (const e of scene.edges) {
         const [tip, a, b] = e.head
-        const size = arrowSize(e.width)
+        const size = arrowSizePx(e.width)
         expect(Math.hypot(a[0] - b[0], a[1] - b[1])).toBeCloseTo(size)
         const base = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]
         expect(Math.hypot(tip[0] - base[0], tip[1] - base[1])).toBeCloseTo(size)
@@ -509,11 +514,11 @@ describe('imageScene', () => {
 
     it('puts the type mark top left and the form mark top right on the rim, in node order', () => {
       const scene = imageScene(display(), { forms: true, types: true })
-      const r = NODE_DIAMETER / 2
+      const r = NODE_DIAMETER_PX / 2
       const at = (i: number, corner: MarkCorner) =>
         markCentre(scene.circles[i].cx, scene.circles[i].cy, r, corner)
       expect(at(0, 'top-left').x).toBeCloseTo(
-        EXPORT_MARGIN + r - r / Math.SQRT2,
+        EXPORT_MARGIN_PX + r - r / Math.SQRT2,
       )
       const expected: [{ x: number; y: number }, string][] = [
         [at(0, 'top-left'), 'C'],
@@ -574,9 +579,9 @@ describe('imageScene', () => {
         undefined,
       ])
       expect(legend.rows).toEqual([])
-      expect(legend.width).toBe(LEGEND.width)
+      expect(legend.width).toBe(LEGEND_PX.width)
       expect(legend.items[0].swatch.cx).toBe(
-        legend.x + LEGEND.padding + LEGEND.swatch / 2,
+        legend.x + LEGEND_PX.padding + LEGEND_PX.swatch / 2,
       )
     })
 
@@ -600,17 +605,17 @@ describe('imageScene', () => {
         'Categorical',
         'Ordinal',
       ])
-      expect(legend.height).toBe(2 * LEGEND.padding + 14 * LEGEND.row)
+      expect(legend.height).toBe(2 * LEGEND_PX.padding + 14 * LEGEND_PX.row)
       expect(legend.width).toBeCloseTo(242.4)
-      const column = legend.x + LEGEND.padding
+      const column = legend.x + LEGEND_PX.padding
       const middle = (i: number) =>
-        legend.y + LEGEND.padding + (i + 0.5) * LEGEND.row
+        legend.y + LEGEND_PX.padding + (i + 0.5) * LEGEND_PX.row
       expect(legend.items[1].swatch).toMatchObject({
         cx: column + 12,
         cy: middle(1),
       })
       for (const row of [...legend.items, ...legend.rows])
-        expect(row.text.x).toBe(column + 24 + LEGEND.gap)
+        expect(row.text.x).toBe(column + 24 + LEGEND_PX.gap)
       const [positive, , , noSign, small, , large, linear, , categorical] =
         legend.rows
       expect(positive.line).toMatchObject({
@@ -682,7 +687,7 @@ describe('imageScene', () => {
       const unsigned = graph([node('A', 0, 0), node('B', 300, 0)], [['A', 'B']])
       const legend = imageScene(unsigned, { ...ALL, legend: true }).legend!
       expect(legend.rows).toEqual([])
-      expect(legend.width).toBe(LEGEND.width)
+      expect(legend.width).toBe(LEGEND_PX.width)
     })
 
     it('places the bigger box by the same rules, rounding the widened image up', () => {
@@ -690,14 +695,16 @@ describe('imageScene', () => {
       g.nodes[0].form = 'threshold'
       const scene = imageScene(g, { forms: true, legend: true })
       expect(scene.legend!.corner).toBe('top-right')
-      expect(scene.legend!.x + scene.legend!.width).toBe(EXPORT_MARGIN + 496)
+      expect(scene.legend!.x + scene.legend!.width).toBe(EXPORT_MARGIN_PX + 496)
       const one = graph([{ ...node('A', 0, 0), form: 'threshold' }])
       const beside = imageScene(one, { forms: true, legend: true })
       const width = beside.legend!.width
       expect(width).toBeCloseTo(8 + 24 + 8 + 9 * 7.2 + 8)
       expect(beside.legend!.corner).toBe('beside')
       expect(beside.width).toBe(
-        Math.ceil(NODE_DIAMETER + 2 * EXPORT_MARGIN + LEGEND.beside + width),
+        Math.ceil(
+          NODE_DIAMETER_PX + 2 * EXPORT_MARGIN_PX + LEGEND_PX.beside + width,
+        ),
       )
     })
   })

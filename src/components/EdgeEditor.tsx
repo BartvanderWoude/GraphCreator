@@ -25,7 +25,6 @@ import { useGraphStore } from '@/store/graphStore'
 const NO_STRENGTH = 'none'
 const READ_ONLY = 'cursor-default bg-input/50 dark:bg-input/80'
 
-/** Local field state is read from `edge` on mount, so the parent keys this editor by edge id. */
 export function EdgeEditor({ edge }: { edge: GEdge }) {
   const id = useId()
   const updateEdge = useGraphStore((s) => s.updateEdge)

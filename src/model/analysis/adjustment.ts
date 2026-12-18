@@ -21,7 +21,6 @@ function withoutEdgesOutOf(graph: Graph, xs: NodeSet): Graph {
   return withoutEdges(graph, (e) => x.has(e.source))
 }
 
-/** PCP(X, Y) = (De_{G_X̄}(X) \ X) ∩ An_{G_X̲}(Y): the nodes on proper causal paths, X excluded. */
 export function properCausalNodes(
   graph: Graph,
   xs: NodeSet,
@@ -35,14 +34,12 @@ export function properCausalNodes(
   return result
 }
 
-/** Forb(X, Y) = De(PCP(X, Y)) ∪ X. */
 export function forbidden(graph: Graph, xs: NodeSet, ys: NodeSet): Set<string> {
   const result = descendants(graph, properCausalNodes(graph, xs, ys))
   for (const x of xs) result.add(x)
   return result
 }
 
-/** The proper back-door graph: without every edge x → w with x ∈ X and w ∈ PCP(X, Y). */
 export function properBackdoorGraph(
   graph: Graph,
   xs: NodeSet,
@@ -66,11 +63,6 @@ function selectionOk(
   return xs.every((x) => !ancestorsOfS.has(x) || !dConnected(cut, [x], ys, []))
 }
 
-/**
- * Whether `zs` is sufficient for the total effect of X on Y: (a) Z ∩ Forb(X, Y) = ∅ and (b) Z ∪ S
- * d-separates X and Y in `G^pbd`; with a non-empty `s` also conditions (c) and (d) of the
- * selection criterion.
- */
 export function isAdjustmentSet(
   graph: Graph,
   xs: NodeSet,
@@ -144,16 +136,10 @@ function reachedStops(
 }
 
 /**
- * FindMinSep (van der Zander, Liśkiewicz & Textor 2019): an I-minimal d-separator Z of X and Y
- * with I ⊆ Z whose other members are in R (`restrict`), or null when none exists. "I-minimal":
- * no proper subset of Z that still contains I separates. As in the paper, the result includes the
- * `include` nodes (I); it is in graph order.
- *
- * In the moral graph of `G_{An(X ∪ Y ∪ I)}` with I removed, the candidates start as
- * R ∩ An(X ∪ Y ∪ I) \ (X ∪ Y ∪ I); they are cut down to those reachable from X without passing
- * another candidate, and then to those reachable from Y in the same way. (The paper's listing
- * starts from R ∩ An(X ∪ Y); An(X ∪ Y ∪ I) is used here because with X → W → I ← Y the only
- * separator containing I is {W, I}, and W is not an ancestor of X or Y.)
+ * FindMinSep from van der Zander, Liśkiewicz & Textor (2019),
+ * https://doi.org/10.1016/j.artint.2018.12.006. The paper's listing starts from R ∩ An(X ∪ Y);
+ * An(X ∪ Y ∪ I) is used here because with X → W → I ← Y the only separator containing I is
+ * {W, I}, and W is not an ancestor of X or Y.
  */
 export function findMinSep(
   graph: Graph,
@@ -287,12 +273,6 @@ function bySizeThenOrder(graph: Graph): (a: NodeSet, b: NodeSet) => number {
   }
 }
 
-/**
- * The minimal sufficient sets W ⊆ R = observed \ (Forb(X, Y) ∪ Y ∪ S), S excluded, at most
- * MAX_SETS (then `truncated`), sorted by size and then by the graph order of their members. With
- * selected nodes, W ∪ S must separate X and Y in `G^pbd`; when condition (c) or (d) of the
- * selection criterion fails there are none.
- */
 export function minimalAdjustmentSets(
   graph: Graph,
   roles: Roles,
@@ -316,7 +296,6 @@ export function minimalAdjustmentSets(
   return { sets, truncated }
 }
 
-/** Minimal sets and the check of the user's own set Z. */
 export function adjustment(graph: Graph, roles: Roles): AdjustmentResult {
   const { x, y, s, z } = roles
   const forb = forbidden(graph, x, y)

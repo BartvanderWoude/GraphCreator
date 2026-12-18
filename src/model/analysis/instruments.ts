@@ -4,15 +4,10 @@ import { ancestors, dConnected, descendants, withoutEdges } from './dsep'
 import type { Instrument, NodeSet, Roles } from './types'
 
 /**
- * Conditional instrumental variables (spec 4.13, phase 28), following van der Zander, Textor &
- * Liśkiewicz (2015, "Efficiently finding conditional instruments for causal inference", IJCAI):
- * algorithms NEAREST-SEPARATOR and ANCESTRAL-INSTRUMENT, generalised to the total effect by using
- * the proper back-door graph `G^pbd` for the paper's `G_c` and the descendants of the proper
- * causal paths and of Y for the paper's descendants of Y. Written from the paper.
- *
- * An observed node i ∉ {x, y} ∪ S is a conditional instrument given W (observed) when
- * W ∩ De(PCP({x}, {y}) ∪ {y}) = ∅, i is d-connected to x given W ∪ S in G, and i is d-separated from y
- * given W ∪ S in `G^pbd`. W is the nearest separator of y and i in `G^pbd`.
+ * NEAREST-SEPARATOR and ANCESTRAL-INSTRUMENT from van der Zander, Textor & Liśkiewicz (2015),
+ * https://www.ijcai.org/Abstract/15/457, generalised to the total effect: the proper back-door
+ * graph `G^pbd` stands in for the paper's `G_c`, and the descendants of the proper causal paths
+ * and of Y for the paper's descendants of Y.
  */
 export function instrumentalVariables(
   graph: Graph,

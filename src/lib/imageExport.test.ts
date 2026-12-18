@@ -6,10 +6,10 @@ import {
   type DisplayOptions,
 } from '@/lib/display'
 import { emptyGraph, type GNode, type Graph } from '@/model/graph'
-import { lineHeight, NODE_DIAMETER, nodeLabel } from '@/model/nodeSize'
+import { lineHeightPx, NODE_DIAMETER_PX, nodeLabel } from '@/model/nodeSize'
 import { parseYaml } from '@/model/yaml'
 import {
-  EXPORT_MARGIN,
+  EXPORT_MARGIN_PX,
   EXPORT_PALETTES,
   imageFileName,
   svgSize,
@@ -54,8 +54,8 @@ describe('svgSize', () => {
   it('is the bounding box plus the margin on each side', () => {
     const g = smoking()
     expect(svgSize(g)).toEqual({
-      width: Math.ceil(300 + NODE_DIAMETER + 2 * EXPORT_MARGIN),
-      height: Math.ceil(120 + 120 + NODE_DIAMETER + 2 * EXPORT_MARGIN),
+      width: Math.ceil(300 + NODE_DIAMETER_PX + 2 * EXPORT_MARGIN_PX),
+      height: Math.ceil(120 + 120 + NODE_DIAMETER_PX + 2 * EXPORT_MARGIN_PX),
     })
   })
 
@@ -125,7 +125,7 @@ describe('toSvg', () => {
     expect(svg).toContain('<circle cx="272" cy="72" r="47"')
     expect(svg).toContain('<line x1="120" y1="72" x2="214" y2="72"')
     expect(svg).toContain('<path d="M222,72 L213,76.5 L213,67.5 Z"')
-    const size = nodeLabel('A').fontSize
+    const size = nodeLabel('A').fontSizePx
     expect(svg).toContain(`font-size="${size}" font-weight="500"`)
     expect(svg).toContain(
       `<text x="72" y="${72 + 0.375 * size}" fill="#0f172a">A</text>`,
@@ -190,11 +190,11 @@ describe('toTikz', () => {
 
   it('places nodes on their centres and joins wrapped lines with \\\\', () => {
     const tikz = toTikz(smoking())
-    const d = NODE_DIAMETER
+    const d = NODE_DIAMETER_PX
     const label = nodeLabel('Maternal smoking')
     expect(label.lines).toEqual(['Maternal', 'smoking'])
-    const size = 0.75 * label.fontSize
-    const pitch = Math.round(0.75 * lineHeight(label.fontSize) * 100) / 100
+    const size = 0.75 * label.fontSizePx
+    const pitch = Math.round(0.75 * lineHeightPx(label.fontSizePx) * 100) / 100
     expect(tikz).toContain(
       `\\node[circle, draw=gcExposureLine, fill=gcExposureFill, text=gcExposureText, line width=1.5pt, minimum size=${0.75 * d}pt, inner sep=0pt, align=center, font=\\sffamily\\fontsize{${size}}{${pitch}}\\selectfont] (v1) at (${d / 2},${d / 2}) {Maternal\\\\smoking};`,
     )
@@ -363,7 +363,7 @@ describe('sign badges', () => {
     const first = svg.indexOf('r="7.5"')
     expect(first).toBeGreaterThan(svg.lastIndexOf('<path '))
     expect(svg.lastIndexOf('r="7.5"')).toBeLessThan(
-      svg.indexOf(`r="${NODE_DIAMETER / 2 - 1}"`),
+      svg.indexOf(`r="${NODE_DIAMETER_PX / 2 - 1}"`),
     )
     expect(balanced(svg)).toBe(true)
     const dark = toSvg(signed(), { signs: true, theme: 'dark' })
@@ -396,8 +396,8 @@ describe('sign badges', () => {
       tikz.lastIndexOf('\\draw['),
     )
     const scene = imageScene(g, { signs: true })
-    const ox = 0 - EXPORT_MARGIN
-    const oy = -120 - EXPORT_MARGIN
+    const ox = 0 - EXPORT_MARGIN_PX
+    const oy = -120 - EXPORT_MARGIN_PX
     const round = (n: number) => Math.round(n * 100) / 100
     const { cx, cy } = scene.badges[0].circle
     expect(tikz).toContain(`at (${round(cx + ox)},${round(cy + oy)}) {$+$};`)

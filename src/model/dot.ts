@@ -9,7 +9,7 @@ import {
 } from './exchange'
 import type { Graph } from './graph'
 import type { Issue, Result } from './result'
-import { NODE_DIAMETER } from './nodeSize'
+import { NODE_DIAMETER_PX } from './nodeSize'
 import { EXPORT_PALETTES } from './palette'
 
 const PT_PER_PX = 0.75
@@ -79,7 +79,7 @@ export function toDot(graph: Graph): string {
     }
     add('gc_description', node.description)
     add('gc_unit', node.unit)
-    const r = NODE_DIAMETER / 2
+    const r = NODE_DIAMETER_PX / 2
     const x = (node.pos.x + r) * PT_PER_PX
     const y = -(node.pos.y + r) * PT_PER_PX
     add('pos', `${num(x)},${num(y)}!`)

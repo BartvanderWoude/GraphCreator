@@ -1,12 +1,6 @@
 import { toDagittyIds } from './dagitty'
 import type { Graph } from './graph'
 
-/**
- * Writes Tetrad's saved graph text (spec 4.15), which causal-learn's `txt2generalgraph` also
- * reads: `Graph Nodes:`, the safe ids joined by `;`, a blank line, `Graph Edges:` and one
- * numbered `a --> b` line per edge, all in graph order. The output ends with a newline; edges
- * whose endpoints are missing are skipped.
- */
 export function toTetrad(graph: Graph): string {
   const ids = toDagittyIds(graph.nodes)
   const lines = [

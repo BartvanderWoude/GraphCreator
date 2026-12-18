@@ -5,12 +5,12 @@ import {
   VAR_TYPE_LABELS,
 } from '@/lib/copy'
 import {
-  arrowSize,
-  EDGE_WIDTH,
-  edgeWidth,
+  arrowSizePx,
+  EDGE_WIDTH_PX,
+  edgeWidthPx,
   FORM_GLYPHS,
-  MARK_GLYPH,
-  MARK_SIZE,
+  MARK_GLYPH_PX,
+  MARK_DIAMETER_PX,
   markCentre,
   placeGlyph,
   signTone,
@@ -22,7 +22,7 @@ import {
 import { edgeEndpoints, type Circle } from '@/lib/geometry'
 import type { ImageOptions } from '@/lib/imageExport'
 import type { GEdge, GNode, Graph } from '@/model/graph'
-import { lineHeight, NODE_DIAMETER, nodeLabel } from '@/model/nodeSize'
+import { lineHeightPx, NODE_DIAMETER_PX, nodeLabel } from '@/model/nodeSize'
 import { EXPORT_PALETTES, type ExportPalette } from '@/model/palette'
 import {
   FORMS,
@@ -34,11 +34,9 @@ import {
 } from '@/model/schema'
 import { signBadge } from '@/model/simulation'
 
-/** Space around the nodes' bounding box, in px (re-exported by `imageExport.ts`). */
-export const EXPORT_MARGIN = 24
+export const EXPORT_MARGIN_PX = 24
 
-/** Legend box sizes in px. */
-export const LEGEND = {
+export const LEGEND_PX = {
   width: 96,
   padding: 8,
   row: 20,
@@ -58,11 +56,9 @@ export interface SceneCircle {
   fill: string
   stroke: string
   strokeWidth: number
-  /** Dash and gap lengths of a dashed outline (Dashed latent, spec 4.18); solid when absent. */
   dash?: [number, number]
 }
 
-/** A line of text; `y` is its baseline. */
 export interface SceneText {
   x: number
   y: number
@@ -73,7 +69,6 @@ export interface SceneText {
   anchor: 'middle' | 'start'
 }
 
-/** An edge line and its arrowhead triangle (tip first). */
 export interface SceneEdge {
   x1: number
   y1: number
@@ -93,18 +88,9 @@ export interface SceneLegend {
   background: string
   border: string
   items: { role: Role; label: string; swatch: SceneCircle; text: SceneText }[]
-  /**
-   * The display options' rows (4.18 "Images"), after the roles: empty without display options
-   * that show something in this graph.
-   */
   rows: SceneLegendRow[]
 }
 
-/**
- * A legend row of the display options (4.18 "Images"): a swatch made of a line sample with its
- * arrowhead (signs, strength), perhaps with a badge on it, or of a rim mark (forms, types), then
- * the label. Rows that would look the same are merged, their labels joined with ` or `.
- */
 export interface SceneLegendRow {
   label: string
   line?: SceneEdge
@@ -113,42 +99,33 @@ export interface SceneLegendRow {
   text: SceneText
 }
 
-/** A sign badge on an edge (4.16 "Images"): a small circle and its glyph, `+`, `−` or `±`. */
 export interface SceneBadge {
   circle: SceneCircle
   text: SceneText
 }
 
-/** A stroked, unfilled path in absolute image coordinates (a mark's glyph, spec 4.18). */
 export interface ScenePath {
   segments: GlyphSegment[]
   color: string
   width: number
 }
 
-/** A rim mark (spec 4.18): a small circle holding a glyph (Forms) or a letter (Variable types). */
 export interface SceneMark {
   circle: SceneCircle
   path?: ScenePath
   text?: SceneText
 }
 
-/** Everything a picture shows. The image's top-left is 0,0 and y grows downward. */
 export interface Scene {
   title: string
   width: number
   height: number
   background: string
-  /** In drawing order. */
   edges: SceneEdge[]
-  /** Sign badges (only with the `signs` option), drawn after the edges and before the circles. */
   badges: SceneBadge[]
   circles: SceneCircle[]
-  /** The wrapped name lines. */
   texts: SceneText[]
-  /** `circles[i]` belongs to graph node `nodeIds[i]`. */
   nodeIds: string[]
-  /** Rim marks (Forms, Variable types), drawn after the circles and names, before the legend. */
   marks: SceneMark[]
   legend: SceneLegend | null
 }
@@ -178,7 +155,7 @@ const LEGEND_HEAD = 2 / 3
 const CHAR_WIDTH = 0.6
 
 function scaled(v: number, size: number): number {
-  return (v * size) / MARK_SIZE
+  return (v * size) / MARK_DIAMETER_PX
 }
 
 interface Box {
@@ -189,7 +166,7 @@ interface Box {
 }
 
 function circleOf(node: GNode): Circle {
-  const d = NODE_DIAMETER
+  const d = NODE_DIAMETER_PX
   return { cx: node.pos.x + d / 2, cy: node.pos.y + d / 2, r: d / 2 }
 }
 
@@ -274,7 +251,7 @@ function badgeAt(
   glyph: string,
   color: string,
   palette: ExportPalette,
-  markSize = MARK_SIZE,
+  markSize = MARK_DIAMETER_PX,
 ): SceneBadge {
   const size = scaled(BADGE_FONT, markSize)
   return {
@@ -305,7 +282,7 @@ function markAt(
   y: number,
   content: MarkContent,
   palette: ExportPalette,
-  markSize = MARK_SIZE,
+  markSize = MARK_DIAMETER_PX,
 ): SceneMark {
   const mark: SceneMark = {
     circle: {
@@ -323,7 +300,7 @@ function markAt(
         FORM_GLYPHS[content.form],
         x,
         y,
-        scaled(MARK_GLYPH, markSize),
+        scaled(MARK_GLYPH_PX, markSize),
       ),
       color: palette.edge,
       width: scaled(MARK_GLYPH_LINE, markSize),
@@ -372,7 +349,7 @@ function displayRows(
         value === 'positive' || value === 'negative' ? value : 'neutral'
       const look: Look = {
         color: opts.signColors ? toneColor(tone, palette) : palette.edge,
-        width: EDGE_WIDTH,
+        width: EDGE_WIDTH_PX,
       }
       if (opts.signs && value !== 'noSign') look.badge = BADGE_GLYPHS[value]
       specs.push({ labels: [LEGEND_LABELS[value]], look })
@@ -382,7 +359,7 @@ function displayRows(
     const used = new Set(drawn.map((e) => e.strength ?? 'noStrength'))
     for (const value of [...STRENGTHS, 'noStrength'] as const) {
       if (!used.has(value)) continue
-      const width = edgeWidth(value === 'noStrength' ? undefined : value)
+      const width = edgeWidthPx(value === 'noStrength' ? undefined : value)
       specs.push({
         labels: [LEGEND_LABELS[value]],
         look: { color: palette.edge, width },
@@ -418,19 +395,19 @@ function displayRows(
 
 function legendSize(content: LegendContent): { width: number; height: number } {
   const n = content.roles.length + content.rows.length
-  const height = 2 * LEGEND.padding + n * LEGEND.row
-  if (content.rows.length === 0) return { width: LEGEND.width, height }
+  const height = 2 * LEGEND_PX.padding + n * LEGEND_PX.row
+  if (content.rows.length === 0) return { width: LEGEND_PX.width, height }
   const labels = [
     ...content.roles.map((role) => ROLE_LABELS[role]),
     ...content.rows.map((row) => row.labels.join(' or ')),
   ]
   const chars = Math.max(...labels.map((label) => [...label].length))
   const width =
-    2 * LEGEND.padding +
+    2 * LEGEND_PX.padding +
     ROW_SWATCH +
-    LEGEND.gap +
-    chars * CHAR_WIDTH * LEGEND.font
-  return { width: Math.max(LEGEND.width, width), height }
+    LEGEND_PX.gap +
+    chars * CHAR_WIDTH * LEGEND_PX.font
+  return { width: Math.max(LEGEND_PX.width, width), height }
 }
 
 function legendAt(
@@ -441,15 +418,16 @@ function legendAt(
   palette: ExportPalette,
 ): SceneLegend {
   const { roles, rows } = content
-  const column = rows.length > 0 ? ROW_SWATCH : LEGEND.swatch
-  const left = x + LEGEND.padding
+  const column = rows.length > 0 ? ROW_SWATCH : LEGEND_PX.swatch
+  const left = x + LEGEND_PX.padding
   const swatchX = left + column / 2
-  const middleOf = (i: number) => y + LEGEND.padding + (i + 0.5) * LEGEND.row
+  const middleOf = (i: number) =>
+    y + LEGEND_PX.padding + (i + 0.5) * LEGEND_PX.row
   const label = (text: string, middle: number): SceneText => ({
-    x: left + column + LEGEND.gap,
-    y: middle + LEGEND.font * BASELINE,
+    x: left + column + LEGEND_PX.gap,
+    y: middle + LEGEND_PX.font * BASELINE,
     text,
-    size: LEGEND.font,
+    size: LEGEND_PX.font,
     weight: 400,
     color: palette.foreground,
     anchor: 'start',
@@ -466,7 +444,7 @@ function legendAt(
       const swatch: SceneCircle = {
         cx: swatchX,
         cy: middle,
-        r: LEGEND.swatch / 2 - SWATCH_LINE / 2,
+        r: LEGEND_PX.swatch / 2 - SWATCH_LINE / 2,
         fill: palette.roles[role].fill,
         stroke: palette.roles[role].line,
         strokeWidth: SWATCH_LINE,
@@ -487,7 +465,7 @@ function legendAt(
         row.mark = markAt(swatchX, middle, look.mark, palette, LEGEND_MARK)
         return row
       }
-      const head = arrowSize(look.width) * LEGEND_HEAD
+      const head = arrowSizePx(look.width) * LEGEND_HEAD
       const tip = left + ROW_SWATCH
       row.line = edgeShape(
         left,
@@ -513,19 +491,12 @@ function legendAt(
   }
 }
 
-/**
- * The scene for `graph` (4.11, 4.18 "Images"): the canvas geometry moved so the nodes' bounding
- * box starts at `EXPORT_MARGIN`, coloured by `opts.theme`, with the display options that are on
- * and the legend in the first free corner of the bounding box or beside it. With `opts.signs`,
- * each drawn edge whose `signBadge` is defined gets a badge halfway between its start and its
- * arrowhead's tip.
- */
 export function imageScene(graph: Graph, opts: ImageOptions = {}): Scene {
   const palette = EXPORT_PALETTES[opts.theme ?? 'light']
   const scene: Scene = {
     title: graph.name ?? 'Graph',
-    width: 2 * EXPORT_MARGIN,
-    height: 2 * EXPORT_MARGIN,
+    width: 2 * EXPORT_MARGIN_PX,
+    height: 2 * EXPORT_MARGIN_PX,
     background: palette.background,
     edges: [],
     badges: [],
@@ -543,16 +514,16 @@ export function imageScene(graph: Graph, opts: ImageOptions = {}): Scene {
   let maxX = -Infinity
   let maxY = -Infinity
   for (const node of graph.nodes) {
-    const d = NODE_DIAMETER
+    const d = NODE_DIAMETER_PX
     minX = Math.min(minX, node.pos.x)
     minY = Math.min(minY, node.pos.y)
     maxX = Math.max(maxX, node.pos.x + d)
     maxY = Math.max(maxY, node.pos.y + d)
   }
-  const ox = minX - EXPORT_MARGIN
-  const oy = minY - EXPORT_MARGIN
-  scene.width = Math.ceil(maxX - minX + 2 * EXPORT_MARGIN)
-  scene.height = Math.ceil(maxY - minY + 2 * EXPORT_MARGIN)
+  const ox = minX - EXPORT_MARGIN_PX
+  const oy = minY - EXPORT_MARGIN_PX
+  scene.width = Math.ceil(maxX - minX + 2 * EXPORT_MARGIN_PX)
+  scene.height = Math.ceil(maxY - minY + 2 * EXPORT_MARGIN_PX)
 
   const drawn: GEdge[] = []
   for (const edge of graph.edges) {
@@ -569,8 +540,10 @@ export function imageScene(graph: Graph, opts: ImageOptions = {}): Scene {
     const color = opts.signColors
       ? toneColor(signTone(edge.sign), palette)
       : palette.edge
-    const width = opts.strength ? edgeWidth(edge.strength) : EDGE_WIDTH
-    scene.edges.push(edgeShape(sx, sy, tx, ty, color, width, arrowSize(width)))
+    const width = opts.strength ? edgeWidthPx(edge.strength) : EDGE_WIDTH_PX
+    scene.edges.push(
+      edgeShape(sx, sy, tx, ty, color, width, arrowSizePx(width)),
+    )
     const badge = opts.signs ? signBadge(edge.sign) : undefined
     if (badge) {
       scene.badges.push(
@@ -601,8 +574,8 @@ export function imageScene(graph: Graph, opts: ImageOptions = {}): Scene {
     if (opts.dashedLatent && node.role === 'latent') circle.dash = LATENT_DASH
     scene.circles.push(circle)
     scene.nodeIds.push(node.id)
-    const { lines, fontSize } = nodeLabel(node.name)
-    const pitch = lineHeight(fontSize)
+    const { lines, fontSizePx: fontSize } = nodeLabel(node.name)
+    const pitch = lineHeightPx(fontSize)
     lines.forEach((line, i) => {
       const middle = cy + (i - (lines.length - 1) / 2) * pitch
       scene.texts.push({
@@ -620,7 +593,7 @@ export function imageScene(graph: Graph, opts: ImageOptions = {}): Scene {
       marks.push(['top-left', { letter: TYPE_LETTERS[node.varType] }])
     if (opts.forms && node.form) marks.push(['top-right', { form: node.form }])
     for (const [corner, content] of marks) {
-      const at = markCentre(cx, cy, NODE_DIAMETER / 2, corner)
+      const at = markCentre(cx, cy, NODE_DIAMETER_PX / 2, corner)
       scene.marks.push(markAt(at.x, at.y, content, palette))
     }
   }
@@ -652,10 +625,10 @@ function placeLegend(
 ): SceneLegend | null {
   if (content.roles.length === 0) return null
   const { width: w, height: h } = legendSize(content)
-  const left = EXPORT_MARGIN
-  const top = EXPORT_MARGIN
-  const right = EXPORT_MARGIN + width
-  const bottom = EXPORT_MARGIN + height
+  const left = EXPORT_MARGIN_PX
+  const top = EXPORT_MARGIN_PX
+  const right = EXPORT_MARGIN_PX + width
+  const bottom = EXPORT_MARGIN_PX + height
   const corners: [LegendCorner, number, number][] = [
     ['top-right', right - w, top],
     ['top-left', left, top],
@@ -680,7 +653,7 @@ function placeLegend(
       )
     if (!blocked) return legendAt(x, y, corner, content, palette)
   }
-  scene.width = Math.ceil(scene.width + LEGEND.beside + w)
-  scene.height = Math.max(scene.height, Math.ceil(h + 2 * EXPORT_MARGIN))
-  return legendAt(right + LEGEND.beside, top, 'beside', content, palette)
+  scene.width = Math.ceil(scene.width + LEGEND_PX.beside + w)
+  scene.height = Math.max(scene.height, Math.ceil(h + 2 * EXPORT_MARGIN_PX))
+  return legendAt(right + LEGEND_PX.beside, top, 'beside', content, palette)
 }

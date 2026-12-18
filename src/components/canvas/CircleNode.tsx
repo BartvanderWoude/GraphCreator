@@ -3,8 +3,8 @@ import { TriangleAlert } from 'lucide-react'
 import { MARK_LABELS, ROLE_LABELS } from '@/lib/copy'
 import {
   FORM_GLYPHS,
-  MARK_GLYPH,
-  MARK_SIZE,
+  MARK_GLYPH_PX,
+  MARK_DIAMETER_PX,
   TYPE_LETTERS,
   glyphPathData,
   markCentre,
@@ -12,7 +12,7 @@ import {
   type MarkCorner,
 } from '@/lib/display'
 import { cn } from '@/lib/utils'
-import { NODE_DIAMETER, nodeLabel } from '@/model/nodeSize'
+import { NODE_DIAMETER_PX, nodeLabel } from '@/model/nodeSize'
 import type { Form, VarType } from '@/model/schema'
 import type { CircleFlowNode } from './types'
 
@@ -26,15 +26,20 @@ const GLYPH_PATHS = Object.fromEntries(
   (Object.keys(FORM_GLYPHS) as Form[]).map((form) => [
     form,
     glyphPathData(
-      placeGlyph(FORM_GLYPHS[form], MARK_GLYPH / 2, MARK_GLYPH / 2, MARK_GLYPH),
+      placeGlyph(
+        FORM_GLYPHS[form],
+        MARK_GLYPH_PX / 2,
+        MARK_GLYPH_PX / 2,
+        MARK_GLYPH_PX,
+      ),
     ),
   ]),
 ) as Record<Form, string>
 
 function rimPosition(corner: MarkCorner): { top: number; left: number } {
-  const r = NODE_DIAMETER / 2
+  const r = NODE_DIAMETER_PX / 2
   const { x, y } = markCentre(r, r, r, corner)
-  return { top: y - MARK_SIZE / 2, left: x - MARK_SIZE / 2 }
+  return { top: y - MARK_DIAMETER_PX / 2, left: x - MARK_DIAMETER_PX / 2 }
 }
 
 export function CircleNode({
@@ -64,7 +69,7 @@ export function CircleNode({
           'gc-rim-on',
         selected && 'gc-selected',
       )}
-      style={{ width: NODE_DIAMETER, height: NODE_DIAMETER }}
+      style={{ width: NODE_DIAMETER_PX, height: NODE_DIAMETER_PX }}
     >
       <Handle
         type="source"
@@ -78,7 +83,7 @@ export function CircleNode({
         data-role={data.role}
         data-dashed={data.dashed ? '' : undefined}
         className="gc-circle"
-        style={{ fontSize: `${label.fontSize}px` }}
+        style={{ fontSize: `${label.fontSizePx}px` }}
         title={label.truncated ? data.name : undefined}
       >
         {label.lines.map((line, i) => (
@@ -118,9 +123,9 @@ export function CircleNode({
           style={rimPosition('top-right')}
         >
           <svg
-            width={MARK_GLYPH}
-            height={MARK_GLYPH}
-            viewBox={`0 0 ${MARK_GLYPH} ${MARK_GLYPH}`}
+            width={MARK_GLYPH_PX}
+            height={MARK_GLYPH_PX}
+            viewBox={`0 0 ${MARK_GLYPH_PX} ${MARK_GLYPH_PX}`}
             aria-hidden="true"
           >
             <path d={GLYPH_PATHS[data.form]} />

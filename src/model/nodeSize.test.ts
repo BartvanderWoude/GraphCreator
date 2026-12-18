@@ -1,15 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import {
-  LABEL_FONT_MAX,
-  LABEL_FONT_MIN,
+  LABEL_FONT_MAX_PX,
+  LABEL_FONT_MIN_PX,
   LABEL_MAX_LINES,
-  NODE_DIAMETER,
+  NODE_DIAMETER_PX,
   nodeLabel,
-  lineHeight,
+  lineHeightPx,
 } from './nodeSize'
 
 function everyLineFits(lines: string[], fontSize: number): boolean {
-  const radius = NODE_DIAMETER / 2 - 6
+  const radius = NODE_DIAMETER_PX / 2 - 6
   const pitch = 1.25 * fontSize
   const charWidth = (7.5 / 13) * fontSize
   return lines.every((line, i) => {
@@ -54,27 +54,31 @@ describe('nodeLabel', () => {
       10,
     ],
   ])('wraps %j as in the spec examples', (name, lines, fontSize) => {
-    expect(nodeLabel(name)).toEqual({ lines, fontSize, truncated: false })
+    expect(nodeLabel(name)).toEqual({
+      lines,
+      fontSizePx: fontSize,
+      truncated: false,
+    })
   })
 
   it('gives a short name the largest font', () => {
     for (const name of ['A', 'Age', 'SES', 'Smoking']) {
-      expect(nodeLabel(name).fontSize, name).toBe(LABEL_FONT_MAX)
+      expect(nodeLabel(name).fontSizePx, name).toBe(LABEL_FONT_MAX_PX)
     }
   })
 
   it('keeps every font size within the limits, in steps of 0.5 px', () => {
     for (const name of NAMES) {
-      const { fontSize } = nodeLabel(name)
-      expect(fontSize, name).toBeLessThanOrEqual(LABEL_FONT_MAX)
-      expect(fontSize, name).toBeGreaterThanOrEqual(LABEL_FONT_MIN)
+      const { fontSizePx: fontSize } = nodeLabel(name)
+      expect(fontSize, name).toBeLessThanOrEqual(LABEL_FONT_MAX_PX)
+      expect(fontSize, name).toBeGreaterThanOrEqual(LABEL_FONT_MIN_PX)
       expect((fontSize * 2) % 1, name).toBe(0)
     }
   })
 
   it('fits every line in the circle, and uses at most LABEL_MAX_LINES', () => {
     for (const name of NAMES) {
-      const { lines, fontSize } = nodeLabel(name)
+      const { lines, fontSizePx: fontSize } = nodeLabel(name)
       expect(lines.length, name).toBeLessThanOrEqual(LABEL_MAX_LINES)
       expect(everyLineFits(lines, fontSize), name).toBe(true)
     }
@@ -90,16 +94,16 @@ describe('nodeLabel', () => {
     expect(label.truncated).toBe(false)
     expect(label.lines.join('')).toBe('Pneumonoultramicroscopic')
     expect(label.lines.length).toBeGreaterThan(1)
-    expect(everyLineFits(label.lines, label.fontSize)).toBe(true)
+    expect(everyLineFits(label.lines, label.fontSizePx)).toBe(true)
   })
 
   it('truncates a name that cannot fit at the smallest font', () => {
     const label = nodeLabel('x'.repeat(200))
     expect(label.truncated).toBe(true)
-    expect(label.fontSize).toBe(LABEL_FONT_MIN)
+    expect(label.fontSizePx).toBe(LABEL_FONT_MIN_PX)
     expect(label.lines).toHaveLength(LABEL_MAX_LINES)
     expect(label.lines.at(-1)?.endsWith('…')).toBe(true)
-    expect(everyLineFits(label.lines, label.fontSize)).toBe(true)
+    expect(everyLineFits(label.lines, label.fontSizePx)).toBe(true)
   })
 
   it('ignores leading, trailing and repeated spaces', () => {
@@ -110,18 +114,18 @@ describe('nodeLabel', () => {
   it('gives an empty name no lines', () => {
     expect(nodeLabel('')).toEqual({
       lines: [],
-      fontSize: LABEL_FONT_MAX,
+      fontSizePx: LABEL_FONT_MAX_PX,
       truncated: false,
     })
   })
 
   it('counts a character outside the BMP once', () => {
     expect(nodeLabel('𝔄𝔅ℭ𝔇').lines).toEqual(['𝔄𝔅ℭ𝔇'])
-    expect(nodeLabel('𝔄𝔅ℭ𝔇').fontSize).toBe(LABEL_FONT_MAX)
+    expect(nodeLabel('𝔄𝔅ℭ𝔇').fontSizePx).toBe(LABEL_FONT_MAX_PX)
   })
 
   it('gives the line pitch for a font size', () => {
-    expect(lineHeight(13)).toBeCloseTo(16.25)
-    expect(lineHeight(10)).toBeCloseTo(12.5)
+    expect(lineHeightPx(13)).toBeCloseTo(16.25)
+    expect(lineHeightPx(10)).toBeCloseTo(12.5)
   })
 })

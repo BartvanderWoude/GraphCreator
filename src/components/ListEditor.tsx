@@ -13,25 +13,12 @@ interface Row {
 }
 
 export interface ListEditorProps {
-  /** Committed items. Read once on mount; key the editor to reset it. */
   items: string[]
-  /**
-   * Called with the non-empty items whenever the list is committed and changed. `origin[i]` is
-   * the index in `items` of the row that became item `i`, or `null` for a row added since (spec
-   * 5.9). Rows keep their origin through moves and edits. After each commit the origins count
-   * from the committed list, which the caller is expected to pass back as `items`.
-   */
   onCommit(items: string[], origin: (number | null)[]): void
-  /** Accessible name of the list, also used for item and button labels (e.g. "Level"). */
   itemLabel: string
   addLabel: string
   placeholder?: string
-  /** Show items in Plex Mono, for text that is an identifier (evidence, spec 5.7.3). */
   mono?: boolean
-  /**
-   * Locked graph (spec 5.10): the inputs are read-only, so their text can still be selected and
-   * copied, and every button is disabled.
-   */
   disabled?: boolean
 }
 

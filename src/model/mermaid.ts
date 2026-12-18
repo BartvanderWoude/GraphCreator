@@ -10,13 +10,6 @@ function escapeName(name: string): string {
     .replace(/>/g, '#gt;')
 }
 
-/**
- * Writes a Mermaid flowchart (spec 4.15): a `%% <name>` comment when the graph has a name,
- * `flowchart TB`, one circle node `v<i>` per node and one `-->` per edge in graph order, then a
- * `classDef` line and a `class` line per role in use, in `ROLES` order, with the colours of
- * `EXPORT_PALETTES.light`. The output ends with a newline; edges whose endpoints are missing are
- * skipped. Line breaks in the graph name become spaces, so the comment stays one line.
- */
 export function toMermaid(graph: Graph): string {
   const lines: string[] = []
   if (graph.name !== undefined)

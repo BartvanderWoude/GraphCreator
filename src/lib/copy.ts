@@ -12,7 +12,6 @@ export const ROLE_LABELS: Record<Role, string> = {
   other: 'Other',
 }
 
-/** One-line description of each role, shown in the role picker. */
 export const ROLE_DESCRIPTIONS: Record<Role, string> = {
   exposure: 'The cause whose effect you want to estimate.',
   outcome: 'The effect you want to estimate.',
@@ -64,7 +63,6 @@ export const STRENGTH_LABELS: Record<Strength, string> = {
   large: 'Large',
 }
 
-/** One-line description of each strength band, shown in the Strength select. */
 export const STRENGTH_DESCRIPTIONS: Record<Strength, string> = {
   small: 'A weak effect, about 0.1 to 0.3 on a standardized scale.',
   medium: 'A moderate effect, about 0.3 to 0.6.',
@@ -77,7 +75,6 @@ export const FORM_LABELS: Record<Form, string> = {
   threshold: 'Threshold',
 }
 
-/** One-line description of each functional form, shown in the Functional form select. */
 export const FORM_DESCRIPTIONS: Record<Form, string> = {
   linear: 'Effects add up in straight lines.',
   smooth: 'Effects curve: they can grow, level off or bend.',
@@ -85,7 +82,6 @@ export const FORM_DESCRIPTIONS: Record<Form, string> = {
     'Effects switch at cut-offs, such as a risk that jumps above an age.',
 }
 
-/** Cheat sheet shown in the side panel when nothing is selected. */
 export const PANEL_HELP: {
   title: string
   rows: readonly { action: string; how: string }[]
@@ -108,7 +104,6 @@ export const ANALYSIS_TITLES: Record<AnalysisKey, string> = {
   independencies: 'Independencies',
 }
 
-/** Names in a sentence: "A", "A and B", "A, B and C"; '' for none. */
 export function joinNames(names: string[]): string {
   if (names.length <= 1) return names[0] ?? ''
   return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`
@@ -118,10 +113,6 @@ function setText(names: string[]): string {
   return names.length === 0 ? '(empty set)' : names.join(', ')
 }
 
-/**
- * The fixed texts of the Analysis tab (spec 5.8). Templates take node names (not ids), already
- * in graph order.
- */
 export const ANALYSIS_TEXT = {
   noExposureOrOutcome:
     'Mark at least one exposure and one outcome to see the analysis.',
@@ -189,10 +180,6 @@ export const DISPLAY_LABELS: Record<DisplayKey, string> = {
   dashedLatent: 'Dashed latent',
 }
 
-/**
- * Info tips of the Display section (spec 4.18 "Copy"): `title` for the heading, one per display
- * option for its switch.
- */
 export const DISPLAY_TIPS: Record<'title' | DisplayKey, string> = {
   title:
     'Display: what the canvas and exported images show besides names, roles and arrows. These settings are kept in this browser, not in the graph.',
@@ -208,11 +195,6 @@ export const DISPLAY_TIPS: Record<'title' | DisplayKey, string> = {
     'Dashed latent: latent variables get a dashed outline, a common way to mark unmeasured variables.',
 }
 
-/**
- * Labels of the legend rows the display options add to exported images (spec 4.18 "Images"). The
- * keys are the `signBadge` values, the strengths, and `noSign` and `noStrength` for edges without
- * one; merged rows join their labels with ` or `.
- */
 export const LEGEND_LABELS: Record<
   'positive' | 'negative' | 'mixed' | 'noSign' | Strength | 'noStrength',
   string
@@ -230,7 +212,6 @@ export const LEGEND_LABELS: Record<
 export const EXPORT_DESCRIPTION =
   'The image shows the graph as on the canvas, with the Display options of the Edit panel, and an optional legend.'
 
-/** Accessible names and titles of the canvas rim marks (spec 4.18 "Copy", 5.11 "Canvas"). */
 export const MARK_LABELS = {
   form: (form: Form) => `Functional form: ${FORM_LABELS[form]}`,
   type: (varType: VarType) => `Variable type: ${VAR_TYPE_LABELS[varType]}`,

@@ -12,7 +12,6 @@ import { FIELD_TIPS } from '@/lib/copy'
 import { useUiStore } from '@/store/uiStore'
 
 export interface SimulationSectionProps {
-  /** The item has simulation details (`hasSimulationDetails`): a closed section shows `set`. */
   marked: boolean
   children?: ReactNode
 }

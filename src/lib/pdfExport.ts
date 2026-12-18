@@ -213,7 +213,6 @@ function contentStream(scene: Scene): string {
   return ops.join('\n') + '\n'
 }
 
-/** The bytes of a one-page PDF drawing `scene`. */
 export function sceneToPdf(scene: Scene): Uint8Array {
   const content = contentStream(scene)
   const title = scene.title.trim() || 'Graph'

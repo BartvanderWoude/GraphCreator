@@ -9,10 +9,6 @@ import {
   signShape,
 } from './simulation'
 
-/**
- * Checks a whole graph. Errors are invalid states (what `parseYaml` rejects); warnings are
- * non-blocking hints shown in the UI. All problems are collected, not just the first.
- */
 export function validateGraph(graph: Graph): {
   errors: Issue[]
   warnings: Issue[]

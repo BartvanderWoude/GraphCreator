@@ -23,7 +23,6 @@ const LOOKS: Record<
   },
 }
 
-/** Positioned absolutely, so its parent (the canvas `<main>`) must be `relative`. */
 export function SavedIndicator() {
   const status = useUiStore((s) => s.autosave)
   const { text, icon: Icon, className } = LOOKS[status]

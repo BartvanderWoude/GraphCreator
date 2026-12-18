@@ -18,54 +18,30 @@ export interface Position {
 }
 
 export interface GNode {
-  /** Internal id, e.g. 'n1'. Stable across renames, never written to files. */
   id: string
-  /** Any text; trimmed, non-empty, unique (case-sensitive). */
   name: string
   role: Role
-  /** undefined = untyped (allowed, warned). */
   varType?: VarType
-  /** Only for categorical/ordinal; order is meaningful. */
   levels?: string[]
   description?: string
-  /** Only for continuous/discrete. */
   unit?: string
-  /**
-   * Simulation detail (spec 4.16): the proportion of each level, in level order. Only with
-   * `levels`, one per level, each finite and >= 0.
-   */
   shares?: number[]
-  /** Simulation detail (spec 4.16): how the node's causes combine. */
   form?: Form
-  /** Canvas px, top-left of the node box. */
   pos: Position
 }
 
 export interface GEdge {
-  /** Internal id, e.g. 'e1'. */
   id: string
-  /** GNode.id */
   source: string
-  /** GNode.id */
   target: string
-  /** Free text, e.g. 'PMID:123'; may be empty. */
   evidence: string[]
   note?: string
-  /**
-   * Simulation detail (spec 4.16): one sign, or one per level of the edge's nominal end. A map is
-   * never empty (an empty map is stored as undefined).
-   */
   sign?: EdgeSign
-  /** Simulation detail (spec 4.16): the size of the effect, whatever its sign. */
   strength?: Strength
 }
 
 export interface Graph {
   name?: string
-  /**
-   * Read-only graph (spec 4.17): the store refuses every change while this is true. Stored as
-   * `true` or absent, never `false`.
-   */
   locked?: boolean
   nodes: GNode[]
   edges: GEdge[]
@@ -75,14 +51,11 @@ export type EdgeCheck =
   | { ok: true }
   | {
       ok: false
-      /** 'locked' comes from the store only (spec 4.17); `canAddEdge` never returns it. */
       reason: 'self' | 'duplicate' | 'cycle' | 'locked'
       message: string
-      /** For 'cycle': node ids of the cycle the edge would close, first id repeated at the end. */
       cycle?: string[]
     }
 
-/** Smallest unused id of the form `<prefix><n>`, n ≥ 1. */
 export function newId(prefix: 'n' | 'e', existing: Iterable<string>): string {
   const taken = new Set(existing)
   let i = 1
@@ -94,7 +67,6 @@ export function emptyGraph(): Graph {
   return { nodes: [], edges: [] }
 }
 
-/** Smallest unused name of the form `Node <n>`, n ≥ 1. */
 export function defaultNodeName(graph: Graph): string {
   const taken = new Set(graph.nodes.map((n) => n.name.trim()))
   let i = 1
@@ -152,14 +124,6 @@ export function renameNode(
   }
 }
 
-/**
- * Applies `patch` to a node. Empty description/unit become undefined. Afterwards fields not
- * allowed for the node's type are dropped: `levels` and `shares` unless categorical/ordinal,
- * `unit` unless continuous/discrete. A patch that sets `levels` without `shares` also drops
- * `shares` (use `setLevels` in `simulation.ts` to keep them on their levels). Pass
- * `varType: undefined` to make a node untyped, `form: undefined` to remove the form. Numbers are
- * neither rounded nor clamped.
- */
 export function updateNode(
   graph: Graph,
   nodeId: string,
@@ -215,7 +179,6 @@ export function moveNode(graph: Graph, nodeId: string, pos: Position): Graph {
   }
 }
 
-/** Checks whether the edge source → target may be added. Throws on unknown node ids. */
 export function canAddEdge(
   graph: Graph,
   source: string,
@@ -280,10 +243,6 @@ function noSign(sign: EdgeSign | undefined): boolean {
   )
 }
 
-/**
- * Applies `patch` to an edge. An empty note becomes undefined. `sign: undefined` or an empty sign
- * map removes the sign, and `strength: undefined` removes the strength.
- */
 export function updateEdge(
   graph: Graph,
   edgeId: string,

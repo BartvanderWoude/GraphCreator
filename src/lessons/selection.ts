@@ -1,10 +1,6 @@
 import { edgeNamed, nodeNamed, practiceGraph, roleIs } from './helpers'
 import type { Lesson, LessonContext } from './types'
 
-/**
- * `no edge(A, B)`: nodes A and B exist and there is no edge from A to B. A renamed or deleted node
- * keeps the check false (spec 5.7.10).
- */
 export function noEdge(ctx: LessonContext, from: string, to: string): boolean {
   return (
     nodeNamed(ctx.graph, from) !== undefined &&

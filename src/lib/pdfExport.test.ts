@@ -273,8 +273,8 @@ describe('toPdf', () => {
       ],
       edges: [],
     }
-    const short = nodeLabel('Age').fontSize
-    const long = nodeLabel('Maternal smoking during pregnancy').fontSize
+    const short = nodeLabel('Age').fontSizePx
+    const long = nodeLabel('Maternal smoking during pregnancy').fontSizePx
     expect(long).toBeLessThan(short)
     const body = stream(latin1(toPdf(graph)))
     expect(body).toContain(`BT /F1 ${short} Tf`)

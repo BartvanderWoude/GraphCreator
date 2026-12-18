@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { parseDagitty } from './dagitty'
 import { parseDot, toDot } from './dot'
 import type { Graph } from './graph'
-import { NODE_DIAMETER } from './nodeSize'
+import { NODE_DIAMETER_PX } from './nodeSize'
 import type { Issue, Result } from './result'
 import { parseYaml, toYaml } from './yaml'
 
@@ -84,7 +84,7 @@ describe('toDot', () => {
   })
 
   it('escapes quotes and backslashes, quotes ids that are not plain words, never writes -0', () => {
-    const d = NODE_DIAMETER
+    const d = NODE_DIAMETER_PX
     const g: Graph = {
       name: 'Say "hi" \\ bye',
       nodes: [
@@ -125,7 +125,7 @@ describe('toDot', () => {
   })
 
   it('writes pos as the centre in points with y up and at most two decimals', () => {
-    const d = NODE_DIAMETER
+    const d = NODE_DIAMETER_PX
     const g: Graph = {
       nodes: [
         { id: 'n1', name: 'A', role: 'other', pos: { x: 10.123, y: 20 } },
@@ -271,7 +271,7 @@ name"
     const result = ok(
       parseDot('digraph { A [pos="75,-150!"]; B [pos=" 1.5e1 , 30 "] }'),
     )
-    const d = NODE_DIAMETER
+    const d = NODE_DIAMETER_PX
     expect(result.value.nodes[0].pos).toEqual({
       x: 100 - d / 2,
       y: 200 - d / 2,

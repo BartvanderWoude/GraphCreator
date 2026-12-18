@@ -5,8 +5,7 @@ import type { Issue, Result } from './result'
 import { VAR_TYPES, type Role, type VarType } from './schema'
 import { validateGraph } from './validate'
 
-/** dagitty `pos` units are multiplied by this to get canvas px. */
-export const DAGITTY_SCALE = 100
+export const DAGITTY_PX_PER_UNIT = 100
 
 const DAGITTY_ROLES = [
   'exposure',
@@ -452,26 +451,9 @@ function detailList(attr: Attr): string[] | undefined {
 }
 
 function toPx(v: number): number {
-  return Math.round(v * DAGITTY_SCALE * 1000) / 1000
+  return Math.round(v * DAGITTY_PX_PER_UNIT * 1000) / 1000
 }
 
-/**
- * Parses dagitty text (spec 4.2) with an own tokenizer and recursive-descent parser.
- *
- * - Supports `dag [name] { … }` (header optional), vertex statements with attributes, chains
- *   (`a -> b -> c`), `<-` and groups (`{a b} -> c`); `bb="…"` is ignored.
- * - Roles `exposure`, `outcome`, `latent`, `adjusted`, `selected`; more than one role on a node
- *   is an error. `pos="x,y"` → `{ x: x * DAGITTY_SCALE, y: y * DAGITTY_SCALE }`. `label="…"` sets
- *   the name. The GraphCreator details `gc.var_type`, `gc.levels`, `gc.description`, `gc.unit`
- *   (nodes) and `gc.evidence`, `gc.note` (edges; on a chain or group they apply to every edge of
- *   the statement) are always read; empty values count as absent and a `gc.var_type` outside
- *   `VAR_TYPES` is a line-numbered error. Other attributes are ignored with one warning per key.
- * - Duplicate edges merge silently; self-edges and cycles are errors. `<->`, `--`, `@-`/`-@`/`o-`
- *   edges, graph types other than `dag` and unexpected tokens are rejected with a line-numbered
- *   error. Two ids with the same label are an error.
- * - If any node lacks `pos`, the whole graph is auto-laid out with the same warning as `parseYaml`;
- *   `validateGraph` warnings follow.
- */
 export function parseDagitty(text: string): Result<Graph> {
   let parsed: Parsed
   try {
@@ -548,7 +530,7 @@ export function parseDagitty(text: string): Result<Graph> {
 }
 
 function formatCoord(px: number): string {
-  const s = (px / DAGITTY_SCALE).toFixed(3)
+  const s = (px / DAGITTY_PX_PER_UNIT).toFixed(3)
   return s === '-0.000' ? '0.000' : s
 }
 
@@ -556,16 +538,6 @@ function quote(s: string): string {
   return `"${s.replace(/[\\"]/g, (c) => `\\${c}`)}"`
 }
 
-/**
- * Writes dagitty (spec 4.2), without the graph name: `dag {`, one vertex line per node
- * (`id [role,label="…",pos="x,y"]`, role omitted for `other`, label only when the name differs
- * from the id, pos in px ÷ 100 with 3 decimals), one edge line per edge, `}`.
- *
- * With `details: true` the GraphCreator metadata is added as `gc.*` attributes (spec 4.2
- * "GraphCreator details in dagitty"): `gc.var_type`, `gc.levels`, `gc.description`, `gc.unit` on
- * nodes and `gc.evidence`, `gc.note` in `[…]` after edges, each only when set. Lists are written
- * with `encodeList`.
- */
 export function toDagitty(
   graph: Graph,
   opts: { details?: boolean } = {},
@@ -612,12 +584,6 @@ export function toDagitty(
   return `${lines.join('\n')}\n`
 }
 
-/**
- * Maps node id → dagitty id (spec 4.2): whitespace runs → `_`, then every character outside
- * `[0-9A-Za-z_.]` → `_`; empty → `node`. Assigned in node order; on collision `_2`, `_3`, … is
- * appended (the first keeps the plain id). `graph` and `node` count as taken from the start,
- * because dagitty refuses them as variable names (phase 40), so they become `graph_2` and `node_2`.
- */
 export function toDagittyIds(nodes: GNode[]): Map<string, string> {
   const result = new Map<string, string>()
   const taken = new Set<string>(['graph', 'node'])

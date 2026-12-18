@@ -28,7 +28,7 @@ import {
 import { useAnalysis } from '@/components/useAnalysis'
 import {
   TYPE_LETTERS,
-  edgeWidth,
+  edgeWidthPx,
   signTone,
   type DisplayOptions,
 } from '@/lib/display'
@@ -36,7 +36,7 @@ import { findLesson } from '@/lessons'
 import { nodeNamed } from '@/lessons/helpers'
 import { cn } from '@/lib/utils'
 import { canAddEdge, type EdgeCheck, type Graph } from '@/model/graph'
-import { NODE_DIAMETER } from '@/model/nodeSize'
+import { NODE_DIAMETER_PX } from '@/model/nodeSize'
 import { signBadge } from '@/model/simulation'
 import { useGraphStore, type GraphState } from '@/store/graphStore'
 import { lessonEvent } from '@/store/lessonEvents'
@@ -143,8 +143,8 @@ function syncFlow(
       id: g.id,
       type: 'circle',
       position,
-      width: NODE_DIAMETER,
-      height: NODE_DIAMETER,
+      width: NODE_DIAMETER_PX,
+      height: NODE_DIAMETER_PX,
       data: {
         name,
         role: g.role,
@@ -167,7 +167,7 @@ function syncFlow(
     const path = pathMarks.get(g.id)
     const sign = display.signs ? signBadge(g.sign) : undefined
     const tone = display.signColors ? signTone(g.sign) : undefined
-    const width = display.strength ? edgeWidth(g.strength) : undefined
+    const width = display.strength ? edgeWidthPx(g.strength) : undefined
     if (
       old &&
       old.source === g.source &&
@@ -176,7 +176,7 @@ function syncFlow(
       old.data?.path === path &&
       old.data?.sign === sign &&
       old.data?.tone === tone &&
-      old.data?.width === width
+      old.data?.widthPx === width
     ) {
       return old
     }
@@ -190,7 +190,7 @@ function syncFlow(
         ...(path !== undefined && { path }),
         ...(sign !== undefined && { sign }),
         ...(tone !== undefined && { tone }),
-        ...(width !== undefined && { width }),
+        ...(width !== undefined && { widthPx: width }),
       },
       selected: old?.selected ?? false,
     }
@@ -245,7 +245,7 @@ function lessonPointers(
 
 const FIT_ON_LOAD = { maxZoom: 1 }
 
-/** The React Flow canvas (spec 5.2). Must be rendered inside a `<ReactFlowProvider>`. */
+/** Needs a surrounding provider: https://reactflow.dev/api-reference/react-flow-provider */
 export function Canvas() {
   const graph = useGraphStore((s) => s.graph)
   const selection = useGraphStore((s) => s.selection)
@@ -377,7 +377,7 @@ export function Canvas() {
     (event: ReactMouseEvent) => {
       const p = screenToFlowPosition({ x: event.clientX, y: event.clientY })
       const { addNodeAt } = useGraphStore.getState()
-      const half = NODE_DIAMETER / 2
+      const half = NODE_DIAMETER_PX / 2
       addNodeAt({ x: Math.round(p.x - half), y: Math.round(p.y - half) })
     },
     [screenToFlowPosition],

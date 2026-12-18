@@ -1,7 +1,5 @@
-/** localStorage key that is set to '1' once the welcome slides have been closed. */
 export const WELCOMED_KEY = 'graphcreator:welcomed'
 
-/** `window.localStorage`, or null when there is none or the browser blocks access to it. */
 export function safeLocalStorage(): Storage | null {
   try {
     return window.localStorage ?? null
@@ -10,7 +8,6 @@ export function safeLocalStorage(): Storage | null {
   }
 }
 
-/** Whether the welcome slides were closed before. False when storage is null or throws. */
 export function hasBeenWelcomed(
   storage: Pick<Storage, 'getItem'> | null,
 ): boolean {
@@ -22,7 +19,6 @@ export function hasBeenWelcomed(
   }
 }
 
-/** Records that the welcome slides were closed. Ignores a null or failing storage. */
 export function markWelcomed(storage: Pick<Storage, 'setItem'> | null): void {
   if (storage === null) return
   try {

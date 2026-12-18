@@ -22,11 +22,8 @@ function totalPercent(total: number): string {
 
 export interface SharesEditorProps {
   levels: string[]
-  /** The node's shares, one per level in level order. */
   shares: number[]
-  /** Called with the full list when one share is committed and changed. */
   onCommit(shares: number[]): void
-  /** Locked graph (spec 5.10): the inputs are read-only, so their text can still be copied. */
   disabled?: boolean
 }
 

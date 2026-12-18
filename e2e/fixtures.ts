@@ -5,10 +5,6 @@ export { expect }
 export const AUTOSAVE_KEY = 'graphcreator:current'
 export const WELCOMED_KEY = 'graphcreator:welcomed'
 
-/**
- * Playwright's `test` for a returning visitor: the welcome slides were closed before, so they do
- * not cover the app. `e2e/welcome.spec.ts` uses the plain `test` for a first visit.
- */
 export const test = base.extend({
   page: async ({ page }, provide) => {
     await page.addInitScript(
@@ -23,10 +19,6 @@ function escapeRegExp(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 }
 
-/**
- * The circle of the node called `name`: its accessible name is "<name>, <Role label>" and it
- * carries `data-role` (spec 5.2).
- */
 export function circle(page: Page, name: string): Locator {
   return node(page, name).getByRole('img', { name: circleName(name) })
 }
@@ -54,7 +46,6 @@ export const panel = (page: Page) =>
 export const nameField = (page: Page) =>
   panel(page).getByRole('textbox', { name: 'Name', exact: true })
 
-/** The autosaved YAML text, or null. */
 export const stored = (page: Page) =>
   page.evaluate((key) => localStorage.getItem(key), AUTOSAVE_KEY)
 
@@ -64,22 +55,16 @@ export async function centre(locator: Locator) {
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 }
 }
 
-/** Diameter of a node's circle on screen, in px. */
-export async function diameter(locator: Locator) {
+export async function diameterPx(locator: Locator) {
   const box = await locator.boundingBox()
   if (!box) throw new Error('Element has no bounding box.')
   return box.width
 }
 
-/** Double-clicks the empty canvas at a point relative to its top-left corner. */
 export async function addNodeAt(page: Page, x: number, y: number) {
   await pane(page).dblclick({ position: { x, y } })
 }
 
-/**
- * Connects two nodes by dragging (spec 5.2): presses on the rim of `from`, on the side facing
- * `to`, and releases over the middle of `to`.
- */
 export async function connect(page: Page, from: string, to: string) {
   const s = node(page, from)
   const box = await s.boundingBox()
@@ -98,19 +83,16 @@ export async function connect(page: Page, from: string, to: string) {
   await page.mouse.up()
 }
 
-/** Clicks the middle of the straight edge between the centres of two nodes. */
 export async function clickEdgeBetween(page: Page, from: string, to: string) {
   const s = await centre(node(page, from))
   const t = await centre(node(page, to))
   await page.mouse.click((s.x + t.x) / 2, (s.y + t.y) / 2)
 }
 
-/** Clicks an empty spot of the canvas, which clears the selection (and the picked source). */
 export async function clickEmptyCanvas(page: Page) {
   await pane(page).click({ position: { x: 20, y: 20 } })
 }
 
-/** The React Flow viewport transform (`translate(xpx, ypx) scale(zoom)`): pan and zoom. */
 export async function viewport(page: Page) {
   const style =
     (await page.locator('.react-flow__viewport').getAttribute('style')) ?? ''

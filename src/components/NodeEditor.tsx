@@ -41,7 +41,6 @@ const UNTYPED = 'untyped'
 const NO_FORM = 'none'
 const READ_ONLY = 'cursor-default bg-input/50 dark:bg-input/80'
 
-/** Local field state is read from `node` on mount, so the parent keys this editor by node id. */
 export function NodeEditor({ node }: { node: GNode }) {
   const id = useId()
   const renameNode = useGraphStore((s) => s.renameNode)
@@ -254,7 +253,6 @@ export function NodeEditor({ node }: { node: GNode }) {
   )
 }
 
-/** The locked-graph line under the editor's header (spec 5.10). */
 export function LockNote() {
   return (
     <p className="flex items-start gap-1.5 text-[13px] leading-[1.4] text-muted-foreground">
@@ -268,7 +266,6 @@ export function LockNote() {
   )
 }
 
-/** A disabled button takes no pointer events, so this wrapper shows the lock reason on hover. */
 export function LockTip({
   locked,
   className,

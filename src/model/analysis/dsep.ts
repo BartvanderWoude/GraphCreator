@@ -63,20 +63,14 @@ export function children(graph: Graph, id: string): NodeSet {
   return inGraphOrder(graph, set)
 }
 
-/** The ancestors of `ids`, including `ids` themselves. */
 export function ancestors(graph: Graph, ids: Iterable<string>): Set<string> {
   return closure(ids, adjacency(graph).parentsOf)
 }
 
-/** The descendants of `ids`, including `ids` themselves. */
 export function descendants(graph: Graph, ids: Iterable<string>): Set<string> {
   return closure(ids, adjacency(graph).childrenOf)
 }
 
-/**
- * Every node d-connected to some node of `from` given `given` (Bayes-Ball), not counting nodes in
- * `given`. Start nodes that are not in `given` are included. Linear in the size of the graph.
- */
 export function reachable(
   graph: Graph,
   from: Iterable<string>,
@@ -119,7 +113,6 @@ export function reachable(
   return result
 }
 
-/** Whether some node of `xs` is d-connected to some node of `ys` given `given`. */
 export function dConnected(
   graph: Graph,
   xs: Iterable<string>,
@@ -135,7 +128,6 @@ export function dConnected(
   return targets.some((y) => reached.has(y))
 }
 
-/** `graph` without the edges for which `pred` is true (for derived graphs such as `G^pbd`). */
 export function withoutEdges(graph: Graph, pred: (e: GEdge) => boolean): Graph {
   return { ...graph, edges: graph.edges.filter((e) => !pred(e)) }
 }
