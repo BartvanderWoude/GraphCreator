@@ -7,32 +7,15 @@ import {
   type Roles,
 } from './types'
 
-/**
- * Adjustment sets (spec 4.13, phase 25), for the total effect of X on Y.
- *
- * - Proper causal paths, Forb(X, Y) and the proper back-door graph follow van der Zander,
- *   Liśkiewicz & Textor (2014).
- * - The adjustment criterion is that of Shpitser, VanderWeele & Robins (2010) and Perković et al.
- *   (2018); with selected nodes S it is the selection criterion of Correa, Tian & Bareinboim
- *   (2018), conditions (a)–(d) as written in spec 4.13.
- * - Minimal sets use FindMinSep and ListMinSep of van der Zander, Liśkiewicz & Textor (2019),
- *   written here from the paper. ListMinSep reduces the problem to listing the minimal vertex
- *   separators of two nodes in an undirected graph, done with a backtracking search in the style
- *   of Takata (2010), the algorithm the paper cites.
- */
-
-/** Ids of `graph`'s nodes in graph order that `keep` accepts. */
 function inGraphOrder(graph: Graph, keep: (id: string) => boolean): NodeSet {
   return graph.nodes.filter((n) => keep(n.id)).map((n) => n.id)
 }
 
-/** `G_{X̄}`: the graph without the edges into X. */
 function withoutEdgesInto(graph: Graph, xs: NodeSet): Graph {
   const x = new Set(xs)
   return withoutEdges(graph, (e) => x.has(e.target))
 }
 
-/** `G_{X̲}`: the graph without the edges out of X. */
 function withoutEdgesOutOf(graph: Graph, xs: NodeSet): Graph {
   const x = new Set(xs)
   return withoutEdges(graph, (e) => x.has(e.source))
@@ -70,11 +53,6 @@ export function properBackdoorGraph(
   return withoutEdges(graph, (e) => x.has(e.source) && pcp.has(e.target))
 }
 
-/**
- * Conditions (c) and (d) of the selection criterion, which do not depend on Z: (c) Y and S are
- * d-separated by X in `G_{X̄}`; (d) every x ∈ X that is an ancestor of S is d-separated from Y
- * (given nothing) in `G_{X̲}`. Both hold trivially when S is empty.
- */
 function selectionOk(
   graph: Graph,
   xs: NodeSet,
@@ -107,13 +85,6 @@ export function isAdjustmentSet(
   return selectionOk(graph, xs, ys, s)
 }
 
-// --- Separators (van der Zander, Liśkiewicz & Textor 2019) ---
-
-/**
- * The moral graph of `G_{An(X ∪ Y ∪ I)}` with the I nodes removed afterwards, as undirected
- * adjacency: every edge between ancestral nodes, and an edge between every two parents of an
- * ancestral node. I is conditioned on, so its nodes block every path through them.
- */
 function moralWithout(
   graph: Graph,
   xs: NodeSet,
@@ -147,10 +118,6 @@ function moralWithout(
   return adj
 }
 
-/**
- * The nodes of `stops` reachable from `from` in `adj` by paths whose inner nodes are not in
- * `stops` (a search that does not go on past a node of `stops`).
- */
 function reachedStops(
   adj: Map<string, Set<string>>,
   from: Iterable<string>,
@@ -205,22 +172,6 @@ export function findMinSep(
   return inGraphOrder(graph, (id) => result.has(id))
 }
 
-/**
- * ListMinSep (van der Zander, Liśkiewicz & Textor 2019): calls `emit` with every I-minimal
- * d-separator of X and Y (I = `include`, other members in R = `restrict`), each without the I
- * nodes and in graph order, until `emit` returns false.
- *
- * As in the paper: take the moral graph of `G_{An(X ∪ Y ∪ I)}`, remove I, add a node s joined to
- * every X node and a node t joined to every Y node, and remove every node outside R (X and Y
- * included) after joining its neighbours. The minimal s–t vertex separators of that undirected
- * graph are the sets wanted. They are listed by backtracking in the style of Takata (2010), which
- * the paper cites. For a connected node set A ∋ s, the separator closest to A is N(T), where T is
- * t's component outside A and its neighbours. `visit(A, F)` lists every minimal separator whose
- * s side contains A and that contains F. Such a separator exists exactly when F ⊆ N(T), and then
- * N(T) is one, so every call that goes on outputs a set and the delay is polynomial. The others
- * are split by the first free member v of N(T) that they leave out (v then lies on their s side):
- * each part is `visit(A ∪ {v}, F ∪ the free members before v)`.
- */
 function listMinSeps(
   graph: Graph,
   xs: NodeSet,
@@ -234,8 +185,6 @@ function listMinSeps(
   const allowed = new Set(restrict)
   const keep = (id: string) => !ends.has(id) && allowed.has(id)
 
-  // Every node of the moral graph gets a number: the kept nodes (in R) first, in graph order,
-  // then s and t, then the nodes to be removed.
   const kept = inGraphOrder(graph, (id) => moral.has(id) && keep(id))
   const s = kept.length
   const t = s + 1
@@ -264,7 +213,6 @@ function listMinSeps(
     if (n !== undefined) join(t, n)
   }
 
-  // The reduced graph on 0..t: u ~ w when a path joins them whose inner nodes are all removed.
   const adj: number[][] = []
   for (let u = 0; u <= t; u++) {
     const seen = new Set<number>([u])
@@ -281,7 +229,6 @@ function listMinSeps(
     adj.push(near)
   }
 
-  /** N(T) for T = t's component outside A ∪ N(A), ascending; null when t is in A ∪ N(A). */
   function closest(inA: boolean[]): number[] | null {
     const closed = inA.slice()
     for (let v = 0; v <= t; v++) {
@@ -328,7 +275,6 @@ function listMinSeps(
   visit(start, new Set())
 }
 
-/** Compares two sets by size, then by the graph order of their members. */
 function bySizeThenOrder(graph: Graph): (a: NodeSet, b: NodeSet) => number {
   const order = new Map(graph.nodes.map((n, i) => [n.id, i]))
   return (a, b) => {

@@ -1,4 +1,3 @@
-// A first visit: the plain Playwright `test`, without the "welcomed" flag that fixtures.ts sets.
 import { expect, test, type Page } from '@playwright/test'
 import { WELCOMED_KEY, pane, topBar } from './fixtures.ts'
 
@@ -49,8 +48,6 @@ test('a first visit shows slide 1, and Next and the arrow keys move between slid
   await expect(
     slides(page).getByRole('button', { name: 'Get started' }),
   ).toBeVisible()
-  // Tool shortcuts are off while the slides are open. (The modal dialog hides the rest of the
-  // page from the accessibility tree, so the rail button is found by its label.)
   await page.keyboard.press('n')
   await expect(page.locator('button[aria-label="Add node"]')).toHaveAttribute(
     'aria-pressed',

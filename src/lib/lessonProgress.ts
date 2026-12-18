@@ -1,8 +1,3 @@
-/**
- * Finished lessons, kept in this browser (spec 4.8 "Progress", phase 41). Every storage access is
- * guarded: a blocked storage only means the checkmarks are not remembered.
- */
-
 /** localStorage key holding the ids of the finished lessons as a JSON array. */
 export const LESSONS_DONE_KEY = 'graphcreator:lessons-done'
 
@@ -35,7 +30,5 @@ export function writeLessonsDone(
   if (storage === null) return
   try {
     storage.setItem(LESSONS_DONE_KEY, JSON.stringify([...done].sort()))
-  } catch {
-    // Storage full or blocked: the checkmarks are gone on the next visit.
-  }
+  } catch {}
 }

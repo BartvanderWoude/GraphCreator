@@ -1,7 +1,6 @@
 import { practiceGraph } from './helpers'
 import type { Lesson } from './types'
 
-/** The practice graph of lesson 5, as in docs/LESSONS.md. */
 const PRACTICE = `schema: graphcreator/0.1
 name: Smoking and birth weight
 nodes:
@@ -17,7 +16,6 @@ edges:
   - { from: Maternal smoking, to: Birth weight }
 `
 
-/** Lesson 5 (docs/LESSONS.md). */
 export const dagBasicsLesson: Lesson = {
   id: 'dag-basics',
   title: 'What a DAG says',

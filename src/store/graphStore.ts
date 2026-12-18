@@ -76,7 +76,6 @@ export interface GraphState {
   replaceGraph(graph: Graph): void
   /** Sets the graph title; a blank name clears it. */
   setGraphName(name: string): void
-  /** `graph = autoLayout(graph)` */
   layout(): void
   /**
    * Makes `nodeIds` the adjusted set (spec 4.14, "Use this set"): each listed node whose role is
@@ -101,7 +100,6 @@ export interface GraphState {
   redo(): void
 }
 
-/** Structural equality of plain graph data; arrays item by item, absent keys equal `undefined`. */
 function sameData(a: unknown, b: unknown): boolean {
   if (a === b) return true
   if (typeof a !== 'object' || typeof b !== 'object' || !a || !b) return false
@@ -120,7 +118,6 @@ function sameData(a: unknown, b: unknown): boolean {
   return true
 }
 
-/** `list` with `item` appended, dropping the oldest entries beyond `HISTORY_LIMIT`. */
 function pushLimited(list: Graph[], item: Graph): Graph[] {
   const next = [...list, item]
   return next.length > HISTORY_LIMIT ? next.slice(-HISTORY_LIMIT) : next
@@ -134,10 +131,6 @@ function exists(graph: Graph, selection: Selection): boolean {
 }
 
 export const useGraphStore = create<GraphState>()((set, get) => {
-  /**
-   * The state update that makes `graph` current and records the previous graph for undo, or null
-   * when `graph` equals the current one (then nothing may be set).
-   */
   function record(
     graph: Graph,
   ): Pick<GraphState, 'graph' | 'past' | 'future'> | null {
@@ -146,11 +139,6 @@ export const useGraphStore = create<GraphState>()((set, get) => {
     return { graph, past: pushLimited(past, before), future: [] }
   }
 
-  /**
-   * Commits `graph` with `record`; returns whether it changed anything. A locked graph is left
-   * alone unless the new graph unlocks it, so an action that forgets its own guard cannot change
-   * it either (spec 4.17).
-   */
   function commit(graph: Graph): boolean {
     if (get().graph.locked && graph.locked) return false
     const update = record(graph)
@@ -158,7 +146,6 @@ export const useGraphStore = create<GraphState>()((set, get) => {
     return update !== null
   }
 
-  /** Moves the graph from the top of `from` into place, pushing the current one onto `to`. */
   function travel(from: 'past' | 'future') {
     const state = get()
     const source = state[from]
@@ -204,7 +191,6 @@ export const useGraphStore = create<GraphState>()((set, get) => {
       }
       const result = renameNode(before, nodeId, name)
       if (!result.ok) return result
-      // Renaming to the same name changes nothing; `value` is then the graph as it was.
       if (!commit(result.value)) return { ...result, value: before }
       return result
     },
@@ -294,7 +280,6 @@ export const useGraphStore = create<GraphState>()((set, get) => {
     setLocked(on) {
       const { locked: _was, ...rest } = get().graph
       void _was
-      // Not through `commit`: locking and unlocking are the two changes a lock allows.
       const graph: Graph = on ? { ...rest, locked: true } : rest
       const update = record(graph)
       if (update) set(update)

@@ -6,18 +6,6 @@ import type { Graph } from './graph'
 import { NODE_DIAMETER } from './nodeSize'
 import { parseYaml } from './yaml'
 
-/**
- * The exchange formats against the real tools (spec 4.15, phase 40). The writers' output for each
- * sample graph is stored in `__fixtures__/formats/samples/`; `scripts/check-formats.py` (with
- * `scripts/check-formats.R`) reads those files with networkx, pydot, causal-learn, bnlearn and
- * dagitty-R and records what each tool saw in `__fixtures__/formats/reference.json`.
- *
- * `UPDATE_FORMAT_SAMPLES=1 npm test -- formats.reference` rewrites the sample files; run the
- * Python script afterwards to refresh the reference.
- */
-
-// `node:fs` and `node:process` are loaded dynamically and typed by hand, as in theme.test.ts:
-// the app tsconfig has no Node types.
 const fsModule: string = 'node:fs'
 const { readFileSync, writeFileSync, existsSync } = (await import(
   /* @vite-ignore */ fsModule
@@ -42,7 +30,6 @@ const sources: Record<string, string> = import.meta.glob(
   { query: '?raw', import: 'default', eager: true },
 )
 
-/** The sample graphs by name: `smoking`, `quoted-names`, `escapes` and the analysis gallery. */
 function samples(): [string, Graph][] {
   return Object.entries(sources)
     .map(([path, text]): [string, Graph] => {
@@ -57,7 +44,6 @@ function samples(): [string, Graph][] {
     .sort(([a], [b]) => a.localeCompare(b))
 }
 
-/** The sample files: one per writer, plus dagitty with and without details. */
 const OUTPUTS: { suffix: string; text: (g: Graph) => string }[] = [
   ...(
     [
@@ -128,14 +114,12 @@ const reference = JSON.parse(
   ),
 ) as Reference
 
-/** A tool's list-valued attribute: networkx gives one item as a plain value. */
 const list = (v: unknown): string[] | undefined =>
   v === undefined ? undefined : Array.isArray(v) ? v.map(String) : [String(v)]
 
 const pairs = (edges: [string, string, ...unknown[]][]) =>
   edges.map(([s, t]) => `${s} -> ${t}`).sort()
 
-/** What the graph should look like to a tool: safe ids, names, metadata and edges. */
 function expected(graph: Graph) {
   const ids = toDagittyIds(graph.nodes)
   const id = (nodeId: string) => ids.get(nodeId)!
@@ -164,7 +148,6 @@ function expected(graph: Graph) {
   }
 }
 
-/** Compares a tool's node and edge attributes with the graph's metadata, under `keys`. */
 function checkMetadata(
   tool: ToolGraph,
   graph: Graph,

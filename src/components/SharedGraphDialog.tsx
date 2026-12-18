@@ -16,7 +16,6 @@ import type { Issue, Result } from '@/model/result'
 import { toYaml } from '@/model/yaml'
 import { useGraphStore } from '@/store/graphStore'
 
-/** Fitting the view animates for 300 ms, or not at all with reduced motion (spec 5.7.5). */
 function fitDuration(): number {
   try {
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -28,9 +27,7 @@ function fitDuration(): number {
 }
 
 interface SharedGraphState {
-  /** The shared graph waiting for the user's answer in the dialog, or null. */
   pending: { graph: Graph; warnings: Issue[] } | null
-  /** Increments each time a shared graph is opened, so the dialog component fits the view. */
   fitRequests: number
 }
 
@@ -43,7 +40,6 @@ function plural(n: number, word: string): string {
   return `${n} ${word}${n === 1 ? '' : 's'}`
 }
 
-/** Replaces the graph with the shared one, asks for a fitted view and toasts (spec 5.4). */
 function openShared(graph: Graph, warnings: Issue[]): void {
   useGraphStore.getState().replaceGraph(graph)
   useSharedGraphStore.setState((s) => ({
@@ -57,11 +53,6 @@ function openShared(graph: Graph, warnings: Issue[]): void {
   )
 }
 
-/**
- * Offers the graph of a share link (spec 5.4, "Opening a share link"). A damaged link shows an
- * error toast and keeps the stored graph. When the stored graph is empty, or already equal to
- * the shared one, the shared graph opens at once; otherwise `SharedGraphDialog` asks first.
- */
 // oxlint-disable-next-line react/only-export-components -- the spec places it beside the dialog (phase 23).
 export function offerSharedGraph(result: Result<Graph>): void {
   if (!result.ok) {
@@ -80,10 +71,7 @@ export function offerSharedGraph(result: Result<Graph>): void {
   }
 }
 
-/**
- * The "Open the shared graph?" dialog, and the view fit after a shared graph opens. Must be
- * rendered inside App's `<ReactFlowProvider>`. Escape and the close button keep the user's graph.
- */
+/** Must be rendered inside App's `<ReactFlowProvider>`. */
 export function SharedGraphDialog() {
   const pending = useSharedGraphStore((s) => s.pending)
   const fitRequests = useSharedGraphStore((s) => s.fitRequests)

@@ -13,7 +13,6 @@ export function noEdge(ctx: LessonContext, from: string, to: string): boolean {
   )
 }
 
-/** The practice graph of lesson 9, as in docs/LESSONS.md. */
 const PRACTICE = `schema: graphcreator/0.1
 name: Selection on NICU admission
 nodes:
@@ -26,7 +25,6 @@ edges:
   - { from: Birth weight, to: NICU admission }
 `
 
-/** Lesson 9 (docs/LESSONS.md). */
 export const selectionLesson: Lesson = {
   id: 'selection',
   title: 'Selection bias',

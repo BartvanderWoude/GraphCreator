@@ -17,10 +17,6 @@ export interface SimulationSectionProps {
   children?: ReactNode
 }
 
-/**
- * The collapsible Simulation section at the bottom of the node and edge editors (spec 5.9). Its
- * open state is `uiStore.simulationOpen`, shared by both editors and kept across visits.
- */
 export function SimulationSection({
   marked,
   children,

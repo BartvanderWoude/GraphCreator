@@ -1,7 +1,6 @@
 import { adjustedIs, edgeNamed, practiceGraph, roleIs } from './helpers'
 import type { Lesson, LessonContext } from './types'
 
-/** The practice graph of lesson 10 (docs/LESSONS.md). */
 const YAML = `schema: graphcreator/0.1
 name: An unmeasured confounder
 nodes:
@@ -18,12 +17,10 @@ edges:
   - { from: Genetic factors, to: Birth weight }
 `
 
-/** `edge(A, B)`: an edge from A to B exists. */
 function hasEdge(ctx: LessonContext, from: string, to: string): boolean {
   return edgeNamed(ctx.graph, from, to) !== undefined
 }
 
-/** Lesson 10, Unmeasured variables (docs/LESSONS.md). */
 export const latentLesson: Lesson = {
   id: 'latent',
   title: 'Unmeasured variables',

@@ -2,7 +2,6 @@ import { z } from 'zod'
 
 /** Identifier of the current GraphCreator file format (written as the `schema` line). */
 export const SCHEMA_ID = 'graphcreator/0.1'
-/** File formats this version can read. */
 export const KNOWN_SCHEMAS = ['graphcreator/0.1'] as const
 
 export const ROLES = [
@@ -48,7 +47,6 @@ export function isNumericType(t: VarType | undefined): boolean {
   return t !== undefined && (NUMERIC_TYPES as readonly string[]).includes(t)
 }
 
-/** One entry of the file's `nodes` list (spec 4.1, with the simulation details of 4.16). */
 const FileNodeSchema = z.strictObject({
   name: z.string(),
   role: z.enum(ROLES).default('other'),
@@ -61,7 +59,6 @@ const FileNodeSchema = z.strictObject({
   pos: z.tuple([z.number(), z.number()]).optional(),
 })
 
-/** One entry of the file's `edges` list (spec 4.1, with the simulation details of 4.16). */
 const FileEdgeSchema = z.strictObject({
   from: z.string(),
   to: z.string(),
@@ -82,7 +79,6 @@ const FileEdgeSchema = z.strictObject({
 export const GraphFileSchema = z.strictObject({
   schema: z.enum(KNOWN_SCHEMAS),
   name: z.string().optional(),
-  /** Read-only graph (spec 4.17); written only when true. */
   locked: z.boolean().optional(),
   nodes: z.array(FileNodeSchema).default([]),
   edges: z.array(FileEdgeSchema).default([]),

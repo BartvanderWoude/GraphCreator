@@ -25,9 +25,7 @@ export function writeTheme(
   if (storage === null) return
   try {
     storage.setItem(THEME_KEY, theme)
-  } catch {
-    // Storage full or blocked: the theme resets to light on the next visit.
-  }
+  } catch {}
 }
 
 /**
@@ -47,9 +45,7 @@ export function applyTheme(theme: Theme, instant = false): void {
   root.classList.toggle('dark', theme === 'dark')
   root.style.colorScheme = theme
   if (pause !== null) {
-    // Force a style recalculation before transitions come back.
     void window.getComputedStyle(root).colorScheme
-    // A timer, not requestAnimationFrame: frames don't run in a background tab.
     const style = pause
     setTimeout(() => style.remove(), 1)
   }
@@ -57,7 +53,6 @@ export function applyTheme(theme: Theme, instant = false): void {
 
 interface ThemeState {
   theme: Theme
-  /** Switches the theme, stores it and applies it to the page. */
   setTheme(theme: Theme): void
 }
 

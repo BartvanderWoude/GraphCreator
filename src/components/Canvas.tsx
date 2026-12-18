@@ -46,35 +46,23 @@ import { useUiStore } from '@/store/uiStore'
 
 type Selection = GraphState['selection']
 
-/** Edge id → the kind of open path it lies on (spec 4.14 `FloatingEdgeData.path`). */
 type PathMarks = ReadonlyMap<string, 'causal' | 'biasing'>
 
 const NO_MARKS: PathMarks = new Map()
 
-/** Node id → the lesson pointer label above it (spec 5.7.12). */
 type Pointers = ReadonlyMap<string, string>
 
 const NO_POINTERS: Pointers = new Map()
 
-/** What the flow is derived from besides the graph and the selection. */
 interface Overlay {
   connectFrom: string | null
-  /** Edges to mark; empty while the Paths switch is off or the paths are truncated. */
   pathMarks: PathMarks
-  /** Circles an Analysis item points at (`uiStore.hoverNodeIds`). */
   hoverNodeIds: string[]
-  /** Labels of the current lesson step's pointer, for the nodes that exist; empty otherwise. */
   pointers: Pointers
-  /** The name being typed in the node editor (`uiStore.namePreview`, spec 5.3). */
   namePreview: { id: string; name: string } | null
-  /** The display options (`uiStore.display`, spec 4.18): which annotations the canvas shows. */
   display: DisplayOptions
 }
 
-/**
- * The name the circle shows (spec 5.3 "Name preview"): the trimmed draft while the editor is
- * editing this node and the draft is not empty, otherwise the stored name.
- */
 function shownName(
   node: { id: string; name: string },
   namePreview: Overlay['namePreview'],
@@ -84,16 +72,9 @@ function shownName(
   return draft === '' ? node.name : draft
 }
 
-/**
- * React Flow's view of the graph. It is rebuilt from the store's `graph` and `selection` (and the
- * overlay: connect-mode source, path marking, highlighted circles, name preview), but kept in
- * local state so React Flow can apply its own transient changes (in-drag positions, measured
- * sizes, multi-selection flags) between store commits.
- */
 interface Flow {
   nodes: CircleFlowNode[]
   edges: FloatingFlowEdge[]
-  /** The store values this flow was last synced from. */
   graph: Graph | null
   selection: Selection
   overlay: Overlay
@@ -105,7 +86,6 @@ function sameSelection(a: Selection, b: Selection): boolean {
   )
 }
 
-/** The store selection implied by React Flow's flags: the one selected item, or null. */
 function impliedSelection(
   nodes: { id: string; selected?: boolean }[],
   edges: { id: string; selected?: boolean }[],
@@ -118,7 +98,6 @@ function impliedSelection(
     : { kind: 'edge', id: e[0].id }
 }
 
-/** Rebuilds the flow from the stores, keeping React Flow's transient state where it still applies. */
 function syncFlow(
   prev: Flow,
   graph: Graph,
@@ -137,9 +116,7 @@ function syncFlow(
     const connectSource = connectFrom === g.id
     const highlighted = hovered.has(g.id)
     const pointer = pointers.get(g.id)
-    // The circle follows the name being typed, so the comparison is on the shown name (5.3).
     const name = shownName(g, namePreview)
-    // Display options (4.18): each field only while its option is on.
     const form = display.forms ? g.form : undefined
     const typeLetter =
       display.types && g.varType !== undefined
@@ -179,7 +156,6 @@ function syncFlow(
         ...(typeLetter !== undefined && { typeLetter }),
         ...(dashed && { dashed }),
       },
-      // Every circle is the same size, so a measured node stays measured.
       measured: old?.measured,
       dragging: old?.dragging,
       selected: old?.selected ?? false,
@@ -189,7 +165,6 @@ function syncFlow(
     const old = oldEdges.get(g.id)
     const evidenceCount = g.evidence.length
     const path = pathMarks.get(g.id)
-    // Display options (4.18): the badge, the tone and the width only while their option is on.
     const sign = display.signs ? signBadge(g.sign) : undefined
     const tone = display.signColors ? signTone(g.sign) : undefined
     const width = display.strength ? edgeWidth(g.strength) : undefined
@@ -221,7 +196,6 @@ function syncFlow(
     }
   })
 
-  // The store's selection changed from elsewhere (e.g. a new node, or IssuesDialog): mirror it.
   if (!sameSelection(impliedSelection(nodes, edges), selection)) {
     const isSel = (kind: 'node' | 'edge', id: string) =>
       selection?.kind === kind && selection.id === id
@@ -243,22 +217,16 @@ function hasNodes(graph: Graph, ...ids: string[]): boolean {
   return ids.every((id) => graph.nodes.some((n) => n.id === id))
 }
 
-/** Toasts why a connection was refused and records it for lessons (spec 5.2, 5.7.12). */
 function explainRefusal(check: EdgeCheck) {
   if (check.ok) return
   toast(check.message)
   lessonEvent({ kind: 'edge-refused', format: check.reason })
 }
 
-/** Calls the store's `connect` and explains the refusal when the edge is not allowed. */
 function connectOrExplain(source: string, target: string) {
   explainRefusal(useGraphStore.getState().connect(source, target))
 }
 
-/**
- * The current lesson step's pointers (spec 5.7.12): node names mapped to ids. An entry whose node
- * does not exist (for example after a rename) is left out; the first entry for a node wins.
- */
 function lessonPointers(
   active: { lessonId: string; step: number } | null,
   graph: Graph,
@@ -286,11 +254,9 @@ export function Canvas() {
   const pathsOn = useUiStore((s) => s.analysisOn.paths)
   const hoverNodeIds = useUiStore((s) => s.hoverNodeIds)
   const namePreview = useUiStore((s) => s.namePreview)
-  // The stored object itself: setDisplay replaces it, so it changes only when an option does.
   const display = useUiStore((s) => s.display)
   const lesson = useLessonStore((s) => s.active)
   const paths = useAnalysis().paths
-  // Open paths are marked only while the Paths switch is on and they are not truncated (4.14).
   const pathMarks = useMemo<PathMarks>(() => {
     if (!pathsOn || !paths || paths.truncated) return NO_MARKS
     const marks = new Map<string, 'causal' | 'biasing'>()
@@ -310,14 +276,9 @@ export function Canvas() {
     }),
     [connectFrom, pathMarks, hoverNodeIds, pointers, namePreview, display],
   )
-  // A locked graph is read-only: the canvas stops the interactions, the store guards are the
-  // backstop (spec 5.10).
   const locked = graph.locked === true
-  // React Flow's colour mode follows the theme (spec 7, "Dark theme mechanism").
   const colorMode: ColorMode = useThemeStore((s) => s.theme)
   const { screenToFlowPosition } = useReactFlow()
-  // A graph restored on start-up is fitted into view once, at 100 % at most (spec 5.5). Read
-  // only at mount: an empty start must not queue a fit that fires on the first added node.
   const [fitOnLoad] = useState(
     () => useGraphStore.getState().graph.nodes.length > 0,
   )
@@ -335,7 +296,6 @@ export function Canvas() {
       overlay,
     ),
   )
-  // Re-derive during render when a store changed (React's "adjust state on prop change" pattern).
   if (
     flow.graph !== graph ||
     flow.selection !== selection ||
@@ -345,7 +305,6 @@ export function Canvas() {
   }
 
   const onNodesChange = useCallback((changes: NodeChange<CircleFlowNode>[]) => {
-    // Removals go through onDelete → store; the next sync drops the nodes.
     const local = changes.filter((c) => c.type !== 'remove')
     setFlow((f) => ({ ...f, nodes: applyNodeChanges(local, f.nodes) }))
   }, [])
@@ -369,7 +328,6 @@ export function Canvas() {
 
   const onNodeDragStop: OnNodeDrag<CircleFlowNode> = useCallback(
     (_event, _node, dragged) => {
-      // One store commit for all dragged nodes, so a multi-node drag is one undo step.
       useGraphStore
         .getState()
         .moveNodes(dragged.map((n) => ({ id: n.id, pos: n.position })))
@@ -415,7 +373,6 @@ export function Canvas() {
     [],
   )
 
-  /** Adds a node centred on the given screen point (spec 5.2 "Add node"). */
   const addNodeAtPointer = useCallback(
     (event: ReactMouseEvent) => {
       const p = screenToFlowPosition({ x: event.clientX, y: event.clientY })
@@ -430,7 +387,6 @@ export function Canvas() {
     (event: ReactMouseEvent<HTMLDivElement>) => {
       const target = event.target as HTMLElement
       if (!target.classList.contains('react-flow__pane')) return
-      // A locked graph gains no node (5.10).
       if (useGraphStore.getState().graph.locked) return
       addNodeAtPointer(event)
     },
@@ -460,14 +416,12 @@ export function Canvas() {
         ui.pickConnectSource(node.id)
         return
       }
-      // A second click on the picked circle puts it down again.
       ui.pickConnectSource(null)
       if (source !== node.id) connectOrExplain(source, node.id)
     },
     [],
   )
 
-  /** Double-clicking a circle opens its name for renaming (spec 5.2). */
   const onNodeDoubleClick: NodeMouseHandler<CircleFlowNode> = useCallback(
     (_event, node) => {
       if (useUiStore.getState().tool !== 'select') return

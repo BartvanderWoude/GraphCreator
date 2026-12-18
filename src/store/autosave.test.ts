@@ -10,7 +10,6 @@ import { AUTOSAVE_KEY, RESTORE_FAILED_MESSAGE, startAutosave } from './autosave'
 const toastMock = vi.hoisted(() => vi.fn())
 vi.mock('sonner', () => ({ toast: toastMock }))
 
-/** In-memory stand-in for localStorage that records every write. */
 function fakeStorage(initial: Record<string, string> = {}) {
   const data = new Map(Object.entries(initial))
   return {
@@ -83,7 +82,6 @@ describe('startAutosave: restore', () => {
       stop = startAutosave(storage)
       expect(store().graph).toEqual(emptyGraph())
       expect(toastMock).toHaveBeenCalledExactlyOnceWith(RESTORE_FAILED_MESSAGE)
-      // The bad text stays until the user changes something.
       vi.advanceTimersByTime(2000)
       expect(storage.setItem).not.toHaveBeenCalled()
       expect(storage.data.get(AUTOSAVE_KEY)).toBe(bad)
@@ -180,7 +178,6 @@ describe('startAutosave: writing', () => {
 })
 
 describe('startAutosave: lessons and status', () => {
-  /** A user graph with one node named "Age", written to storage. */
   function userGraphStored(storage: ReturnType<typeof fakeStorage>) {
     const id = store().addNodeAt({ x: 0, y: 0 })
     store().renameNode(id, 'Age')
@@ -214,7 +211,6 @@ describe('startAutosave: lessons and status', () => {
     lesson().start('tour')
     expect(storage.setItem).toHaveBeenCalledTimes(1)
     expect(storage.data.get(AUTOSAVE_KEY)).toContain('name: Age')
-    // The practice graph (empty) replaced it in the store, but is not written.
     expect(store().graph.nodes).toHaveLength(0)
     vi.advanceTimersByTime(5000)
     expect(storage.setItem).toHaveBeenCalledTimes(1)
@@ -228,7 +224,6 @@ describe('startAutosave: lessons and status', () => {
 
     lesson().start('tour')
     store().addNodeAt({ x: 0, y: 0 })
-    // Something else overwrote the stored text in the meantime.
     storage.data.set(AUTOSAVE_KEY, 'stale')
     lesson().exit()
     expect(toYaml(store().graph)).toBe(userYaml)

@@ -1,8 +1,3 @@
-/**
- * Share links (spec 4.12): the whole graph travels in the URL fragment as
- * base64url(deflate-raw(UTF-8 `toYaml(graph)`)), so no server is involved. Browsers never send
- * the part after `#`, and the app has no backend (spec section 1).
- */
 import { toast } from 'sonner'
 import type { Graph } from '@/model/graph'
 import type { Result } from '@/model/result'
@@ -25,7 +20,6 @@ export const SHARE_COPY_FAILED_MESSAGE =
 
 const BASE64URL = /^[A-Za-z0-9_-]*$/
 
-/** Runs `bytes` through a compression or decompression stream. Rejects when the stream fails. */
 async function pipe(
   bytes: Uint8Array<ArrayBuffer>,
   stream: CompressionStream | DecompressionStream,
@@ -43,7 +37,6 @@ function toBase64Url(bytes: Uint8Array): string {
   return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
 }
 
-/** The bytes of an unpadded base64url string, or null when it is not one. */
 function fromBase64Url(text: string): Uint8Array<ArrayBuffer> | null {
   if (!BASE64URL.test(text) || text.length % 4 === 1) return null
   const base64 = text.replace(/-/g, '+').replace(/_/g, '/')

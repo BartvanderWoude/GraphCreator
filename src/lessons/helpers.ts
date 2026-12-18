@@ -4,11 +4,6 @@ import { parseYaml } from '@/model/yaml'
 import type { LessonEventKind } from '@/store/lessonEvents'
 import type { LessonContext, LessonStep } from './types'
 
-/**
- * Helpers for lesson files: the notation for checks in docs/LESSONS.md (spec 5.7.10). Nodes are
- * found by name, so a node the user renamed no longer matches.
- */
-
 /** Reads a practice graph's YAML text; throws when it does not parse. */
 export function practiceGraph(yaml: string): Graph {
   const result = parseYaml(yaml)
@@ -20,12 +15,10 @@ export function practiceGraph(yaml: string): Graph {
   return result.value
 }
 
-/** The node with this exact name. */
 export function nodeNamed(graph: Graph, name: string): GNode | undefined {
   return graph.nodes.find((n) => n.name === name)
 }
 
-/** The edge from the node named `from` to the node named `to`. */
 export function edgeNamed(
   graph: Graph,
   from: string,

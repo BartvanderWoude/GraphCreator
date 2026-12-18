@@ -12,12 +12,6 @@ import {
   topBar,
 } from './fixtures.ts'
 
-/**
- * The exchange formats in the app (spec 4.15, 5.4): each Save as… item shows the writer's text
- * (the committed samples of `formats.reference.test.ts`), the dagitty details checkbox, and Open
- * reading GML, DOT and networkx JSON.
- */
-
 const FIXTURES = path.join(import.meta.dirname, '../src/model/__fixtures__')
 const sample = (file: string) =>
   readFileSync(path.join(FIXTURES, 'formats', 'samples', file), 'utf8')
@@ -132,7 +126,6 @@ for (const { label, ext } of FORMATS.slice(0, 3)) {
       'data-role',
       'exposure',
     )
-    // Types, levels and evidence came along (spec 4.15).
     await expect
       .poll(() => stored(page))
       .toContain('var_type: ordinal\n    levels: [low, mid, high]')

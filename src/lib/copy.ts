@@ -3,8 +3,6 @@ import { MAX_SETS, PATH_LIMIT, type PathKind } from '@/model/analysis/types'
 import type { Form, Role, Sign, Strength, VarType } from '@/model/schema'
 import type { AnalysisKey } from '@/store/uiStore'
 
-/** Interface texts (spec 5.7.8). The store keeps the keys; the UI shows these labels. */
-
 export const ROLE_LABELS: Record<Role, string> = {
   exposure: 'Exposure',
   outcome: 'Outcome',
@@ -33,7 +31,6 @@ export const VAR_TYPE_LABELS: Record<VarType, string> = {
   discrete: 'Discrete',
 }
 
-/** Texts of the info tooltips next to field labels. */
 export const FIELD_TIPS = {
   role: "Role: the part this variable plays in your causal question. The circle's color shows the role on the canvas.",
   varType:
@@ -56,13 +53,11 @@ export const FIELD_TIPS = {
 
 export type FieldTip = keyof typeof FIELD_TIPS
 
-/** Edge sign labels (spec 5.9). */
 export const SIGN_LABELS: Record<Sign, string> = {
   positive: 'Positive',
   negative: 'Negative',
 }
 
-/** Edge strength labels (spec 5.9). */
 export const STRENGTH_LABELS: Record<Strength, string> = {
   small: 'Small',
   medium: 'Medium',
@@ -76,7 +71,6 @@ export const STRENGTH_DESCRIPTIONS: Record<Strength, string> = {
   large: 'A strong effect, about 0.6 to 1.',
 }
 
-/** Functional form labels (spec 5.9). */
 export const FORM_LABELS: Record<Form, string> = {
   linear: 'Linear',
   smooth: 'Smooth',
@@ -106,7 +100,6 @@ export const PANEL_HELP: {
   ],
 }
 
-/** Section titles of the Analysis tab (spec 5.8). */
 export const ANALYSIS_TITLES: Record<AnalysisKey, string> = {
   report: 'Report',
   adjustment: 'Adjustment sets',
@@ -121,7 +114,6 @@ export function joinNames(names: string[]): string {
   return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`
 }
 
-/** A set of names: joined by ", ", or "(empty set)". */
 function setText(names: string[]): string {
   return names.length === 0 ? '(empty set)' : names.join(', ')
 }
@@ -131,19 +123,13 @@ function setText(names: string[]): string {
  * in graph order.
  */
 export const ANALYSIS_TEXT = {
-  /** Shown at the top when there is no exposure or no outcome. */
   noExposureOrOutcome:
     'Mark at least one exposure and one outcome to see the analysis.',
-  /** `aria-label` of a section's switch. */
   switchLabel: (title: string) => `Show ${title.toLowerCase()}`,
-  /** The count next to a section title. */
   count: (n: number) => `(${n})`,
-  /** A set of names, or "(empty set)". */
   set: setText,
-  /** Link button that expands a long list. */
   showAll: (n: number) => `Show all ${n}`,
 
-  // Report
   totalEffect: (xs: string[], ys: string[]) =>
     `Total effect of ${joinNames(xs)} on ${joinNames(ys)}.`,
   noAdjustmentNeeded: 'No adjustment is needed, as implied by this DAG.',
@@ -162,26 +148,22 @@ export const ANALYSIS_TEXT = {
     names.length === 0 ? 'Latent: none.' : `Latent: ${joinNames(names)}.`,
   unmeasuredQuestion: 'Are there unmeasured common causes you should add?',
 
-  // Adjustment sets
   setsIntro: 'Minimal sufficient adjustment sets, as implied by this DAG:',
   useThisSet: 'Use this set',
   inUse: 'In use',
   setsTruncated: `Showing the first ${MAX_SETS} sets.`,
 
-  // Paths
   pathTag: (kind: PathKind, open: boolean) =>
     `${kind} · ${open ? 'open' : 'closed'}`,
   pathsTruncated: `There are more than ${PATH_LIMIT} paths, too many to list or highlight.`,
   noPaths: 'No paths connect the exposure and the outcome.',
 
-  // Instruments
   instrument: (name: string, given: string[]) =>
     given.length === 0 ? name : `${name} | ${given.join(', ')}`,
   instrumentsNeedSingle:
     'Instruments need exactly one exposure and one outcome.',
   noInstruments: 'No instruments, as implied by this DAG.',
 
-  // Independencies
   independenciesIntro:
     'Independencies implied by this DAG, which you can test in your data:',
   independence: (a: string, b: string, given: string[]) =>
@@ -189,7 +171,6 @@ export const ANALYSIS_TEXT = {
   noIndependencies: 'This DAG implies no testable independencies.',
 } as const
 
-/** Texts of the graph lock (spec 4.17, 5.10). */
 export const GRAPH_LOCK = {
   label: 'Lock graph',
   tip: 'Lock graph: nothing in the graph can be changed. Variables, arrows and their positions stay as they are.',
@@ -197,10 +178,8 @@ export const GRAPH_LOCK = {
   reason: 'Not available while the graph is locked.',
 } as const
 
-/** Heading of the Display section of the Edit tab (spec 4.18 "Copy", 5.11). */
 export const DISPLAY_TITLE = 'Display'
 
-/** Switch labels of the Display section, by display option (spec 4.18 "Copy"). */
 export const DISPLAY_LABELS: Record<DisplayKey, string> = {
   signs: 'Signs',
   signColors: 'Sign colors',
@@ -248,14 +227,11 @@ export const LEGEND_LABELS: Record<
   noStrength: 'No strength',
 }
 
-/** Description of the Export dialog (spec 4.18 "Copy", 5.11 "Export dialog"). */
 export const EXPORT_DESCRIPTION =
   'The image shows the graph as on the canvas, with the Display options of the Edit panel, and an optional legend.'
 
 /** Accessible names and titles of the canvas rim marks (spec 4.18 "Copy", 5.11 "Canvas"). */
 export const MARK_LABELS = {
-  /** `Functional form: Linear`. */
   form: (form: Form) => `Functional form: ${FORM_LABELS[form]}`,
-  /** `Variable type: Categorical`. */
   type: (varType: VarType) => `Variable type: ${VAR_TYPE_LABELS[varType]}`,
 } as const

@@ -35,7 +35,6 @@ describe('edgeEndpoints', () => {
   })
 
   it('follows the line between the centres (diagonal)', () => {
-    // Centres 50 px apart along (0.6, 0.8).
     const source: Circle = { cx: 10, cy: 20, r: 10 }
     const target: Circle = { cx: 40, cy: 60, r: 5 }
     expectPoints(edgeEndpoints(source, target), {
@@ -79,18 +78,15 @@ describe('edgeEndpoints', () => {
     const b: Circle = { cx: 40, cy: 60, r: 5 }
     const ab = edgeEndpoints(a, b)!
     const ba = edgeEndpoints(b, a)!
-    // From b to a the direction is reversed: (-0.6, -0.8).
     expectPoints(ba, {
       sx: 40 - 5 * 0.6,
       sy: 60 - 5 * 0.8,
       tx: 10 + 12 * 0.6,
       ty: 20 + 12 * 0.8,
     })
-    // With no gap, swapping exactly exchanges the start and the end.
     const ab0 = edgeEndpoints(a, b, 0)!
     const ba0 = edgeEndpoints(b, a, 0)!
     expectPoints(ba0, { sx: ab0.tx, sy: ab0.ty, tx: ab0.sx, ty: ab0.sy })
-    // Both lines lie on the same line through the centres.
     expect((ab.ty - ab.sy) / (ab.tx - ab.sx)).toBeCloseTo(
       (ba.ty - ba.sy) / (ba.tx - ba.sx),
       9,

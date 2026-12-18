@@ -37,17 +37,11 @@ import { equalShares, hasSimulationDetails } from '@/model/simulation'
 import { useGraphStore } from '@/store/graphStore'
 import { useUiStore } from '@/store/uiStore'
 
-/** Select value standing for "untyped" (Radix Select items cannot have an empty value). */
 const UNTYPED = 'untyped'
-/** Select value standing for "no functional form". */
 const NO_FORM = 'none'
-/** The quiet look of a read-only field while the graph is locked (spec 5.10). */
 const READ_ONLY = 'cursor-default bg-input/50 dark:bg-input/80'
 
-/**
- * Edits one node (spec 5.3). Local field state is read from `node` on mount, so the parent
- * keys this editor by node id.
- */
+/** Local field state is read from `node` on mount, so the parent keys this editor by node id. */
 export function NodeEditor({ node }: { node: GNode }) {
   const id = useId()
   const renameNode = useGraphStore((s) => s.renameNode)
@@ -71,10 +65,8 @@ export function NodeEditor({ node }: { node: GNode }) {
     clearFocusName()
   }, [focusNameOf, node.id, clearFocusName])
 
-  // The editor is keyed by node and revision, so leaving it (or an undo) takes the preview with it.
   useEffect(() => () => useUiStore.getState().setNamePreview(null), [])
 
-  /** Shows the draft on the circle while it differs from the stored name (spec 5.3). */
   const previewName = (draft: string) => {
     setNamePreview(draft === node.name ? null : { id: node.id, name: draft })
   }
@@ -91,8 +83,6 @@ export function NodeEditor({ node }: { node: GNode }) {
       setNamePreview(null)
       setNameError(null)
     } else {
-      // The rename did not happen, so the circle goes back to the stored name; the draft and
-      // the error stay in the field until the name is fixed (spec 5.3).
       setNamePreview(null)
       setNameError(result.errors[0]?.message ?? 'Invalid name.')
     }
@@ -278,17 +268,13 @@ export function LockNote() {
   )
 }
 
-/**
- * Wraps a control disabled by the lock so its reason shows on hover: a disabled button takes no
- * pointer events of its own (spec 5.10).
- */
+/** A disabled button takes no pointer events, so this wrapper shows the lock reason on hover. */
 export function LockTip({
   locked,
   className,
   children,
 }: {
   locked: boolean
-  /** Layout classes the wrapper takes over from the control it wraps, e.g. `self-start`. */
   className?: string
   children: ReactNode
 }) {
@@ -300,10 +286,6 @@ export function LockTip({
   )
 }
 
-/**
- * A field label followed by its info tip. The tip sits outside the `<label>`, so the field's
- * accessible name stays the label alone.
- */
 function FieldLabel({
   htmlFor,
   label,
@@ -312,7 +294,6 @@ function FieldLabel({
 }: {
   htmlFor: string
   label: string
-  /** The field name the tip is about, when it differs from the label. */
   tipLabel?: string
   tip: string
 }) {
@@ -324,7 +305,6 @@ function FieldLabel({
   )
 }
 
-/** Unit input; its own component so the draft resets when the field is hidden and shown again. */
 function UnitField({
   id,
   unit,
@@ -333,7 +313,6 @@ function UnitField({
 }: {
   id: string
   unit: string | undefined
-  /** Locked graph (spec 5.10). */
   readOnly: boolean
   onCommit(unit: string): void
 }) {
@@ -363,10 +342,6 @@ function UnitField({
   )
 }
 
-/**
- * The node's simulation fields (spec 5.9): Shares for a categorical or ordinal node with at least
- * two levels (or shares already), Form for a node with causes (or a form already), else a hint.
- */
 function NodeSimulation({
   id,
   node,
@@ -374,7 +349,6 @@ function NodeSimulation({
 }: {
   id: string
   node: GNode
-  /** Locked graph (spec 5.10): the values are shown but cannot be changed. */
   disabled: boolean
 }) {
   const updateNode = useGraphStore((s) => s.updateNode)
@@ -465,10 +439,6 @@ function NodeSimulation({
   )
 }
 
-/**
- * Functional form select (spec 5.9): `—` plus `FORMS`, each option with its label and its
- * `FORM_DESCRIPTIONS` line, as in `RolePicker`.
- */
 function FormField({
   id,
   form,
@@ -477,7 +447,6 @@ function FormField({
 }: {
   id: string
   form: Form | undefined
-  /** Locked graph (spec 5.10). */
   disabled: boolean
   onChange(form: Form | undefined): void
 }) {
@@ -517,7 +486,6 @@ function FormField({
             >
               <span className="flex flex-col gap-0.5">
                 <span>{FORM_LABELS[f]}</span>
-                {/* Hidden from the option's name; read out as its description instead. */}
                 <span
                   id={`${id}-${f}`}
                   aria-hidden

@@ -14,12 +14,6 @@ import { parseGraphText } from '@/model/fileFormat'
 import type { Graph } from '@/model/graph'
 import type { Issue } from '@/model/result'
 
-/**
- * Opens a graph from pasted text or a file, in GraphCreator YAML, dagitty, GML, DOT or networkx
- * JSON; the format is recognised with `detectFormat` (spec 4.15, 5.4). Errors are listed inside the dialog and nothing
- * changes; on success `onOpen` gets the graph and its warnings, and the caller confirms,
- * replaces the graph and closes the dialog.
- */
 export function OpenDialog({
   open,
   onOpenChange,
@@ -36,7 +30,6 @@ export function OpenDialog({
   } | null>(null)
   const fileInput = useRef<HTMLInputElement>(null)
 
-  /** Parses `source` and hands the graph to `onOpen`, or shows the errors under `heading`. */
   function run(source: string, heading: string, fileName?: string) {
     let result
     try {

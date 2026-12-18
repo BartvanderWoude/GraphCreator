@@ -7,7 +7,6 @@ import {
 } from '@/lib/display'
 import { safeLocalStorage } from '@/lib/welcome'
 
-/** Canvas tool (spec 5.2). */
 export type Tool = 'select' | 'add' | 'connect'
 /** Autosave status shown by the saved indicator. `paused`: a lesson is running. */
 export type AutosaveStatus = 'on' | 'blocked' | 'paused'
@@ -16,7 +15,6 @@ export type AutosaveStatus = 'on' | 'blocked' | 'paused'
 export type AnalysisKey =
   'report' | 'adjustment' | 'paths' | 'instruments' | 'independencies'
 
-/** The Analysis tab's sections, in display order. */
 export const ANALYSIS_KEYS: readonly AnalysisKey[] = [
   'report',
   'adjustment',
@@ -37,7 +35,6 @@ export const ANALYSIS_DEFAULTS: Record<AnalysisKey, boolean> = {
   independencies: false,
 }
 
-/** The side panel's two tabs (spec 5.8). */
 export type SidePanelTab = 'edit' | 'analysis'
 
 /**
@@ -79,9 +76,7 @@ export function writeAnalysisOn(
   if (storage === null) return
   try {
     storage.setItem(ANALYSIS_KEY, JSON.stringify(on))
-  } catch {
-    // Storage full or blocked: the switches reset to the defaults on the next visit.
-  }
+  } catch {}
 }
 
 /** localStorage key holding the display options (spec 4.18; a viewer preference). */
@@ -126,9 +121,7 @@ export function writeDisplay(
   if (storage === null) return
   try {
     storage.setItem(DISPLAY_STORAGE_KEY, JSON.stringify(display))
-  } catch {
-    // Storage full or blocked: the options reset to the defaults on the next visit.
-  }
+  } catch {}
 }
 
 /** localStorage key holding the "Include GraphCreator details" checkbox of Save as dagitty. */
@@ -154,9 +147,7 @@ export function writeDagittyDetails(
   if (storage === null) return
   try {
     storage.setItem(DAGITTY_DETAILS_KEY, on ? '1' : '0')
-  } catch {
-    // Storage full or blocked: the checkbox is off again on the next visit.
-  }
+  } catch {}
 }
 
 /** localStorage key holding whether the editors' Simulation section is open (spec 5.9). */
@@ -182,25 +173,19 @@ export function writeSimulationOpen(
   if (storage === null) return
   try {
     storage.setItem(SIMULATION_OPEN_KEY, open ? '1' : '0')
-  } catch {
-    // Storage full or blocked: the section is closed again on the next visit.
-  }
+  } catch {}
 }
 
-/** Index of the last welcome slide (four slides, spec 5.7.9). */
 const LAST_WELCOME_SLIDE = 3
 
 /** Editor state that is not part of the graph (spec 4.7). Never autosaved. */
 export interface UiState {
-  /** Default 'select'. */
   tool: Tool
   /** Node id picked first in connect mode; null otherwise. */
   connectFrom: string | null
-  /** WelcomeDialog visibility; default false. */
   welcomeOpen: boolean
   /** 0..3; default 0. */
   welcomeSlide: number
-  /** Default 'on'; set by autosave.ts (phase 16). */
   autosave: AutosaveStatus
   /** Also clears `connectFrom`. */
   setTool(tool: Tool): void
@@ -229,7 +214,6 @@ export interface UiState {
   simulationOpen: boolean
   /** Also writes it with `writeSimulationOpen`. */
   setSimulationOpen(open: boolean): void
-  /** Lessons dialog visibility (spec 5.7.11); default false. */
   lessonsOpen: boolean
   openLessons(): void
   closeLessons(): void

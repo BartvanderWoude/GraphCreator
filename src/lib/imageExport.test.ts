@@ -36,7 +36,6 @@ function node(id: string, name: string, x: number, y: number): GNode {
 const count = (text: string, pattern: RegExp) =>
   [...text.matchAll(pattern)].length
 
-/** True when every element in `xml` is closed in the right order (a well-formedness check). */
 function balanced(xml: string): boolean {
   const stack: string[] = []
   for (const [tag, close, name, selfClose] of xml.matchAll(
@@ -54,7 +53,6 @@ function balanced(xml: string): boolean {
 describe('svgSize', () => {
   it('is the bounding box plus the margin on each side', () => {
     const g = smoking()
-    // Maternal smoking at (0, 0), Birth weight at (300, 0), SES at (150, -120), Genetic factors at (150, 120).
     expect(svgSize(g)).toEqual({
       width: Math.ceil(300 + NODE_DIAMETER + 2 * EXPORT_MARGIN),
       height: Math.ceil(120 + 120 + NODE_DIAMETER + 2 * EXPORT_MARGIN),
@@ -66,7 +64,6 @@ describe('svgSize', () => {
       nodes: [node('n1', 'A', 0, 0), node('n2', 'B', 10.5, 0.25)],
       edges: [],
     }
-    // 10.5 + 96 + 48 = 154.5 and 0.25 + 96 + 48 = 144.25.
     expect(svgSize(g)).toEqual({ width: 155, height: 145 })
   })
 
@@ -124,13 +121,10 @@ describe('toSvg', () => {
       edges: [{ id: 'e1', source: 'n1', target: 'n2', evidence: [] }],
     }
     const svg = toSvg(g)
-    // Both circles are 96 px; the drawing starts 24 px left of and above the first one.
     expect(svg).toContain('<circle cx="72" cy="72" r="47"')
     expect(svg).toContain('<circle cx="272" cy="72" r="47"')
-    // Line from the source rim (x 120) to 8 px before the tip; tip at 272 - 48 - 2 = 222.
     expect(svg).toContain('<line x1="120" y1="72" x2="214" y2="72"')
     expect(svg).toContain('<path d="M222,72 L213,76.5 L213,67.5 Z"')
-    // One line of text at the name's own size, its baseline 0.375 em below the centre.
     const size = nodeLabel('A').fontSize
     expect(svg).toContain(`font-size="${size}" font-weight="500"`)
     expect(svg).toContain(
@@ -182,7 +176,6 @@ describe('toTikz', () => {
     expect(tikz.trimEnd().endsWith('\\end{tikzpicture}')).toBe(true)
     expect(count(tikz, /^\\node\[/gm)).toBe(4)
     expect(count(tikz, /^\\draw\[/gm)).toBe(4)
-    // Roles in use: exposure, outcome, other (SES) and latent; no adjusted or selected.
     for (const role of ['Exposure', 'Outcome', 'Latent', 'Other']) {
       for (const part of ['Fill', 'Line', 'Text']) {
         expect(tikz).toContain(`\\definecolor{gc${role}${part}}{HTML}{`)
@@ -200,14 +193,12 @@ describe('toTikz', () => {
     const d = NODE_DIAMETER
     const label = nodeLabel('Maternal smoking')
     expect(label.lines).toEqual(['Maternal', 'smoking'])
-    // The name's own size in points, with the 1.25 × line pitch (5.7.6).
     const size = 0.75 * label.fontSize
     const pitch = Math.round(0.75 * lineHeight(label.fontSize) * 100) / 100
     expect(tikz).toContain(
       `\\node[circle, draw=gcExposureLine, fill=gcExposureFill, text=gcExposureText, line width=1.5pt, minimum size=${0.75 * d}pt, inner sep=0pt, align=center, font=\\sffamily\\fontsize{${size}}{${pitch}}\\selectfont] (v1) at (${d / 2},${d / 2}) {Maternal\\\\smoking};`,
     )
     expect(tikz).toContain('(v4) at (')
-    // SES → Maternal smoking is the first edge.
     expect(tikz).toContain(
       '\\draw[-{Stealth[length=6.75pt,width=6.75pt]}, line width=1.125pt, draw=gcEdge, shorten >=1.5pt] (v3) -- (v1);',
     )
@@ -221,13 +212,11 @@ describe('toTikz', () => {
       edges: [],
     }
     const tikz = toTikz(g)
-    // `R&D_1 %` → `R\&D\_1 \%`, on one line.
     expect(nodeLabel('R&D_1 %').lines).toEqual(['R&D_1 %'])
     expect(tikz).toContain('{R\\&D\\_1 \\%};')
     expect(tikz).toContain(
       '{\\textbackslash{}a\\{b\\}\\$\\#\\textasciicircum{}\\textasciitilde{}};',
     )
-    // No edges: no edge colour.
     expect(tikz).not.toContain('gcEdge')
   })
 
@@ -258,7 +247,6 @@ describe('theme and legend', () => {
     expect(svg).toContain(`fill="${dark.roles.latent.text}">Genetic</text>`)
     expect(svg).toContain(`stroke="${dark.edge}" stroke-width="1.5"`)
     expect(svg).not.toContain(EXPORT_PALETTES.light.roles.exposure.fill)
-    // Only the colours change.
     const shapes = (text: string) => text.replace(/#[0-9a-f]{6}/g, '#')
     expect(shapes(svg)).toBe(shapes(toSvg(smoking())))
   })
@@ -275,7 +263,6 @@ describe('theme and legend', () => {
         `<rect x="[\\d.]+" y="[\\d.]+" width="96" height="96" rx="4" fill="${light.background}" stroke="${light.border}" stroke-width="1"/>`,
       ),
     )
-    // Four nodes and four swatches; the labels are 12 px, weight 400, in the text colour.
     expect(count(svg, /<circle /g)).toBe(8)
     expect(svg).toContain('font-size="12" font-weight="400">')
     for (const label of ['Exposure', 'Outcome', 'Latent', 'Other']) {
@@ -286,7 +273,6 @@ describe('theme and legend', () => {
       svg.lastIndexOf('>Genetic</text>'),
     )
     expect(balanced(svg)).toBe(true)
-    // Dark: the box takes the dark background and border.
     const dark = toSvg(g, { theme: 'dark', legend: true })
     expect(dark).toContain(
       `fill="${EXPORT_PALETTES.dark.background}" stroke="${EXPORT_PALETTES.dark.border}" stroke-width="1"/>`,
@@ -323,7 +309,6 @@ describe('theme and legend', () => {
       expect(tikz).toContain(`text=gcText, font=\\sffamily\\footnotesize] at (`)
       expect(tikz).toContain(`) {${label}};`)
     }
-    // Without the legend lines, the picture is the plain one.
     const without = tikz
       .split('\n')
       .filter((line) => !/gcBorder|gcText|minimum size=7.5pt/.test(line))
@@ -332,7 +317,6 @@ describe('theme and legend', () => {
   })
 
   it('puts the TikZ legend where the scene puts it, in canvas coordinates', () => {
-    // Two nodes: A (exposure) at (-10, -20) and B (other) at (390, 280); one legend row each.
     const g: Graph = {
       nodes: [
         { id: 'n1', name: 'A', role: 'exposure', pos: { x: -10, y: -20 } },
@@ -340,7 +324,6 @@ describe('theme and legend', () => {
       ],
       edges: [],
     }
-    // Top-right corner of the bounding box (-10, -20)–(486, 376): x 390–486, y -20–36.
     const tikz = toTikz(g, { legend: true })
     expect(tikz).toContain(
       '\\draw[gcBorder, fill=white, rounded corners=3pt] (390,-20) rectangle (486,36);',
@@ -356,7 +339,6 @@ describe('theme and legend', () => {
 })
 
 describe('sign badges', () => {
-  /** SES → Maternal smoking positive, Maternal smoking → Birth weight negative. */
   function signed(): Graph {
     const g = smoking()
     g.edges[0].sign = 'positive'
@@ -380,7 +362,6 @@ describe('sign badges', () => {
     )
     const first = svg.indexOf('r="7.5"')
     expect(first).toBeGreaterThan(svg.lastIndexOf('<path '))
-    // Before the node circles, whose radius is half the diameter minus the outline.
     expect(svg.lastIndexOf('r="7.5"')).toBeLessThan(
       svg.indexOf(`r="${NODE_DIAMETER / 2 - 1}"`),
     )
@@ -414,14 +395,12 @@ describe('sign badges', () => {
     expect(tikz.indexOf('fill=white, line width=0.75pt')).toBeGreaterThan(
       tikz.lastIndexOf('\\draw['),
     )
-    // At the scene's badge, in canvas coordinates: SES (150, -120) and Maternal smoking (0, 0).
     const scene = imageScene(g, { signs: true })
     const ox = 0 - EXPORT_MARGIN
     const oy = -120 - EXPORT_MARGIN
     const round = (n: number) => Math.round(n * 100) / 100
     const { cx, cy } = scene.badges[0].circle
     expect(tikz).toContain(`at (${round(cx + ox)},${round(cy + oy)}) {$+$};`)
-    // Without signs, the badge lines are the only difference.
     const without = tikz
       .split('\n')
       .filter((line) => !line.includes('minimum size=12pt'))
@@ -440,10 +419,6 @@ describe('display options', () => {
     { query: '?raw', import: 'default', eager: true },
   )
 
-  /**
-   * simulation.dag.yaml (signs, strengths, types and forms) plus a latent, continuous, smooth
-   * Frailty → SSI negative, Diabetes → Frailty unsigned and a discrete Visits → SSI small.
-   */
   function display(): Graph {
     const result = parseYaml(
       simulation['../model/__fixtures__/simulation.dag.yaml'],
@@ -538,7 +513,6 @@ describe('display options', () => {
     const g = display()
     const svg = toSvg(g, { forms: true, types: true, legend: true })
     const scene = imageScene(g, { forms: true, types: true })
-    // Diabetes C; Wound class C, threshold; SSI C, linear; Frailty N, smooth; Visits D.
     expect(scene.marks).toHaveLength(8)
     const glyphs = scene.marks.filter((m) => m.path)
     expect(glyphs).toHaveLength(3)
@@ -587,7 +561,6 @@ describe('display options', () => {
     ]) {
       expect(svg).toContain(`fill="${light.foreground}">${label}</text>`)
     }
-    // Legend badges at 16/20 of the size: radius 5.9, glyph 9.6 px.
     expect(count(svg, /r="5.9"/g)).toBe(3)
     expect(svg).toContain('font-size="9.6" font-weight="500"')
     expect(count(svg, /r="7.5" fill="#ffffff" stroke="#64748b"/g)).toBe(6)
@@ -616,14 +589,12 @@ describe('display options', () => {
       'gcNegative=B91C1C',
       'gcNeutral=0F172A',
     ])
-    // Only positive edges: only gcPositive.
     const positive = display()
     positive.edges = positive.edges.filter((e) => e.sign === 'positive')
     expect(defined(toTikz(positive, { signColors: true }))).toEqual([
       'gcPositive=15803D',
     ])
     expect(defined(toTikz(g, { signs: true, strength: true }))).toEqual([])
-    // The definitions follow gcEdge and come before the legend's.
     const withLegend = toTikz(g, { signColors: true, legend: true })
     expect(withLegend.indexOf('{gcEdge}')).toBeLessThan(
       withLegend.indexOf('{gcPositive}'),
@@ -648,7 +619,6 @@ describe('display options', () => {
       ),
     ).toBe(1)
     expect(count(dashed, /dashed/g)).toBe(1)
-    // Marks, in canvas coordinates: Diabetes at (0, 0) has its type mark at 48 − 48/√2.
     const marks = toTikz(g, { forms: true, types: true })
     expect(marks).toContain(
       '\\node[circle, draw=gcEdge, fill=white, line width=0.75pt, minimum size=15pt, inner sep=0pt, font=\\sffamily\\scriptsize, text=gcEdge] at (14.06,14.06) {C};',
@@ -660,7 +630,6 @@ describe('display options', () => {
       /\\draw\[gcEdge, line width=1\.125pt, line cap=round, line join=round\] \([\d.]+,[\d.]+\) \.\. controls \([\d.]+,[\d.]+\) and \([\d.]+,[\d.]+\) \.\. \([\d.]+,[\d.]+\);/,
     )
     expect(count(marks, /minimum size=15pt/g)).toBe(8)
-    // A graph without edges still defines gcEdge for its marks.
     const lone = { nodes: [g.nodes[1]], edges: [] }
     expect(toTikz(lone, { forms: true })).toContain(
       '\\definecolor{gcEdge}{HTML}{64748B}',
@@ -680,13 +649,11 @@ describe('display options', () => {
       ),
     ).toBe(7)
     expect(tikz).toContain('minimum size=9.6pt')
-    // Six 16 px legend marks and four 16 px badges on the edges.
     expect(count(tikz, /minimum size=12pt, inner sep=0pt/g)).toBe(10)
     for (const label of ['No sign', 'Small effect or No strength', 'Discrete'])
       expect(tikz).toContain(`) {${label}};`)
     expect(tikz).toMatch(/at \(712,158\) \{Small effect or No strength\};/)
   })
-  // Stored in phase 70: every display option on, in both themes, with and without the legend.
   for (const theme of ['light', 'dark'] as const) {
     for (const legend of [false, true]) {
       const name = `display-all.${theme}${legend ? '.legend' : ''}`
@@ -715,7 +682,6 @@ const allFixtures: Record<string, string> = import.meta.glob(
   { query: '?raw', import: 'default', eager: true },
 )
 
-/** Every fixture that parses, by a file-system-safe name (`analysis-collider.dagitty.txt`). */
 function validFixtures(): [string, Graph][] {
   const out: [string, Graph][] = []
   for (const [path, text] of Object.entries(allFixtures)) {
@@ -727,8 +693,6 @@ function validFixtures(): [string, Graph][] {
 }
 
 describe('toSvg snapshots', () => {
-  // Stored at the start of phase 37 from the phase 22 writer: the light SVG without a legend
-  // must stay byte-identical now that it is drawn from the scene.
   it('finds the valid fixtures', () => {
     expect(validFixtures().length).toBeGreaterThan(10)
   })

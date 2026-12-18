@@ -1,11 +1,6 @@
 import { updateNode, type GEdge, type GNode, type Graph } from './graph'
 import type { EdgeSign, Sign } from './schema'
 
-/**
- * Simulation details (spec 4.16): pure helpers for level shares, functional form, edge sign and
- * edge strength.
- */
-
 /** How an edge's sign is given, by which of its ends are nominal (spec 4.16 "Meaning"). */
 export type SignShape = 'single' | 'child-levels' | 'parent-levels' | 'none'
 
@@ -77,7 +72,6 @@ export function signLevelMap(
   if (shape !== 'parent-levels') return undefined
   const levels = signLevelsNode(graph, edge)?.levels ?? []
   if (levels.length !== 2) return undefined
-  // fromEntries, not a literal, so a level named "__proto__" becomes a plain key.
   return Object.fromEntries([[levels[1], sign]])
 }
 
@@ -124,7 +118,6 @@ export function equalShares(n: number): number[] {
   return [...shares, round4(1 - share * (n - 1))]
 }
 
-/** The sum of the shares (0 for none). */
 export function sharesTotal(shares: number[]): number {
   return shares.reduce((sum, s) => sum + s, 0)
 }
@@ -169,7 +162,6 @@ export function setLevels(
     const sign = edge.sign
     if (sign === undefined || typeof sign === 'string') return edge
     if (signLevelsNode(graph, edge)?.id !== nodeId) return edge
-    // Maps, not objects, so level names such as "constructor" or "__proto__" are plain keys.
     const old = new Map(Object.entries(sign))
     const next = new Map<string, Sign>()
     levels.forEach((level, i) => {

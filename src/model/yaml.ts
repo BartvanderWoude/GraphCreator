@@ -30,7 +30,6 @@ const LAYOUT_WARNING =
 
 type Path = (string | number)[]
 
-/** Value at `path` inside plain data, or undefined. */
 function valueAt(data: unknown, path: readonly PropertyKey[]): unknown {
   let cur = data
   for (const key of path) {
@@ -44,7 +43,6 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
 }
 
-/** Looks up 1-based line numbers of positions in the parsed document. */
 class Lines {
   private readonly doc: Document.Parsed
   private readonly counter: LineCounter
@@ -62,7 +60,6 @@ class Lines {
     return path.length === 0 ? this.doc.contents : this.doc.getIn(path, true)
   }
 
-  /** Line of the value at `path`, or of its closest existing ancestor. */
   of(path: Path): number | undefined {
     for (let k = path.length; k >= 0; k--) {
       const node = this.node(path.slice(0, k)) as YamlNode | undefined
@@ -71,7 +68,6 @@ class Lines {
     return undefined
   }
 
-  /** Line of the key `key` in the map at `path`. */
   ofKey(path: Path, key: string): number | undefined {
     const map = this.node(path)
     if (isMap(map)) {
@@ -85,7 +81,6 @@ class Lines {
   }
 }
 
-/** `Node "SES"` / `Edge from "A" to "B"` for paths inside a node or edge, else null. */
 function subjectOf(raw: unknown, path: Path): string | null {
   const [list, index] = path
   if (typeof index !== 'number') return null
@@ -106,7 +101,6 @@ function subjectOf(raw: unknown, path: Path): string | null {
   return null
 }
 
-/** Human name of a field path relative to its node or edge: `levels.1` → `item 2 of levels`. */
 function fieldName(field: Path): string {
   const last = field[field.length - 1]
   if (typeof last === 'number' && field.length > 1) {
@@ -134,7 +128,6 @@ function capitalize(s: string): string {
   return s.charAt(0).toUpperCase() + s.slice(1)
 }
 
-/** Messages for any problem inside a simulation-detail field (spec 4.16 "File"). */
 const SIMULATION_MESSAGES: Record<string, string> = {
   shares: 'shares must be a list of numbers.',
   form: `form must be one of ${FORMS.join(', ')}.`,
@@ -142,7 +135,6 @@ const SIMULATION_MESSAGES: Record<string, string> = {
   strength: `strength must be one of ${STRENGTHS.join(', ')}.`,
 }
 
-/** Turns one Zod issue into user-facing issues (an unknown-keys issue gives one per key). */
 function zodIssues(issue: core.$ZodIssue, raw: unknown, lines: Lines): Issue[] {
   const path = issue.path.filter(
     (k): k is string | number => typeof k !== 'symbol',
@@ -169,7 +161,6 @@ function zodIssues(issue: core.$ZodIssue, raw: unknown, lines: Lines): Issue[] {
     })
   }
 
-  // Simulation details (spec 4.16): one message per field, whatever went wrong inside it.
   const simulation = SIMULATION_MESSAGES[String(field[0])]
   if (subject && simulation) {
     const fieldPath = path.slice(0, 3)
@@ -204,14 +195,12 @@ function zodIssues(issue: core.$ZodIssue, raw: unknown, lines: Lines): Issue[] {
   return [{ message, path: dotted || undefined, line: lines.of(path) }]
 }
 
-/** A sign from the file: a word as it is, a map as a copy in file order, `{}` as absent (spec 4.16). */
 function readSign(sign: EdgeSign | undefined): EdgeSign | undefined {
   if (sign === undefined || typeof sign === 'string') return sign
   const entries = Object.entries(sign)
   return entries.length === 0 ? undefined : Object.fromEntries(entries)
 }
 
-/** Empty or whitespace-only strings become undefined (spec 3.2). */
 function optionalText(value: string | undefined): string | undefined {
   return value === undefined || value.trim() === '' ? undefined : value
 }
@@ -232,7 +221,6 @@ function optionalText(value: string | undefined): string | undefined {
  * 7. Adds the `validateGraph` warnings.
  */
 export function parseYaml(text: string): Result<Graph> {
-  // 1. Syntax.
   const counter = new LineCounter()
   const doc = parseDocument(text, {
     lineCounter: counter,
@@ -250,7 +238,6 @@ export function parseYaml(text: string): Result<Graph> {
   }
   const raw: unknown = doc.toJS()
 
-  // 2. Schema line.
   if (!isRecord(raw) || raw.schema === undefined || raw.schema === null) {
     return {
       ok: false,
@@ -276,10 +263,8 @@ export function parseYaml(text: string): Result<Graph> {
     }
   }
 
-  // 3. Shape.
   const parsed = GraphFileSchema.safeParse(raw)
   if (!parsed.success) {
-    // Several problems inside one simulation field (two bad shares) give one issue.
     const seen = new Set<string>()
     const errors = parsed.error.issues
       .flatMap((i) => zodIssues(i, raw, lines))
@@ -293,7 +278,6 @@ export function parseYaml(text: string): Result<Graph> {
   }
   const file = parsed.data
 
-  // 4. Semantic checks on the graph the file describes.
   const nodes: GNode[] = []
   const idByName = new Map<string, string>()
   for (const n of file.nodes) {
@@ -358,11 +342,9 @@ export function parseYaml(text: string): Result<Graph> {
   let graph: Graph = { nodes, edges }
   const name = optionalText(file.name)
   if (name !== undefined) graph.name = name
-  // `locked: false` is the same as no lock at all (spec 4.17).
   if (file.locked === true) graph.locked = true
 
   const { errors: graphErrors, warnings } = validateGraph(graph)
-  // Missing names go where validateGraph reports dangling edges: before the cycle.
   const cycleAt = graphErrors.findIndex((e) =>
     e.message.startsWith('The graph has a cycle'),
   )
@@ -375,65 +357,47 @@ export function parseYaml(text: string): Result<Graph> {
           ...graphErrors.slice(cycleAt),
         ]
 
-  // 5. Nothing is loaded when anything is wrong.
   if (errors.length > 0) return { ok: false, errors }
 
-  // 6. Positions.
   const layoutWarnings: Issue[] = []
   if (file.nodes.some((n) => n.pos === undefined)) {
     graph = autoLayout(graph)
     layoutWarnings.push({ message: LAYOUT_WARNING })
   }
 
-  // 7. Warnings.
   return { ok: true, value: graph, warnings: [...layoutWarnings, ...warnings] }
 }
 
-/** Rounds to an integer without producing `-0`. */
 function roundPx(v: number): number {
   return Math.round(v) || 0
 }
 
-/** A number as JavaScript writes it, with `-0` as `0`. */
 function noNegativeZero(v: number): number {
   return Object.is(v, -0) ? 0 : v
 }
 
-/**
- * Plain text that a YAML 1.1 reader (PyYAML) resolves to something other than a string: a
- * boolean, null, an integer (also `0x`, `0o`, `0b`, `_` and base 60 forms), a float (also `.inf`,
- * `.nan`), a timestamp, or the merge (`<<`) and value (`=`) keys. Patterns follow PyYAML's
- * resolver and the YAML 1.1 type definitions.
- */
 const YAML11_NON_STRING = new RegExp(
   '^(?:' +
     [
-      // bool (YAML 1.1 also counts y and n)
       'y|Y|yes|Yes|YES|n|N|no|No|NO|true|True|TRUE|false|False|FALSE|on|On|ON|off|Off|OFF',
-      // null
       '~|null|Null|NULL',
-      // int
       '[-+]?0b[01_]+',
       '[-+]?0o?[0-7_]+',
       '[-+]?(?:0|[1-9][0-9_]*)',
       '[-+]?0x[0-9a-fA-F_]+',
       '[-+]?[1-9][0-9_]*(?::[0-5]?[0-9])+',
-      // float
       '[-+]?[0-9][0-9_]*\\.[0-9_]*(?:[eE][-+]?[0-9]+)?',
       '[-+]?\\.[0-9_]+(?:[eE][-+]?[0-9]+)?',
       '[-+]?[0-9][0-9_]*(?::[0-5]?[0-9])+\\.[0-9_]*',
       '[-+]?\\.(?:inf|Inf|INF)',
       '\\.(?:nan|NaN|NAN)',
-      // timestamp
       '[0-9]{4}-[0-9]{2}-[0-9]{2}',
       '[0-9]{4}-[0-9]{1,2}-[0-9]{1,2}(?:[Tt]|[ \\t]+)[0-9]{1,2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]*)?(?:[ \\t]*(?:Z|[-+][0-9]{1,2}(?::[0-9]{2})?))?',
-      // merge and value keys
       '<<|=',
     ].join('|') +
     ')$',
 )
 
-/** Whether a YAML 1.1 reader would read `text`, written plain, as something other than text. */
 function isYaml11NonString(text: string): boolean {
   return YAML11_NON_STRING.test(text)
 }

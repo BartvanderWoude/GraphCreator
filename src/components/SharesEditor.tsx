@@ -3,7 +3,6 @@ import { cn } from 'cn'
 import { Input } from '@/components/ui/input'
 import { sharesTotal } from '@/model/simulation'
 
-/** Segment colours of the bar: `--primary` at 35, 55, 75 and 95 % strength, repeating (spec 5.9). */
 const SEGMENT_COLOURS = [
   'bg-primary/35',
   'bg-primary/55',
@@ -11,15 +10,12 @@ const SEGMENT_COLOURS = [
   'bg-primary/95',
 ] as const
 
-/** The quiet look of a read-only field while the graph is locked (spec 5.10). */
 const READ_ONLY = 'cursor-default bg-input/50 dark:bg-input/80'
 
-/** A share as the percentage its input shows: `share × 100` rounded to two decimals. */
 function sharePercent(share: number): string {
   return String(Math.round(share * 10_000) / 100)
 }
 
-/** A total as a percentage rounded to one decimal, without trailing zeros (spec 4.16). */
 function totalPercent(total: number): string {
   return `${Math.round(total * 1000) / 10}%`
 }
@@ -34,11 +30,6 @@ export interface SharesEditorProps {
   disabled?: boolean
 }
 
-/**
- * The shares of a categorical or ordinal node (spec 5.9): one number input per level in percent,
- * a stacked bar and the total, with a warning when the shares do not add up to 100%. The inputs
- * show the stored shares except while being edited, so they follow levels that move.
- */
 export function SharesEditor({
   levels,
   shares,
@@ -87,11 +78,6 @@ export function SharesEditor({
   )
 }
 
-/**
- * One share in percent. Commits on blur or Enter, reverts on Escape; the committed value is
- * clamped to 0–100 and stored as a fraction rounded to 4 decimals. Empty or non-numeric text
- * reverts.
- */
 function ShareInput({
   level,
   share,
@@ -103,7 +89,6 @@ function ShareInput({
   disabled: boolean
   onCommit(share: number): void
 }) {
-  // The text being typed, or null when the field shows the stored share.
   const [draft, setDraft] = useState<string | null>(null)
 
   const commit = () => {
@@ -125,7 +110,6 @@ function ShareInput({
         max={100}
         step={0.1}
         aria-label={`Share of ${level}`}
-        // No spin buttons: the 64 px field needs its width for two decimals.
         className={cn(
           'h-8 w-16 [appearance:textfield] rounded-md px-2 text-right tabular-nums [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none',
           disabled && READ_ONLY,
@@ -151,10 +135,6 @@ function ShareInput({
   )
 }
 
-/**
- * Stacked bar of the shares, 12 px high: one segment per level, proportional to the shares
- * (normalised), split by 1 px gaps. Decorative; the inputs and the total carry the numbers.
- */
 function SharesBar({ shares, total }: { shares: number[]; total: number }) {
   return (
     <div

@@ -1,5 +1,3 @@
-/** Edge geometry between circle nodes (spec 5.2 "Edges", phase 11). Pure, no DOM. */
-
 /** A circle in flow coordinates: centre and radius in px. */
 export interface Circle {
   cx: number

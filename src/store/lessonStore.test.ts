@@ -31,7 +31,6 @@ function userGraph(): Graph {
   }
 }
 
-/** Does what the tour asks for at each step, on the practice graph. */
 function completeStep(step: number): void {
   const s = graphStore()
   switch (step) {
@@ -55,7 +54,6 @@ function completeStep(step: number): void {
 let mine: Graph
 
 beforeEach(() => {
-  // Leave any lesson from an earlier test, then load a fresh user graph.
   lessons().exit()
   mine = userGraph()
   graphStore().replaceGraph(mine)
@@ -144,7 +142,6 @@ describe('lessonStore', () => {
     completeStep(1)
     lessons().next()
     lessons().start('tour')
-    // A fresh run, and the practice graph was not set aside in place of the user's.
     expect(lessons().active).toEqual({ lessonId: 'tour', step: 0 })
     expect(graphStore().graph).toEqual(emptyGraph())
     lessons().exit()
@@ -160,7 +157,6 @@ describe('lessonStore', () => {
   })
 })
 
-/** A lesson with a pick step, an event step and a reading step, for the phase 41 engine. */
 const pickLesson: Lesson = {
   id: 'test-picks',
   title: 'Test picks',

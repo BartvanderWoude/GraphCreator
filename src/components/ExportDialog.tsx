@@ -54,13 +54,8 @@ const THEMES: { value: ImageTheme; label: string }[] = [
 const SCALES = [1, 2, 3] as const
 type Scale = (typeof SCALES)[number]
 
-/** CSS pixels to PDF points (96 to 72 per inch, spec 4.11 "PDF"). */
 const POINTS_PER_PIXEL = 0.75
 
-/**
- * What the dialog shows for the graph and display options read when it opened, and the current
- * Theme and Legend.
- */
 interface Picture {
   svg: string
   tikz: string
@@ -83,7 +78,6 @@ function picture(
   }
 }
 
-/** The graph and the display options, both read when the dialog opens (spec 5.11). */
 interface Snapshot {
   graph: Graph
   display: DisplayOptions
@@ -93,15 +87,6 @@ function errorMessage(e: unknown): string {
   return e instanceof Error ? e.message : String(e)
 }
 
-/**
- * Exports the graph as an SVG, PNG, PDF or TikZ image (spec 4.11, 5.4 "Export…", 5.11). The
- * picture is drawn from the graph data in the chosen theme (TikZ is always light), with the
- * Display options of the Edit panel (`uiStore.display`, 4.18), optionally a legend, and the IBM
- * Plex Sans font embedded in SVG and PNG. The graph and the display options are read when the
- * dialog opens, not on every change while it is open. Format, Theme, Scale and Legend keep their
- * choice while the page is open. While a lesson runs, a successful Copy or Download records
- * `export-copied` or `export-downloaded` with the format (spec 4.8).
- */
 export function ExportDialog({
   open,
   onOpenChange,
@@ -116,8 +101,6 @@ export function ExportDialog({
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null)
   const [wasOpen, setWasOpen] = useState(false)
 
-  // Read the graph and the display options each time the dialog opens, not on every change
-  // while it is open.
   if (open !== wasOpen) {
     setWasOpen(open)
     if (open)
@@ -302,7 +285,6 @@ export function ExportDialog({
             onFocus={(e) => e.currentTarget.select()}
           />
         ) : (
-          // The area takes the image's own background, so a dark image has no white frame.
           <div
             className="flex max-h-96 items-center justify-center overflow-hidden rounded-md border p-4"
             style={{ backgroundColor: EXPORT_PALETTES[theme].background }}

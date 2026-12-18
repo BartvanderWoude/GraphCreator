@@ -12,16 +12,8 @@ import type { Issue, Result } from './result'
 import { NODE_DIAMETER } from './nodeSize'
 import { EXPORT_PALETTES } from './palette'
 
-/**
- * Graphviz DOT (spec 4.15, phase 34): `toDot` writes the graph with the GraphCreator metadata as
- * `gc_*` attributes, positions in points with y up and the light role colours; `parseDot` reads a
- * subset of the DOT grammar with an own tokenizer and recursive-descent parser.
- */
-
-/** Canvas px → points (96 → 72 per inch). */
 const PT_PER_PX = 0.75
 
-/** Keys read silently: styling from Graphviz and from `toDot` itself. */
 const STYLE_KEYS = new Set([
   'shape',
   'style',
@@ -39,7 +31,6 @@ const STYLE_KEYS = new Set([
   'xlabel',
 ])
 
-/** DOT keywords; they are case-insensitive and cannot be bare node ids. */
 const KEYWORDS = new Set([
   'strict',
   'graph',
@@ -53,26 +44,19 @@ const BARE_START = /[A-Za-z_\u0080-￿]/
 const BARE_CHAR = /[A-Za-z0-9_\u0080-￿]/
 const BARE_ID = /^[A-Za-z_][A-Za-z0-9_]*$/
 
-// ---------------------------------------------------------------------------
-// Writer
-
-/** At most two decimals, no trailing zeros, never `-0`. */
 function num(n: number): string {
   const r = Math.round(n * 100) / 100
   return String(r === 0 ? 0 : r)
 }
 
-/** A quoted DOT string, with `\` and `"` escaped by a backslash. */
 function quote(text: string): string {
   return `"${text.replace(/[\\"]/g, (c) => `\\${c}`)}"`
 }
 
-/** A node id as written: bare when it is a plain DOT word, otherwise quoted. */
 function writeId(id: string): string {
   return BARE_ID.test(id) && !KEYWORDS.has(id.toLowerCase()) ? id : quote(id)
 }
 
-/** Writes DOT (spec 4.15). */
 export function toDot(graph: Graph): string {
   const palette = EXPORT_PALETTES.light
   const ids = toDagittyIds(graph.nodes)
@@ -121,19 +105,12 @@ export function toDot(graph: Graph): string {
   return `${lines.join('\n')}\n`
 }
 
-// ---------------------------------------------------------------------------
-// Tokenizer
-
 type Token =
-  /** An id: a bare word, a numeral or a quoted string (`value` unescaped, `raw` as written). */
   | { kind: 'id'; value: string; raw: string; quoted: boolean; line: number }
-  /** `{ } [ ] = ; , +` and `->`. */
   | { kind: 'punct'; value: string; line: number }
-  /** A syntax error found by the tokenizer, raised when the parser reaches it. */
   | { kind: 'error'; message: string; line: number }
   | { kind: 'eof'; line: number }
 
-/** A user-facing syntax error; caught in `parseDot` and turned into an `Issue`. */
 class DotSyntaxError extends Error {
   line: number
   constructor(line: number, message: string) {
@@ -147,15 +124,10 @@ const UNDIRECTED_EDGES =
 const UNDIRECTED_GRAPH =
   'undirected graphs (graph { … }) are not supported. GraphCreator reads directed graphs (digraph) only.'
 
-/**
- * Splits DOT text into tokens. Errors become `error` tokens and end the list, so the parser
- * reports them only when it gets there, in source order.
- */
 function tokenize(text: string): Token[] {
   const tokens: Token[] = []
   let i = 0
   let line = 1
-  /** Whether only whitespace precedes `i` on its line (for `#` lines). */
   let lineStart = true
   const at = (k: number) => text.charAt(k)
   const fail = (message: string, errorLine = line) => {
@@ -208,7 +180,6 @@ function tokenize(text: string): Token[] {
             j += 2
             continue
           }
-          // A backslash before a line break continues the string on the next line.
           const skip = e === '\n' ? 2 : e === '\r' && at(j + 2) === '\n' ? 3 : 0
           if (skip > 0) {
             line++
@@ -264,9 +235,6 @@ function tokenize(text: string): Token[] {
   return tokens
 }
 
-// ---------------------------------------------------------------------------
-// Parser
-
 interface Id {
   value: string
   raw: string
@@ -283,7 +251,6 @@ interface Attr {
 interface ParsedNode {
   key: string
   line: number
-  /** Whether `line` is that of a node statement (rather than of the first edge naming it). */
   stated: boolean
   label?: Id
   role?: string
@@ -298,11 +265,9 @@ interface Parsed {
   name?: string
   nodes: Map<string, ParsedNode>
   edges: ExchangeEdge[]
-  /** Ignored attribute key → line of its first use, in order of first use. */
   ignored: Map<string, number>
 }
 
-/** `"x,y"` or `"x,y!"` in points, y up → the centre in canvas px, y down. */
 function readPos(value: string): { x: number; y: number } | undefined {
   const n = '([-+]?(?:[0-9]+\\.?[0-9]*|\\.[0-9]+)(?:[eE][-+]?[0-9]+)?)'
   const match = new RegExp(`^\\s*${n}\\s*,\\s*${n}\\s*!?\\s*$`).exec(value)
@@ -342,7 +307,6 @@ function parseTokens(tokens: Token[]): Parsed {
     if (!isPunct(tok, p)) throw unexpected(tok)
   }
 
-  /** An id, with `"a" + "b"` concatenation; keywords only where `keywords` allows them. */
   const readId = (keywords: boolean): Id => {
     const tok = next()
     if (tok.kind !== 'id' || (!keywords && isKeyword(tok, ...KEYWORDS))) {
@@ -360,7 +324,6 @@ function parseTokens(tokens: Token[]): Parsed {
     return id
   }
 
-  /** Zero or more `[ key = value, … ]` lists, joined. */
   const readAttrs = (): Attr[] => {
     const attrs: Attr[] = []
     while (isPunct(peek(), '[')) {
@@ -386,7 +349,6 @@ function parseTokens(tokens: Token[]): Parsed {
   const nodes = new Map<string, ParsedNode>()
   const edges: ExchangeEdge[] = []
   const ignored = new Map<string, number>()
-  /** The node keys mentioned inside each open subgraph, innermost last. */
   const groups: Set<string>[] = []
   let headerName: string | undefined
   let labelName: string | undefined
@@ -461,7 +423,6 @@ function parseTokens(tokens: Token[]): Parsed {
     }
   }
 
-  /** `{ … }` or `subgraph [id] { … }`; returns the node keys mentioned inside, in order. */
   const subgraph = (): string[] => {
     if (isKeyword(peek(), 'subgraph')) {
       next()
@@ -479,11 +440,9 @@ function parseTokens(tokens: Token[]): Parsed {
   const isSubgraphStart = (tok: Token) =>
     isPunct(tok, '{') || isKeyword(tok, 'subgraph')
 
-  /** An edge operand: a node id or a subgraph. */
   const operand = (): string[] =>
     isSubgraphStart(peek()) ? subgraph() : [mention(readId(false))]
 
-  /** The rest of an edge statement after its first operand. */
   const edgeRest = (first: string[], line: number) => {
     const operands = [first]
     while (isPunct(peek(), '->')) {
@@ -542,7 +501,6 @@ function parseTokens(tokens: Token[]): Parsed {
     }
   }
 
-  // Header: [strict] digraph [id] {
   let tok = next()
   if (isKeyword(tok, 'strict')) tok = next()
   if (isKeyword(tok, 'graph'))
@@ -558,7 +516,6 @@ function parseTokens(tokens: Token[]): Parsed {
   return { name: headerName ?? labelName, nodes, edges, ignored }
 }
 
-/** Reads DOT (spec 4.15). */
 export function parseDot(text: string): Result<Graph> {
   let parsed: Parsed
   try {
@@ -572,7 +529,6 @@ export function parseDot(text: string): Result<Graph> {
 
   const nodes: ExchangeNode[] = []
   for (const p of parsed.nodes.values()) {
-    // `\N` (as written, before unescaping) stands for the node id; an empty label counts as absent.
     const label =
       p.label && p.label.raw !== '\\N' && p.label.value.trim() !== ''
         ? p.label.value

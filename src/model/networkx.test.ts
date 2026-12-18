@@ -35,7 +35,6 @@ function smoking(): Graph {
   return ok(parseYaml(yamlFixtures['./__fixtures__/smoking.dag.yaml']!)).graph
 }
 
-/** Edges as "source name -> target name", in graph order. */
 function edgeNames(graph: Graph): string[] {
   const name = (id: string) => graph.nodes.find((n) => n.id === id)!.name
   return graph.edges.map((e) => `${name(e.source)} -> ${name(e.target)}`)
@@ -209,9 +208,7 @@ describe('round trip', () => {
   it('round-trips every valid YAML and dagitty fixture', () => {
     let count = 0
     for (const [path, text] of Object.entries(yamlFixtures)) {
-      // networkx JSON leaves the simulation details out (spec 4.16).
       if (path.endsWith('/simulation.dag.yaml')) continue
-      // The lock is a GraphCreator setting; no exchange format carries it (spec 4.17).
       if (path.endsWith('/locked.dag.yaml')) continue
       const result = parseYaml(text)
       if (!result.ok) continue

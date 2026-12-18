@@ -2,7 +2,6 @@ import { extendedExample } from './adjustment'
 import { edgeNamed } from './helpers'
 import type { Lesson } from './types'
 
-/** Lesson 12, Testing your DAG (docs/LESSONS.md), on lesson 11's practice graph. */
 export const testingLesson: Lesson = {
   id: 'testing',
   title: 'Testing your DAG',

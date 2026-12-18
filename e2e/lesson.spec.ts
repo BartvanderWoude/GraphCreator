@@ -22,13 +22,11 @@ const nextButton = (page: Page) =>
 const indicator = (page: Page) =>
   page.getByRole('main', { name: 'Canvas' }).getByRole('status')
 
-/** Every text written to the autosave key since the page loaded. */
 const autosaveWrites = (page: Page) =>
   page.evaluate(
     () => (globalThis as unknown as { __writes: string[] }).__writes,
   )
 
-/** Opens the welcome slides with Help → Welcome and takes the tour. */
 async function startTour(page: Page) {
   await topBar(page).getByRole('button', { name: 'Help' }).click()
   await page.getByRole('menuitem', { name: 'Welcome' }).click()
@@ -46,11 +44,9 @@ async function expectStep(page: Page, n: number, title: string) {
 }
 
 test.beforeEach(async ({ page }) => {
-  // Record every autosave write, to prove the practice graph is never stored.
   await page.addInitScript((key: string) => {
     const w = globalThis as unknown as { __writes: string[] }
     w.__writes = []
-    // Storage.prototype, without DOM types in this tsconfig.
     const proto = Object.getPrototypeOf(localStorage) as {
       setItem(k: string, v: string): void
     }
@@ -63,7 +59,6 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/')
   await expect(pane(page)).toBeVisible()
 
-  // The user's own graph: one node called Age.
   await addNodeAt(page, 200, 200)
   await nameField(page).fill('Age')
   await nameField(page).press('Enter')
@@ -78,7 +73,6 @@ test('the tour enables Next only after each action, and Finish restores the earl
   await expect(nodes(page)).toHaveCount(0)
   await expect(indicator(page)).toHaveText('Practice graph: not saved')
 
-  // Step 1: add a variable.
   await expectStep(page, 1, 'Add a variable')
   await expect(lessonPanel(page).getByRole('status')).toHaveText(
     'Try it: Double-click the canvas, or press N and click.',
@@ -92,7 +86,6 @@ test('the tour enables Next only after each action, and Finish restores the earl
   await expect(nextButton(page)).toBeEnabled()
   await nextButton(page).click()
 
-  // Step 2: name it.
   await expectStep(page, 2, 'Name it')
   await expect(nextButton(page)).toBeDisabled()
   await nameField(page).fill('Smoking')
@@ -100,7 +93,6 @@ test('the tour enables Next only after each action, and Finish restores the earl
   await expect(nextButton(page)).toBeEnabled()
   await nextButton(page).click()
 
-  // Step 3: draw a cause.
   await expectStep(page, 3, 'Draw a cause')
   await expect(nextButton(page)).toBeDisabled()
   await addNodeAt(page, 450, 200)
@@ -111,7 +103,6 @@ test('the tour enables Next only after each action, and Finish restores the earl
   await expect(nextButton(page)).toBeEnabled()
   await nextButton(page).click()
 
-  // Step 4: give it a role.
   await expectStep(page, 4, 'Give it a role')
   await expect(nextButton(page)).toBeDisabled()
   await circle(page, 'Smoking').click()
@@ -121,7 +112,6 @@ test('the tour enables Next only after each action, and Finish restores the earl
   await expect(nextButton(page)).toBeEnabled()
   await nextButton(page).click()
 
-  // Step 5: done; the last step reads Finish.
   await expectStep(page, 5, 'Done')
   await expect(lessonPanel(page).getByRole('status')).toHaveCount(0)
   const finish = lessonPanel(page).getByRole('button', { name: 'Finish' })
@@ -134,7 +124,6 @@ test('the tour enables Next only after each action, and Finish restores the earl
   await expect(edges(page)).toHaveCount(0)
   await expect(indicator(page)).toHaveText('Saved in this browser')
 
-  // The user's graph is written again; the practice graph never was.
   await expect
     .poll(async () => (await autosaveWrites(page)).length)
     .toBeGreaterThan(writesBefore)
@@ -156,7 +145,6 @@ test('closing the lesson restores the earlier graph and nothing practised is sto
   await addNodeAt(page, 200, 200)
   await nameField(page).fill('Smoking')
   await nameField(page).press('Enter')
-  // Longer than the autosave delay.
   await page.waitForTimeout(1000)
   expect(await stored(page)).not.toContain('Smoking')
 
@@ -181,8 +169,6 @@ test('New and Open… are disabled during the lesson; Save and Save as… work',
   await expect(button('Open…')).toBeDisabled()
   await expect(button('Save')).toBeEnabled()
 
-  // The disabled buttons explain why. A disabled button takes no pointer events, so the tooltip
-  // trigger is the span around it.
   await button('New').locator('..').hover()
   await expect(
     page.getByRole('tooltip', { name: 'Not available during a lesson.' }),

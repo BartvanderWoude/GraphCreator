@@ -110,7 +110,6 @@ const SMOKING_GML = `graph [
 ]
 `
 
-/** `toYaml` without the `pos` lines, and the positions on their own. */
 function splitPositions(graph: Graph) {
   return {
     yaml: toYaml(graph).replace(/^ {4}pos: .*\n/gm, ''),
@@ -191,9 +190,7 @@ describe('toGml', () => {
 describe('parseGml round trip', () => {
   const graphs: [string, Graph][] = []
   for (const [path, text] of Object.entries(yamlFixtures)) {
-    // GML leaves the simulation details out (spec 4.16).
     if (path.endsWith('/simulation.dag.yaml')) continue
-    // The lock is a GraphCreator setting; no exchange format carries it (spec 4.17).
     if (path.endsWith('/locked.dag.yaml')) continue
     const result = parseYaml(text)
     if (result.ok) graphs.push([path, result.value])
@@ -204,7 +201,6 @@ describe('parseGml round trip', () => {
   }
 
   it('covers the valid fixtures', () => {
-    // 2 YAML (smoking, minimal) + 5 dagitty + the analysis gallery.
     expect(graphs.length).toBeGreaterThanOrEqual(15)
   })
 
@@ -244,7 +240,6 @@ describe('parseGml', () => {
   it('reads the 4.15 example back into the 4.1 graph', () => {
     const { graph, warnings } = ok(parseGml(SMOKING_GML))
     expect(toYaml(graph)).toBe(toYaml(smoking))
-    // No ignored keys and no layout: only validateGraph's warnings.
     expect(warnings).toEqual(ok(parseYaml(toYaml(smoking))).warnings)
   })
 

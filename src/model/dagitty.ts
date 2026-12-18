@@ -16,10 +16,8 @@ const DAGITTY_ROLES = [
   'selected',
 ] as const satisfies readonly Role[]
 
-/** Graph-type keywords dagitty knows; only `dag` is accepted. */
 const GRAPH_TYPES = new Set(['dag', 'pdag', 'mag', 'pag', 'graph', 'digraph'])
 
-/** GraphCreator details carried as dagitty attributes (spec 4.2, phase 32). */
 const GC_VAR_TYPE = 'gc.var_type'
 const GC_LEVELS = 'gc.levels'
 const GC_DESCRIPTION = 'gc.description'
@@ -33,19 +31,14 @@ const LAYOUT_WARNING =
 const WORD_CHAR = /[0-9A-Za-z_.]/
 const OP_CHAR = /[<>@-]/
 
-// ---------------------------------------------------------------------------
-// Tokenizer
-
 type TokenKind = 'word' | 'string' | 'number' | 'op' | 'punct' | 'eof'
 
 interface Token {
   kind: TokenKind
-  /** For strings the unescaped content, otherwise the source text. */
   value: string
   line: number
 }
 
-/** A user-facing syntax error; caught in `parseDagitty` and turned into an `Issue`. */
 class DagittySyntaxError extends Error {
   line: number
   constructor(line: number, message: string) {
@@ -64,7 +57,6 @@ function tokenize(text: string): Token[] {
     let j = start
     for (;;) {
       while (j < text.length && OP_CHAR.test(at(j))) j++
-      // Circle marks written as `o` (`-o`, `o->`, `-o-`): keep them in the operator.
       if (
         at(j - 1) === '-' &&
         at(j) === 'o' &&
@@ -120,7 +112,6 @@ function tokenize(text: string): Token[] {
       while (j < text.length && WORD_CHAR.test(at(j))) j++
       const word = text.slice(i, j)
       if (word === 'o' && OP_CHAR.test(at(j))) {
-        // `o->`, `o-o`: an edge with a circle mark.
         const end = readOp(j)
         tokens.push({ kind: 'op', value: text.slice(i, end), line })
         i = end
@@ -143,7 +134,6 @@ function tokenize(text: string): Token[] {
   return tokens
 }
 
-/** Checks an edge operator; returns whether it points forwards (`->`) or backwards (`<-`). */
 function edgeDirection(tok: Token): 'forward' | 'backward' {
   const op = tok.value
   if (op === '->') return 'forward'
@@ -158,9 +148,6 @@ function edgeDirection(tok: Token): 'forward' | 'backward' {
   if (/[@o]/.test(op)) throw unsupported('edges with circle marks')
   throw new DagittySyntaxError(tok.line, `"${op}" is not valid dagitty syntax.`)
 }
-
-// ---------------------------------------------------------------------------
-// Parser
 
 interface Attr {
   key: string
@@ -191,7 +178,6 @@ interface ParsedEdge {
 interface Parsed {
   nodes: Map<string, ParsedNode>
   edges: ParsedEdge[]
-  /** Ignored attribute key → line of its first use. */
   ignored: Map<string, number>
 }
 
@@ -348,7 +334,6 @@ function parseTokens(tokens: Token[]): Parsed {
 
   const statement = () => {
     const first = peek()
-    // Graph attribute `bb="…"`: ignored silently.
     if (
       first.kind === 'word' &&
       first.value === 'bb' &&
@@ -364,7 +349,6 @@ function parseTokens(tokens: Token[]): Parsed {
     const start = operand()
     let left = start.ids
     let isEdge = false
-    // Every edge of this statement, so attributes after a chain or group apply to all of them.
     const statementEdges: ParsedEdge[] = []
     while (peek().kind === 'op') {
       const direction = edgeDirection(next())
@@ -409,7 +393,6 @@ function parseTokens(tokens: Token[]): Parsed {
     }
   }
 
-  // Optional header: `dag [name] {`.
   const head = peek()
   if (
     head.kind === 'word' &&
@@ -423,7 +406,7 @@ function parseTokens(tokens: Token[]): Parsed {
       )
     }
     next()
-    if (isId(peek())) next() // the graph name is not used
+    if (isId(peek())) next()
     expectPunct('{')
   }
 
@@ -441,7 +424,6 @@ function parseTokens(tokens: Token[]): Parsed {
       break
     }
     statement()
-    // Statements are separated by `;` or a newline.
     const after = peek()
     const lastLine = tokens[index - 1].line
     if (
@@ -453,18 +435,15 @@ function parseTokens(tokens: Token[]): Parsed {
       throw unexpected(after)
     }
   }
-  // The closing brace is optional, as in dagitty.
 
   return { nodes, edges, ignored }
 }
 
-/** A `gc.*` value; a missing, empty or whitespace-only value counts as absent. */
 function detail(attr: Attr): string | undefined {
   const value = attr.value
   return value === undefined || value.trim() === '' ? undefined : value
 }
 
-/** A `gc.*` list value (`encodeList` text); empty → absent. */
 function detailList(attr: Attr): string[] | undefined {
   const value = detail(attr)
   if (value === undefined) return undefined
@@ -472,13 +451,9 @@ function detailList(attr: Attr): string[] | undefined {
   return items.length > 0 ? items : undefined
 }
 
-/** dagitty units → canvas px, rounded to 0.001 px to drop floating-point noise. */
 function toPx(v: number): number {
   return Math.round(v * DAGITTY_SCALE * 1000) / 1000
 }
-
-// ---------------------------------------------------------------------------
-// Public API
 
 /**
  * Parses dagitty text (spec 4.2) with an own tokenizer and recursive-descent parser.
@@ -555,7 +530,6 @@ export function parseDagitty(text: string): Result<Graph> {
   })
 
   let graph: Graph = { nodes, edges }
-  // Self-edges, cycles and empty names; duplicate names are reported above as label collisions.
   for (const issue of validateGraph(graph).errors) {
     if (!issue.message.startsWith('Node name "')) errors.push(issue)
   }
@@ -573,7 +547,6 @@ export function parseDagitty(text: string): Result<Graph> {
   return { ok: true, value: graph, warnings }
 }
 
-/** px → dagitty units with 3 decimals, never `-0.000`. */
 function formatCoord(px: number): string {
   const s = (px / DAGITTY_SCALE).toFixed(3)
   return s === '-0.000' ? '0.000' : s

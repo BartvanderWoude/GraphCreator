@@ -3,7 +3,6 @@ import { Trash2Icon } from 'lucide-react'
 import { cn } from 'cn'
 import { InfoTip } from '@/components/InfoTip'
 import { ListEditor } from '@/components/ListEditor'
-// The lock note and the lock tooltip are shared with the node editor (spec 5.10).
 import { LockNote, LockTip } from '@/components/NodeEditor'
 import { SignEditor } from '@/components/SignEditor'
 import { SimulationSection } from '@/components/SimulationSection'
@@ -23,15 +22,10 @@ import { STRENGTHS, type Strength } from '@/model/schema'
 import { hasSimulationDetails } from '@/model/simulation'
 import { useGraphStore } from '@/store/graphStore'
 
-/** Select value standing for "no strength" (Radix Select items cannot have an empty value). */
 const NO_STRENGTH = 'none'
-/** The quiet look of a read-only field while the graph is locked (spec 5.10). */
 const READ_ONLY = 'cursor-default bg-input/50 dark:bg-input/80'
 
-/**
- * Edits one edge (spec 5.3). Local field state is read from `edge` on mount, so the parent
- * keys this editor by edge id.
- */
+/** Local field state is read from `edge` on mount, so the parent keys this editor by edge id. */
 export function EdgeEditor({ edge }: { edge: GEdge }) {
   const id = useId()
   const updateEdge = useGraphStore((s) => s.updateEdge)
@@ -128,10 +122,6 @@ export function EdgeEditor({ edge }: { edge: GEdge }) {
   )
 }
 
-/**
- * The Strength select of the Simulation section (spec 5.9): `—` and the three bands. Each option
- * shows its label and its `STRENGTH_DESCRIPTIONS` line, as in `RolePicker`.
- */
 function StrengthField({
   id,
   strength,
@@ -140,7 +130,6 @@ function StrengthField({
 }: {
   id: string
   strength: Strength | undefined
-  /** Locked graph (spec 5.10). */
   disabled: boolean
   onChange(strength: Strength | undefined): void
 }) {
@@ -180,7 +169,6 @@ function StrengthField({
             >
               <span className="flex flex-col gap-0.5">
                 <span>{STRENGTH_LABELS[band]}</span>
-                {/* Hidden from the option's name; read out as its description instead. */}
                 <span
                   id={`${id}-${band}`}
                   aria-hidden

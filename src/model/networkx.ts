@@ -9,11 +9,6 @@ import type { Graph } from './graph'
 import { NODE_DIAMETER } from './nodeSize'
 import type { Issue, Result } from './result'
 
-/**
- * networkx node-link JSON (spec 4.15, phase 35): what `nx.node_link_data` writes and
- * `nx.node_link_graph(data, edges="edges")` reads.
- */
-
 const FORMAT = 'networkx'
 const NODE_KEYS = new Set([
   'id',
@@ -29,20 +24,14 @@ const NODE_KEYS = new Set([
 const EDGE_KEYS = new Set(['source', 'target', 'evidence', 'note'])
 const GRAPH_KEYS = new Set(['name'])
 
-/** At most two decimals, never `-0` (spec 4.15 "Numbers"). */
 function num(n: number): number {
   const r = Math.round(n * 100) / 100
   return r === 0 ? 0 : r
 }
 
-/**
- * A JSON array that `JSON.stringify(…, null, 2)` spread over several lines and whose items are all
- * strings or numbers. Stringified strings never contain a raw newline, so one item is one line.
- */
 const SHORT_ARRAY =
   /\[\n((?: *(?:"(?:[^"\\\n]|\\.)*"|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?),?\n)+) *\]/g
 
-/** Puts arrays of strings and numbers back on one line: `["a", "b"]`, `[42, 42]`. */
 function joinShortArrays(json: string): string {
   return json.replace(SHORT_ARRAY, (_, body: string) => {
     const items = body
@@ -53,7 +42,6 @@ function joinShortArrays(json: string): string {
   })
 }
 
-/** Writes networkx JSON (spec 4.15). */
 export function toNetworkx(graph: Graph): string {
   const ids = toDagittyIds(graph.nodes)
   const nodes = graph.nodes.map((n) => {
@@ -94,7 +82,6 @@ function isObject(value: unknown): value is JsonObject {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
-/** A JSON id (string or number) as text, or undefined when it is neither. */
 function idText(value: unknown): string | undefined {
   if (typeof value === 'string') return value
   if (typeof value === 'number' && Number.isFinite(value)) return String(value)
@@ -106,7 +93,6 @@ const fail = (message: string): Result<Graph> => ({
   errors: [{ message }],
 })
 
-/** Reads networkx JSON (spec 4.15). */
 export function parseNetworkx(text: string): Result<Graph> {
   let data: unknown
   try {
@@ -147,9 +133,7 @@ export function parseNetworkx(text: string): Result<Graph> {
     }
   }
 
-  // Item-level problems: without an id or endpoints there is nothing to build.
   const structure: Issue[] = []
-  // Field-level problems, reported together with buildGraph's.
   const fields: Issue[] = []
 
   let name: string | undefined

@@ -11,11 +11,8 @@ import { useUiStore } from './store/uiStore'
 
 startAutosave(safeLocalStorage())
 
-// Light unless the user chose dark (spec 5.7.2); index.html already applied a stored dark theme.
 applyTheme(useThemeStore.getState().theme)
 
-// A share link (spec 5.4): remove the fragment at once, so a reload never applies it again,
-// then offer the shared graph once it is decoded.
 const shareHash = location.hash.startsWith(SHARE_PREFIX) ? location.hash : null
 if (shareHash !== null) {
   history.replaceState(history.state, '', location.pathname + location.search)
@@ -24,7 +21,6 @@ if (shareHash !== null) {
   })
 }
 
-// First visit: show the welcome slides (spec 5.7.9), but not over a share link.
 if (shareHash === null && !hasBeenWelcomed(safeLocalStorage())) {
   useUiStore.getState().openWelcome()
 }

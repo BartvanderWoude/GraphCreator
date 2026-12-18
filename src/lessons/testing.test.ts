@@ -71,7 +71,6 @@ describe('testing lesson', () => {
     })
 
     it('every path between SES and Maternal age has Maternal smoking or Birth weight as a collider', () => {
-      // The Paths section's paths, with SES as the exposure and Maternal age as the outcome.
       const pair = withRoles(sample, {
         'Maternal smoking': 'other',
         'Birth weight': 'other',

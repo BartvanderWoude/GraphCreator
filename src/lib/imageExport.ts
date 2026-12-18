@@ -1,9 +1,3 @@
-/**
- * Image export (spec 4.11, phases 22 and 37): SVG, PNG and TikZ drawn from the graph's scene
- * (`imageScene`), which is built from the graph data with the canvas geometry rather than
- * captured from the DOM, so the result does not depend on zoom or selection. Everything but
- * `svgToPng` is pure.
- */
 import {
   arrowSize,
   EDGE_WIDTH,
@@ -41,15 +35,12 @@ export type ImageOptions = {
   legend?: boolean
 } & Partial<DisplayOptions>
 
-/** TikZ is always drawn in the light theme's colours: LaTeX documents are printed on white. */
 const PALETTE = EXPORT_PALETTES.light
 
 const FONT_FAMILY = "'IBM Plex Sans', system-ui, sans-serif"
-/** The legend box's corner radius and outline width, in px. */
 const LEGEND_RADIUS = 4
 const LEGEND_LINE = 1
 
-/** A number for SVG or TikZ: at most two decimals, no trailing zeros, never `-0`. */
 function num(n: number): string {
   const r = Math.round(n * 100) / 100
   return String(r === 0 ? 0 : r)
@@ -105,7 +96,6 @@ function svgCircle(c: SceneCircle): string {
   return `<circle cx="${num(c.cx)}" cy="${num(c.cy)}" r="${num(c.r)}" fill="${c.fill}" stroke="${c.stroke}" stroke-width="${num(c.strokeWidth)}"${dash}/>`
 }
 
-/** An edge (or a legend line sample): the line, then its arrowhead. */
 function svgEdge(e: SceneEdge): string[] {
   const [tip, left, right] = e.head
   return [
@@ -114,7 +104,6 @@ function svgEdge(e: SceneEdge): string[] {
   ]
 }
 
-/** A rim mark (4.18): its circle, then its glyph path or its letter in a font `<g>`. */
 function svgMark(m: SceneMark): string[] {
   const out = [svgCircle(m.circle)]
   if (m.path) {
@@ -126,12 +115,10 @@ function svgMark(m: SceneMark): string[] {
   return out
 }
 
-/** A line of text; the font attributes come from the enclosing `<g>`. */
 function svgText(t: SceneText): string {
   return `<text x="${num(t.x)}" y="${num(t.y)}" fill="${t.color}">${escapeXml(t.text)}</text>`
 }
 
-/** The `<g>` opening tag carrying a group of texts' font attributes. */
 function svgFontGroup(t: Pick<SceneText, 'size' | 'weight' | 'anchor'>) {
   const anchor = t.anchor === 'middle' ? ' text-anchor="middle"' : ''
   return `<g font-family="${FONT_FAMILY}" font-size="${t.size}" font-weight="${t.weight}"${anchor}>`
@@ -169,8 +156,6 @@ export function toSvg(
     out.push('</g>')
   }
 
-  // Each circle is followed by its name lines; the scene keeps both in node order. Every name
-  // has its own font size (5.7.6), so each node's lines get their own `<g>`.
   const lineCounts = new Map(
     graph.nodes.map((n) => [n.id, nodeLabel(n.name).lines.length]),
   )
@@ -246,43 +231,36 @@ export function svgToPng(svg: string, scale: 1 | 2 | 3): Promise<Blob> {
   })
 }
 
-/** `exposure` → `Exposure`, for the colour names `gcExposureFill` and so on. */
 function capitalize(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1)
 }
 
-/** `#e3f1e8` → `E3F1E8`, for xcolor's HTML model. */
 function htmlColor(hex: string): string {
   return hex.slice(1).toUpperCase()
 }
 
-/** The node's centre on the canvas, which is where TikZ puts it. */
 function canvasCentre(node: GNode): { x: number; y: number } {
   const d = NODE_DIAMETER
   return { x: node.pos.x + d / 2, y: node.pos.y + d / 2 }
 }
 
-/** TikZ math for a badge glyph: `+`, `−` (U+2212) and `±`. */
 const TIKZ_GLYPHS: Record<string, string> = {
   '+': '$+$',
   '−': '$-$',
   '±': '$\\pm$',
 }
 
-/** The tone colours' names and values (4.18 "Images"), in the order they are defined. */
 const TONE_COLORS: Record<Tone, [string, string]> = {
   positive: ['gcPositive', PALETTE.positive],
   negative: ['gcNegative', PALETTE.negative],
   neutral: ['gcNeutral', PALETTE.foreground],
 }
 
-/** Points from pixels for a TikZ length: at most three decimals, so 1.5 px stays `1.125pt`. */
 function pt(px: number): string {
   const r = Math.round(px * 0.75 * 1000) / 1000
   return `${r === 0 ? 0 : r}pt`
 }
 
-/** A glyph path in TikZ: `(x,y) -- (x,y)` and `.. controls (…) and (…) .. (…)`. */
 function tikzPath(
   segments: GlyphSegment[],
   at: (x: number, y: number) => string,
@@ -316,13 +294,11 @@ export function toTikz(
   const legend = scene.legend
   const title = (graph.name ?? 'Graph').replace(/\s+/g, ' ')
 
-  // The tone colours are defined only when something is drawn in them.
   const tones = new Set<Tone>()
   const toneName = (tone: Tone) => {
     tones.add(tone)
     return TONE_COLORS[tone][0]
   }
-  /** The colour name of a scene colour: a tone, else the edge colour. */
   const colorName = (hex: string) => {
     for (const tone of ['positive', 'negative', 'neutral'] as const) {
       if (opts.signColors && hex === TONE_COLORS[tone][1]) return toneName(tone)
@@ -338,7 +314,6 @@ export function toTikz(
     const d = NODE_DIAMETER
     const c = canvasCentre(node)
     const name = `gc${capitalize(node.role)}`
-    // `{}` keeps `\\` from reading a line that starts with `[` or `*` as its own argument.
     const label = nodeLabel(node.name)
     const text = label.lines
       .map((line, j) =>
@@ -347,7 +322,6 @@ export function toTikz(
           : escapeLatex(line),
       )
       .join('\\\\')
-    // The name's own size (5.7.6) in points, with the matching line pitch.
     const font = `\\sffamily\\fontsize{${num(0.75 * label.fontSize)}}{${num(0.75 * lineHeight(label.fontSize))}}\\selectfont`
     const dashed = opts.dashedLatent && node.role === 'latent' ? ', dashed' : ''
     body.push(
@@ -366,11 +340,9 @@ export function toTikz(
     )
   }
 
-  // Scene coordinates start at the bounding box minus the margin; TikZ uses canvas ones.
   const ox = Math.min(...graph.nodes.map((n) => n.pos.x)) - EXPORT_MARGIN
   const oy = Math.min(...graph.nodes.map((n) => n.pos.y)) - EXPORT_MARGIN
   const at = (x: number, y: number) => `(${num(x + ox)},${num(y + oy)})`
-  /** A circle node's outer diameter: the scene's radius plus half its line. */
   const size = (c: SceneCircle) => pt(2 * (c.r + c.strokeWidth / 2))
   const badge = (circle: SceneCircle, glyph: string) => {
     const color = colorName(circle.stroke)

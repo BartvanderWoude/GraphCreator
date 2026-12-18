@@ -28,7 +28,6 @@ export type CircleNodeData = {
   dashed?: boolean
 }
 
-/** Data of a React Flow edge of type `floating`. */
 export type FloatingEdgeData = {
   /** Number of evidence items; the evidence chip shows when it is above 0. */
   evidenceCount: number
@@ -51,8 +50,6 @@ export type FloatingFlowEdge = Edge<FloatingEdgeData, 'floating'>
 /** Node types for `<ReactFlow nodeTypes>`; defined once, outside any component. */
 export const nodeTypes = { circle: CircleNode } satisfies NodeTypes
 
-/** Edge types for `<ReactFlow edgeTypes>`. */
 export const edgeTypes = { floating: FloatingEdge } satisfies EdgeTypes
 
-/** For `<ReactFlow connectionLineComponent>`. */
 export { CircleConnectionLine }

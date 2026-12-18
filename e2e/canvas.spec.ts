@@ -35,7 +35,6 @@ test('double-click adds a "Node 1" circle centred on the pointer, selects it and
   await expect(circle(page, 'Node 1')).toBeVisible()
   await expect(circle(page, 'Node 1')).toHaveAccessibleName('Node 1, Other')
   await expect(circle(page, 'Node 1')).toHaveAttribute('data-role', 'other')
-  // A new node is untyped: the warning dot shows.
   await expect(
     node(page, 'Node 1').getByRole('img', { name: 'No variable type' }),
   ).toBeVisible()
@@ -48,7 +47,6 @@ test('double-click adds a "Node 1" circle centred on the pointer, selects it and
 
   await expect(nameField(page)).toHaveValue('Node 1')
   await expect(nameField(page)).toBeFocused()
-  // The name text is selected, so typing replaces it.
   await page.keyboard.type('Age')
   await page.keyboard.press('Enter')
   await expect(circle(page, 'Age')).toBeVisible()
@@ -66,7 +64,6 @@ test('double-clicking a node focuses its name for renaming', async ({
   await node(page, 'Age').dblclick()
   await expect(nameField(page)).toHaveValue('Age')
   await expect(nameField(page)).toBeFocused()
-  // No second node was added, and the selected text is replaced by typing.
   await expect(nodes(page)).toHaveCount(1)
   await page.keyboard.type('Maternal age')
   await page.keyboard.press('Enter')
@@ -87,7 +84,6 @@ test('the add tool (N, then a click) adds a node and returns to Select', async (
   expect(c.y - paneBox!.y).toBeCloseTo(250, -1)
   await expect(tool(page, 'Select')).toHaveAttribute('aria-pressed', 'true')
 
-  // A plain click on the canvas with the Select tool adds nothing.
   await clickEmptyCanvas(page)
   await expect(nodes(page)).toHaveCount(1)
 })
@@ -152,7 +148,6 @@ test('connect mode (C, then two clicks) adds an edge and stays active', async ({
   await page.keyboard.press('c')
   await expect(tool(page, 'Connect')).toHaveAttribute('aria-pressed', 'true')
   await circle(page, 'Node 1').click()
-  // The picked source keeps its rim.
   await expect(node(page, 'Node 1').locator('.gc-node')).toHaveClass(
     /gc-rim-on/,
   )
@@ -162,13 +157,11 @@ test('connect mode (C, then two clicks) adds an edge and stays active', async ({
     /gc-rim-on/,
   )
 
-  // The tool stays active for the next edge.
   await expect(tool(page, 'Connect')).toHaveAttribute('aria-pressed', 'true')
   await circle(page, 'Node 1').click()
   await circle(page, 'Node 3').click()
   await expect(edges(page)).toHaveCount(2)
 
-  // An invalid pair shows the same toast as dragging.
   await circle(page, 'Node 2').click()
   await circle(page, 'Node 1').click()
   await expect(
@@ -176,7 +169,6 @@ test('connect mode (C, then two clicks) adds an edge and stays active', async ({
   ).toBeVisible()
   await expect(edges(page)).toHaveCount(2)
 
-  // Clicking the empty canvas and Escape clear the picked source; Escape returns to Select.
   await circle(page, 'Node 2').click()
   await clickEmptyCanvas(page)
   await expect(node(page, 'Node 2').locator('.gc-node')).not.toHaveClass(
@@ -248,12 +240,10 @@ test('renaming to a long name keeps the circle the same size and place', async (
   await nameField(page).press('Enter')
   const renamed = node(page, 'Maternal smoking during pregnancy')
   await expect(renamed).toBeVisible()
-  // Every circle is the same size (spec 5.7.6), so nothing moves.
   await expect.poll(() => diameter(renamed)).toBeCloseTo(96, 0)
   const after = await centre(renamed)
   expect(Math.abs(after.x - before.x)).toBeLessThan(2)
   expect(Math.abs(after.y - before.y)).toBeLessThan(2)
-  // The name is wrapped inside the circle, one span per line, in a smaller font (5.7.6).
   await expect(renamed.locator('.gc-line')).toHaveText([
     'Maternal',
     'smoking',
@@ -308,7 +298,6 @@ test('L lays the graph out, F fits the view, + and − zoom', async ({
 }) => {
   await topBar(page).getByRole('button', { name: 'Open…' }).click()
   const dialog = page.getByRole('dialog', { name: 'Open a graph' })
-  // Positions put the effect left of its cause.
   await dialog
     .getByRole('textbox', { name: 'Graph code' })
     .fill('dag {\nA [pos="3,0"]\nB [pos="0,0"]\nA -> B\n}')
@@ -338,7 +327,6 @@ test('L lays the graph out, F fits the view, + and − zoom', async ({
     .poll(async () => (await viewport(page)).zoom)
     .toBeLessThan(zoomedIn.zoom)
 
-  // Pan the view away, then F brings the graph back into view.
   const p = await centre(pane(page))
   await page.mouse.move(p.x + 200, p.y + 150)
   await page.mouse.down()
@@ -368,14 +356,10 @@ test('dragging a node moves it and the move is kept', async ({ page }) => {
   await page.mouse.move(before.x + 120, before.y + 80, { steps: 10 })
   await page.mouse.up()
   const after = await centre(box)
-  // React Flow's drag threshold swallows the first few pixels.
   expect(after.x - before.x).toBeGreaterThan(90)
   expect(after.y - before.y).toBeGreaterThan(50)
 
-  // The move was committed to the store (and autosaved), so it survives a reload. The reload
-  // fits the restored graph into view (spec 5.5), so compare flow positions, not screen points.
   await expect.poll(() => stored(page)).not.toBe(savedBefore)
-  // The node's style holds its flow position as `transform: translate(x, y)`.
   const flowPosition = async () =>
     (await box.getAttribute('style'))?.match(/translate\([^)]*\)/)?.[0]
   const moved = await flowPosition()
@@ -414,22 +398,18 @@ test('the circle follows the name being typed, and Escape puts it back', async (
   const shown = node(page, 'Node 1')
   await expect(shown.locator('.gc-circle')).toHaveCSS('font-size', '14px')
 
-  // Wait for the first autosave, so the next check reads a written file.
   await expect.poll(() => stored(page)).toContain('Node 1')
 
-  // Typing changes the circle, but nothing is committed yet (spec 5.3).
   await nameField(page).fill('Birth weight')
   await expect(circle(page, 'Birth weight')).toBeVisible()
   expect(await stored(page)).toContain('Node 1')
   expect(await stored(page)).not.toContain('Birth weight')
 
-  // A long draft wraps and shrinks the label as it is typed.
   await nameField(page).fill('Maternal smoking during pregnancy')
   const long = node(page, 'Maternal smoking during pregnancy')
   await expect(long.locator('.gc-circle')).toHaveCSS('font-size', '11.5px')
   await expect.poll(() => diameter(long)).toBeCloseTo(96, 0)
 
-  // Escape puts the stored name back on the circle and in the field.
   await nameField(page).press('Escape')
   await expect(nameField(page)).toHaveValue('Node 1')
   await expect(circle(page, 'Node 1')).toBeVisible()
@@ -444,13 +424,11 @@ test('a committed rename is one undo step, and a refused one leaves the circle a
   await nameField(page).press('Enter')
   await expect(circle(page, 'Birth weight')).toBeVisible()
 
-  // One undo takes the whole rename back, however many keystrokes it took.
   await clickEmptyCanvas(page)
   await page.keyboard.press('Control+z')
   await expect(circle(page, 'Node 2')).toBeVisible()
   await expect(node(page, 'Birth weight')).toHaveCount(0)
 
-  // A refused rename leaves the circle showing its stored name, with the error in the field.
   await circle(page, 'Node 2').click()
   await nameField(page).fill('Node 1')
   await nameField(page).press('Enter')

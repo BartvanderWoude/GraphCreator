@@ -83,10 +83,8 @@ export function exportFileName(
   return `${fileSlug(graphName)}${EXPORT_FILES[format].extension}`
 }
 
-/** A top-level key of a GraphCreator file at the start of a line, e.g. `schema: …`. */
 const YAML_KEY = /^(schema|name|nodes|edges)\s*:/m
 
-/** True for text that parses as a JSON object with a `nodes` array. */
 function isNetworkxJson(text: string): boolean {
   if (!text.trimStart().startsWith('{')) return false
   try {
@@ -101,12 +99,10 @@ function isNetworkxJson(text: string): boolean {
   }
 }
 
-/** The text after leading blank lines and `#` comment lines. */
 function withoutHashComments(text: string): string {
   return text.replace(/^(?:[ \t]*(?:#[^\n]*)?(?:\r?\n|$))*/, '')
 }
 
-/** The text after leading whitespace and `//`, `/* … *\/` and `#` comments (DOT's). */
 function withoutDotComments(text: string): string {
   let rest = text
   for (;;) {
@@ -139,7 +135,6 @@ export function detectFormat(text: string, fileName?: string): GraphFormat {
   return YAML_KEY.test(text) ? 'yaml' : 'dagitty'
 }
 
-/** Parses the text with the parser for whichever format `detectFormat` recognises. */
 export function parseGraphText(text: string, fileName?: string): Result<Graph> {
   switch (detectFormat(text, fileName)) {
     case 'yaml':

@@ -107,7 +107,6 @@ describe('ANALYSIS_TEXT templates', () => {
 })
 
 describe('simulation texts (phase 49)', () => {
-  /** The term each tip starts with. */
   const TERMS: Record<keyof typeof FIELD_TIPS, string> = {
     role: 'Role',
     varType: 'Variable type',
@@ -176,7 +175,6 @@ describe('GRAPH_LOCK (spec 4.17)', () => {
       expect(text.endsWith('.')).toBe(true)
       expect(text).not.toMatch(/n't|'re|'s /)
     }
-    // A button label is not a sentence.
     expect(GRAPH_LOCK.label).toBe('Lock graph')
   })
 })

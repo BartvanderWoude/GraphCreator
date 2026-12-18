@@ -25,11 +25,6 @@ export function instrumentalVariables(
   const pcp = properCausalNodes(graph, [x], [y])
   const forbidden = descendants(graph, [...pcp, y])
   const pbd = withoutEdges(graph, (e) => e.source === x && pcp.has(e.target))
-  // The paper's M, the nodes a separator may use: observed, not in S (always conditioned on
-  // instead) and not in De(PCP ∪ {y}). The paper rejects descendants of Y after the search,
-  // which is enough for the direct effect (its Lemma 4.1); for the total effect a nearest
-  // separator could use a node of De(PCP) where one further from Y would do, so all forbidden
-  // nodes count as unmeasured.
   const measured = new Set(
     roles.observed.filter((v) => !selected.has(v) && !forbidden.has(v)),
   )
@@ -39,25 +34,13 @@ export function instrumentalVariables(
     if (i === x || i === y || selected.has(i)) continue
     const w = nearestSeparator(pbd, y, i, measured, selected)
     if (w === null) continue
-    if (w.has(x)) continue // the paper's Corollary 4.2: not an ancestral instrument
+    if (w.has(x)) continue
     if (!dConnected(graph, [i], [x], [...w, ...selected])) continue
     result.push({ instrument: i, given: inGraphOrder(graph, w) })
   }
   return result
 }
 
-/**
- * NEAREST-SEPARATOR(G, Y, Z) of the paper, with the nodes in `conditioned` (S) always conditioned
- * on: a set W ⊆ `measured` with Z d-separated from Y given W ∪ S, as close to Y as possible, or
- * null when no such set exists.
- *
- * Works in the moral graph of the ancestors of Y, Z and S, with S removed (Lauritzen et al. 1990).
- * The paper adds, for every path from Y to Z that W does not block yet, the first measured node
- * on it. Every such node lies on the frontier F: the measured nodes next to the part of the moral
- * graph that Y reaches through unmeasured nodes only. W is the part of F that has a path to Z
- * through no other frontier node, which makes the result minimal and independent of the order in
- * which paths are found.
- */
 function nearestSeparator(
   graph: Graph,
   y: string,
@@ -72,14 +55,13 @@ function nearestSeparator(
   )
   const neighbours = (v: string) => moral.get(v) ?? new Set<string>()
 
-  // The part reached from Y through unmeasured nodes, and its measured frontier.
   const frontier = new Set<string>()
   const seen = new Set([y])
   const stack = [y]
   while (stack.length > 0) {
     const v = stack.pop() as string
     for (const w of neighbours(v)) {
-      if (w === z) return null // an unblockable path from Y to Z
+      if (w === z) return null
       if (seen.has(w)) continue
       seen.add(w)
       if (measured.has(w)) frontier.add(w)
@@ -87,7 +69,6 @@ function nearestSeparator(
     }
   }
 
-  // Frontier nodes next to the part Z reaches without passing a frontier node (or Y).
   const result = new Set<string>()
   const fromZ = new Set([z])
   const queue = [z]
@@ -102,15 +83,10 @@ function nearestSeparator(
     }
   }
 
-  // The paper's final check; always true by the construction above.
   if (dConnected(graph, [z], [y], [...result, ...conditioned])) return null
   return result
 }
 
-/**
- * The moral graph of `graph` restricted to the ancestral set `nodes`, with the nodes in `removed`
- * (the conditioned ones) taken out after moralising, so the marriages they cause remain.
- */
 function moralGraph(
   graph: Graph,
   nodes: Set<string>,

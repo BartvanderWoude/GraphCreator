@@ -14,17 +14,12 @@ import type { Role } from '@/model/schema'
 import { useLessonStore } from '@/store/lessonStore'
 import { useUiStore } from '@/store/uiStore'
 
-/** A circle in a slide picture, in SVG user units. */
 interface Dot {
   x: number
   y: number
   r: number
 }
 
-/**
- * A straight arrow from the rim of `from` to 2 units before the rim of `to`, with a closed
- * arrowhead, like the canvas edges (spec 5.2).
- */
 function Arrow({
   from,
   to,
@@ -59,7 +54,6 @@ function Arrow({
   )
 }
 
-/** A circle in the role's fill and outline (spec 5.7.2). */
 function RoleCircle({ dot, role }: { dot: Dot; role: Role }) {
   return (
     <circle
@@ -75,7 +69,6 @@ function RoleCircle({ dot, role }: { dot: Dot; role: Role }) {
   )
 }
 
-/** Slide 1: two circles joined by a teal arrow. */
 function TwoCirclesPicture() {
   const left = { x: 52, y: 48, r: 30 }
   const right = { x: 188, y: 48, r: 30 }
@@ -88,7 +81,6 @@ function TwoCirclesPicture() {
   )
 }
 
-/** Slide 2: four role-coloured circles (exposure, outcome, adjusted, latent) in a small DAG. */
 function RolesPicture() {
   const adjusted = { x: 120, y: 26, r: 20 }
   const latent = { x: 220, y: 26, r: 20 }
@@ -109,7 +101,6 @@ function RolesPicture() {
   )
 }
 
-/** Slides 3 and 4: a Lucide icon on a teal tint. */
 function IconPicture({ icon: Icon }: { icon: typeof LockIcon }) {
   return (
     <div className="flex size-20 items-center justify-center rounded-full bg-accent text-accent-foreground">
@@ -124,7 +115,6 @@ interface Slide {
   body?: string
 }
 
-/** The four slides of spec 5.7.9. The fourth one's buttons are rendered by `WelcomeDialog`. */
 const SLIDES: readonly Slide[] = [
   {
     picture: <TwoCirclesPicture />,
@@ -149,7 +139,6 @@ const SLIDES: readonly Slide[] = [
 
 const LAST_SLIDE = SLIDES.length - 1
 
-/** Four dots; the current one is a 16 px teal pill (spec 5.7.9). */
 function SlideDots({ current }: { current: number }) {
   return (
     <div className="flex items-center gap-1.5">
@@ -171,12 +160,6 @@ function SlideDots({ current }: { current: number }) {
   )
 }
 
-/**
- * The welcome slides (spec 5.7.9). Open while `useUiStore().welcomeOpen` is true, showing slide
- * `welcomeSlide`. Every way of closing (Escape, Skip, "Get started", "Take the tour") records the
- * visit with `markWelcomed`; "Take the tour" also starts the tour lesson. Arrow keys and Next move
- * between slides.
- */
 export function WelcomeDialog() {
   const open = useUiStore((s) => s.welcomeOpen)
   const slideIndex = useUiStore((s) => s.welcomeSlide)
@@ -186,7 +169,6 @@ export function WelcomeDialog() {
   const slide = SLIDES[slideIndex] ?? SLIDES[0]
   const isLast = slideIndex === LAST_SLIDE
 
-  // Keep keyboard focus on the slide's main button (Next, or "Take the tour" on the last slide).
   useEffect(() => {
     if (open) primaryRef.current?.focus()
   }, [open, slideIndex])
@@ -236,7 +218,6 @@ export function WelcomeDialog() {
           <div className="flex h-32 w-full items-center justify-center rounded-lg bg-canvas">
             {slide.picture}
           </div>
-          {/* Same height on every slide, so the dialog does not jump. */}
           <div className="flex min-h-34 w-full flex-col items-center gap-6">
             <DialogHeader className="items-center gap-2 text-center">
               <DialogTitle className="text-[28px] leading-[1.2] font-semibold">

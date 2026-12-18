@@ -12,7 +12,6 @@ import type { GNode, Graph } from './graph'
 import type { Issue, Result } from './result'
 import { parseYaml, toYaml } from './yaml'
 
-/** Every fixture that opens without errors, YAML and dagitty, including the analysis gallery. */
 const validFixtures: Record<string, string> = import.meta.glob(
   [
     './__fixtures__/smoking.dag.yaml',
@@ -43,7 +42,6 @@ function errors(result: Result<Graph>): Issue[] {
 
 const messages = (issues: Issue[]) => issues.map((i) => i.message)
 
-/** Edges as "source name -> target name", in graph order. */
 function edgeNames(graph: Graph): string[] {
   const name = (id: string) => graph.nodes.find((n) => n.id === id)!.name
   return graph.edges.map((e) => `${name(e.source)} -> ${name(e.target)}`)
@@ -72,7 +70,6 @@ describe('parseDagitty fixtures', () => {
       'Z -> D',
       'Z -> E',
     ])
-    // Imported nodes are untyped.
     expect(messages(warnings)).toEqual(
       ['A', 'B', 'D', 'E', 'Z'].map((n) => `Node "${n}" has no variable type.`),
     )
@@ -116,7 +113,6 @@ describe('parseDagitty fixtures', () => {
       'Socio-economic status -> Birth weight',
       'say "hi" -> Birth weight',
     ])
-    // The dagitty graph name is not used.
     expect(graph.name).toBeUndefined()
     expect(
       warnings.every((w) => w.message.endsWith('has no variable type.')),
@@ -167,7 +163,6 @@ describe('parseDagitty fixtures', () => {
       'Node "Z" has no variable type.',
     ])
     const pos = Object.fromEntries(graph.nodes.map((n) => [n.name, n.pos]))
-    // rankdir LR: parents are left of children.
     expect(pos.Z.x).toBeLessThan(pos.X.x)
     expect(pos.X.x).toBeLessThan(pos.Y.x)
     for (const n of graph.nodes) {
@@ -467,7 +462,6 @@ describe('toDagittyIds', () => {
   })
 })
 
-/** The 4.1 example graph. */
 function smokingGraph(): Graph {
   return {
     name: 'Smoking and birth weight',
@@ -636,7 +630,6 @@ Genetic_factors -> Birth_weight
 }
 `
 
-  /** The graph without its name, which dagitty does not carry (spec 4.2). */
   const unnamed = (g: Graph): Graph => ({ nodes: g.nodes, edges: g.edges })
 
   it('writes the 4.2 details example for the 4.1 graph', () => {
@@ -653,7 +646,6 @@ Genetic_factors -> Birth_weight
   it('reads the details back from the 4.2 example without warnings about them', () => {
     const { graph, warnings } = ok(parseDagitty(smokingDetails))
     expect(graph).toEqual(unnamed(smokingGraph()))
-    // Only validateGraph's warning for the untyped latent node.
     expect(messages(warnings)).toEqual([
       'Node "Genetic factors" has no variable type.',
     ])
@@ -691,7 +683,6 @@ Genetic_factors -> Birth_weight
       ],
     }
     const text = toDagitty(g, { details: true })
-    // encodeList first (`\` → `\\`, `;` → `\;`), then dagitty escaping (`\` → `\\`, `"` → `\"`).
     expect(text).toContain(
       String.raw`gc.levels="a\\;b;back\\\\slash;say \"hi\";end\\\\;\\\\\\;"`,
     )

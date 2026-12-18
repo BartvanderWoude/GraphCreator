@@ -11,13 +11,11 @@ import { LESSONS, type Lesson, type LessonTrack } from '@/lessons'
 import { useLessonStore } from '@/store/lessonStore'
 import { useUiStore } from '@/store/uiStore'
 
-/** The two groups of the dialog, in order (spec 5.7.11). */
 const TRACKS: { track: LessonTrack; heading: string }[] = [
   { track: 'app', heading: 'Using GraphCreator' },
   { track: 'causal', heading: 'Causal thinking' },
 ]
 
-/** Closes the dialog and starts the lesson; a running lesson is exited first (spec 4.8). */
 function startLesson(id: string) {
   useUiStore.getState().closeLessons()
   useLessonStore.getState().start(id)
@@ -64,11 +62,6 @@ function LessonRow({
   )
 }
 
-/**
- * The Lessons dialog (spec 5.7.11), opened from Help → Lessons…: the lessons of `LESSONS` in two
- * groups by track, numbered 1–14 in course order, with a check on the finished ones and a Start
- * button each. Open while `uiStore.lessonsOpen` is true.
- */
 export function LessonsDialog() {
   const open = useUiStore((s) => s.lessonsOpen)
   const closeLessons = useUiStore((s) => s.closeLessons)

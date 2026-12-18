@@ -1,10 +1,5 @@
 import type { Graph } from '../graph'
 
-/**
- * Types of the causal analysis (spec 4.13). Every function takes and returns node ids; sets are
- * sorted in graph order (the order of `graph.nodes`) and hold no duplicates.
- */
-
 /** Node ids, graph order, no duplicates. */
 export type NodeSet = string[]
 

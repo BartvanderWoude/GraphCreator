@@ -19,18 +19,12 @@ import {
   topBar,
 } from './fixtures.ts'
 
-/** Simulation details in the editors, on the canvas, in files and in share links (spec 4.16, 5.9). */
-
 const SIMULATION = path.join(
   import.meta.dirname,
   '../src/model/__fixtures__/simulation.dag.yaml',
 )
 const SIMULATION_TEXT = readFileSync(SIMULATION, 'utf8')
 
-/**
- * A graph for the sign shapes (spec 4.16): A → B is `single`, A → C `child-levels` (C is
- * categorical with three levels) and C → D `none` (both categorical with three levels).
- */
 const SIGNS_YAML = `schema: graphcreator/0.1
 name: Signs
 nodes:
@@ -57,10 +51,6 @@ edges:
     to: D
 `
 
-/**
- * A graph for signs on a categorical cause (spec 4.16): Diet → Body weight is `parent-levels` with
- * three levels, Diabetes → Body weight `parent-levels` with two.
- */
 const CAUSES_YAML = `schema: graphcreator/0.1
 name: Causes
 nodes:
@@ -89,24 +79,15 @@ const button = (page: Page, name: string) =>
 const openDialog = (page: Page) =>
   page.getByRole('dialog', { name: 'Open a graph' })
 
-/**
- * The Simulation section's trigger. A closed section with details is named "Simulation set"
- * (spec phase 49), so the name is matched from its start; the info tip is "About simulation".
- */
 const trigger = (page: Page) =>
   panel(page).getByRole('button', { name: /^Simulation/ })
 
-/** Opens the Simulation section when it is closed. */
 async function openSection(page: Page) {
   const t = trigger(page)
   if ((await t.getAttribute('aria-expanded')) !== 'true') await t.click()
   await expect(t).toHaveAttribute('aria-expanded', 'true')
 }
 
-/**
- * Waits until the animated fit after Open (spec 5.4) has finished, so clicks at measured points
- * land where they were measured: two reads of the viewport transform 100 ms apart agree.
- */
 async function settled(page: Page) {
   let last: string | null = null
   await expect
@@ -124,10 +105,6 @@ async function settled(page: Page) {
     .toBe(true)
 }
 
-/**
- * Opens `simulation.dag.yaml` through Open… → Open file…. Over a graph with nodes, `replace`
- * confirms the "Start a new graph?" question.
- */
 async function openSimulation(page: Page, replace = false) {
   await button(page, 'Open…').click()
   const chooser = page.waitForEvent('filechooser')
@@ -144,7 +121,6 @@ async function openSimulation(page: Page, replace = false) {
   await settled(page)
 }
 
-/** Clicks Open…, pastes `text` and presses Open. */
 async function pasteAndOpen(page: Page, text: string) {
   await button(page, 'Open…').click()
   await openDialog(page).getByRole('textbox', { name: 'Graph code' }).fill(text)
@@ -155,7 +131,6 @@ async function pasteAndOpen(page: Page, text: string) {
   await settled(page)
 }
 
-/** Clicks Save, downloads from the "Save as GraphCreator" dialog and closes it; returns the text. */
 async function saveText(page: Page): Promise<string> {
   await button(page, 'Save').click()
   const dialog = page.getByRole('dialog', { name: 'Save as GraphCreator' })
@@ -168,13 +143,11 @@ async function saveText(page: Page): Promise<string> {
   return text
 }
 
-/** Picks `option` in the side panel select named `name`. */
 async function choose(page: Page, name: string, option: string) {
   await panel(page).getByRole('combobox', { name }).click()
   await page.getByRole('option', { name: option, exact: true }).click()
 }
 
-/** Selects the edge between two nodes and waits for its editor. */
 async function selectEdge(page: Page, from: string, to: string) {
   await clickEdgeBetween(page, from, to)
   await expect(
@@ -188,13 +161,8 @@ const share = (page: Page, level: string) =>
     exact: true,
   })
 
-/** localStorage key of the display options (spec 4.18, `DISPLAY_STORAGE_KEY`). */
 const DISPLAY_KEY = 'graphcreator:display'
 
-/**
- * Switches the Signs display option on before the app loads, as the Display section would
- * (4.18): the canvas shows sign badges only while it is on. The other options stay off.
- */
 async function signsOn(target: Page | BrowserContext) {
   await target.addInitScript(
     (key) =>
@@ -222,7 +190,6 @@ test.beforeEach(async ({ page }) => {
 test('the Simulation section is closed by default, marks set details and stays open after a reload', async ({
   page,
 }) => {
-  // A node without details: closed, named "Simulation" alone.
   await addNodeAt(page, 200, 200)
   await expect(nameField(page)).toHaveValue('Node 1')
   await expect(
@@ -232,7 +199,6 @@ test('the Simulation section is closed by default, marks set details and stays o
     panel(page).getByRole('button', { name: 'About simulation' }),
   ).toBeVisible()
 
-  // A node with shares: the closed trigger shows "set".
   await openSimulation(page, true)
   await circle(page, 'Diabetes').click()
   await expect(trigger(page)).toHaveAccessibleName('Simulation set')
@@ -251,7 +217,6 @@ test('the Simulation section is closed by default, marks set details and stays o
     )
     .toBe('1')
 
-  // The open state is kept across a reload and shared by the edge editor.
   await expect.poll(() => stored(page)).toBe(SIMULATION_TEXT)
   await page.reload()
   await expect(nodes(page)).toHaveCount(3)
@@ -271,7 +236,6 @@ test('Add shares gives equal shares, a share edit updates the total, and the fil
   await addNodeAt(page, 200, 200)
   await choose(page, 'Type', 'Categorical')
   await openSection(page)
-  // Fewer than two levels: nothing to share yet.
   await expect(panel(page)).toContainText(
     'Add causes or levels to describe how to simulate this variable.',
   )
@@ -299,7 +263,6 @@ test('Add shares gives equal shares, a share edit updates the total, and the fil
     .poll(() => stored(page))
     .toContain('shares: [0.3333, 0.3333, 0.3334]')
 
-  // One share up: the total is off and warns.
   await share(page, 'low').fill('50')
   await share(page, 'low').press('Enter')
   await expect(shares).toContainText(
@@ -308,7 +271,6 @@ test('Add shares gives equal shares, a share edit updates the total, and the fil
   const badge = topBar(page).getByRole('button', { name: /warning/ })
   await expect(badge).toHaveText('1 warning')
 
-  // Escape reverts a draft; a value over 100 is clamped.
   await share(page, 'mid').fill('7')
   await share(page, 'mid').press('Escape')
   await expect(share(page, 'mid')).toHaveValue('33.33')
@@ -337,7 +299,6 @@ test('adding, moving and removing a level keeps the shares and signs on their le
   await expect(share(page, 'clean')).toHaveValue('60')
 
   const levels = panel(page).getByRole('group', { name: 'Levels' })
-  // Add a level: it gets a share of 0.
   await levels.getByRole('button', { name: 'Add level' }).click()
   const level4 = levels.getByRole('textbox', { name: 'Level 4', exact: true })
   await level4.fill('dirty')
@@ -349,7 +310,6 @@ test('adding, moving and removing a level keeps the shares and signs on their le
       'levels: [clean, clean-contaminated, contaminated, dirty]\n    shares: [0.6, 0.3, 0.1, 0]\n',
     )
 
-  // Move "clean" down: its share moves with it.
   await levels
     .getByRole('button', { name: 'Move level 1 down', exact: true })
     .click()
@@ -361,7 +321,6 @@ test('adding, moving and removing a level keeps the shares and signs on their le
   await expect(share(page, 'clean')).toHaveValue('60')
   await expect(share(page, 'clean-contaminated')).toHaveValue('30')
 
-  // Remove "contaminated": its share and its sign-map keys go.
   await levels
     .getByRole('button', { name: 'Remove level 3', exact: true })
     .click()
@@ -399,7 +358,6 @@ test('Form shows only for a node with causes', async ({ page }) => {
   await expect(form).toHaveText('Smooth')
   await expect.poll(() => stored(page)).toContain('    form: smooth\n')
 
-  // The root node has no Form field.
   await circle(page, 'Node 1').click()
   await expect(nameField(page)).toHaveValue('Node 1')
   await expect(form).toHaveCount(0)
@@ -411,7 +369,6 @@ test('a single sign shows +, per-level signs show ±, and two nominal ends have 
   await pasteAndOpen(page, SIGNS_YAML)
   await expect(nodes(page)).toHaveCount(4)
 
-  // A → B: one sign.
   await selectEdge(page, 'A', 'B')
   await openSection(page)
   const single = panel(page).getByRole('radiogroup', { name: 'Sign' })
@@ -434,7 +391,6 @@ test('a single sign shows +, per-level signs show ±, and two nominal ends have 
       '  - from: A\n    to: B\n    sign: positive\n    strength: large\n',
     )
 
-  // A → C: one sign per level of C.
   await selectEdge(page, 'A', 'C')
   const perLevel = panel(page).getByRole('group', { name: 'Sign' })
   await expect(perLevel).toContainText('Effect on each level of C:')
@@ -456,7 +412,6 @@ test('a single sign shows +, per-level signs show ±, and two nominal ends have 
     .poll(() => stored(page))
     .toContain('  - from: A\n    to: C\n    sign: {x: positive, z: negative}\n')
 
-  // C → D: both ends nominal.
   await selectEdge(page, 'C', 'D')
   await expect(panel(page)).toContainText(
     'A sign is not available, because both variables are categorical with more than two levels.',
@@ -481,7 +436,6 @@ test('a sign that no longer fits shows Clear sign, and its warning selects the e
     page.getByRole('img', { name: 'Mixed effects per level' }),
   ).toBeVisible()
 
-  // C becomes ordinal: A → C is now a single-sign edge with a map.
   await circle(page, 'C').click()
   await choose(page, 'Type', 'Ordinal')
   const warning =
@@ -518,7 +472,6 @@ test('a categorical cause gets a sign per level, the first included', async ({
   await pasteAndOpen(page, CAUSES_YAML)
   await expect(nodes(page)).toHaveCount(3)
 
-  // Three levels: one row each, including the first.
   await selectEdge(page, 'Diet', 'Body weight')
   await openSection(page)
   const diet = panel(page).getByRole('group', { name: 'Sign' })
@@ -532,7 +485,6 @@ test('a categorical cause gets a sign per level, the first included', async ({
       .getByRole('radio', { name: 'Positive' })
       .click()
   }
-  // Every level may carry the same sign (4.16): no warning, and the badge is +.
   await expect(
     topBar(page).getByRole('button', { name: /warning/ }),
   ).toHaveCount(0)
@@ -545,7 +497,6 @@ test('a categorical cause gets a sign per level, the first included', async ({
       '  - from: Diet\n    to: Body weight\n    sign: {A: positive, B: positive, C: positive}\n',
     )
 
-  // The first level can be set on its own, and the map keeps the level order.
   await diet
     .getByRole('radiogroup', { name: 'Sign for A' })
     .getByRole('radio', { name: 'Negative' })
@@ -557,7 +508,6 @@ test('a categorical cause gets a sign per level, the first included', async ({
     .poll(() => stored(page))
     .toContain('    sign: {A: negative, B: positive, C: positive}\n')
 
-  // Two levels: one row each as well, not a single control.
   await selectEdge(page, 'Diabetes', 'Body weight')
   await expect(
     panel(page).getByRole('radiogroup', { name: 'Sign', exact: true }),
@@ -593,7 +543,6 @@ test('one sign on a two-level cause signs its later level and survives an edit',
       .getByRole('radio', { name: 'No sign' }),
   ).toHaveAttribute('aria-checked', 'true')
 
-  // Setting the other level keeps the one the word stood for.
   await sign
     .getByRole('radiogroup', { name: 'Sign for no' })
     .getByRole('radio', { name: 'Negative' })
@@ -609,7 +558,6 @@ test('opening simulation.dag.yaml and saving it gives the same text', async ({
   page,
 }) => {
   await openSimulation(page)
-  // No warnings, and the canvas shows the signs.
   await expect(
     topBar(page).getByRole('button', { name: /warning/ }),
   ).toHaveCount(0)
@@ -637,7 +585,6 @@ test('a share link keeps the simulation details', async ({ page, browser }) => {
   )
 
   const context = await browser.newContext()
-  // The display options are this browser's preference, not part of the link (4.18).
   await signsOn(context)
   try {
     const fresh = await context.newPage()

@@ -10,7 +10,6 @@ import { useLessonEvents } from '@/store/lessonEvents'
 import { lessonContext, useLessonStore } from '@/store/lessonStore'
 import { useUiStore } from '@/store/uiStore'
 
-/** Whether to show ⌘ for Ctrl: on a Mac, as the tool rail does (spec 5.1, 5.7.10). */
 function isMac(): boolean {
   try {
     return /Mac|iPhone|iPad/.test(navigator.userAgent)
@@ -19,12 +18,10 @@ function isMac(): boolean {
   }
 }
 
-/** A body or task as shown: every `Ctrl` becomes `⌘` on a Mac. */
 function forPlatform(text: string): string {
   return isMac() ? text.replaceAll('Ctrl', '⌘') : text
 }
 
-/** Fits and view changes animate for 300 ms, or not at all with reduced motion (5.7.5). */
 function fitDuration(): number {
   try {
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -35,11 +32,6 @@ function fitDuration(): number {
   }
 }
 
-/**
- * Fits the practice graph into view, at 100 % at most, whenever a lesson starts, and puts the
- * user's own view back when the lesson ends (phase 48). Practice graphs reach above and left of
- * the origin, so without the fit their circles and pointers could start off screen.
- */
 function useLessonViewport(lessonId: string | undefined) {
   const flow = useReactFlow()
   const saved = useRef<Viewport | null>(null)
@@ -55,10 +47,7 @@ function useLessonViewport(lessonId: string | undefined) {
       return
     }
     saved.current ??= flow.getViewport()
-    // An empty practice graph (the tour) has nothing to fit.
     if (useGraphStore.getState().graph.nodes.length === 0) return
-    // Two frames: React Flow learns the canvas's new width (the panel just took 300 px of it) from
-    // a ResizeObserver, which reports after the first frame's callbacks.
     requestAnimationFrame(() =>
       requestAnimationFrame(
         () => void flow.fitView({ maxZoom: 1, duration: fitDuration() }),
@@ -67,11 +56,6 @@ function useLessonViewport(lessonId: string | undefined) {
   }, [lessonId, flow])
 }
 
-/**
- * The docked lesson panel (spec 5.7.10), between the tool rail and the canvas. Renders nothing
- * while no lesson runs. The step's "done" state follows the lesson context (graph, selection, side
- * panel tab, Analysis switches and events) as the user works.
- */
 export function LessonPanel() {
   const active = useLessonStore((s) => s.active)
   const next = useLessonStore((s) => s.next)
@@ -79,7 +63,6 @@ export function LessonPanel() {
   const exit = useLessonStore((s) => s.exit)
   const wrongPicks = useLessonStore((s) => s.wrongPicks)
   const revealAnswer = useLessonStore((s) => s.revealAnswer)
-  // The step's check reads these through lessonContext(); subscribing re-renders on each change.
   useGraphStore((s) => s.graph)
   useGraphStore((s) => s.selection)
   useUiStore((s) => s.sidePanelTab)
@@ -97,7 +80,6 @@ export function LessonPanel() {
   const done = stepDone(step, lessonContext())
   const { pick } = step
   const lastWrong = wrongPicks.at(-1)
-  // Pick feedback (spec 5.7.10): the reveal once answered, else the hint for the last wrong pick.
   const feedback = !pick
     ? undefined
     : done
@@ -172,7 +154,6 @@ export function LessonPanel() {
 
         {pick && (
           <div className="flex flex-col items-start gap-1 has-[[role=status]:empty]:-mt-4">
-            {/* Kept mounted for the whole step so screen readers announce each new text. */}
             <p role="status" className="leading-normal">
               {feedback}
             </p>

@@ -18,14 +18,12 @@ import {
 } from './lessonTestKit'
 import type { LessonContext } from './types'
 
-/** The edge from `from` to `to`; throws when there is none. */
 function edge(graph: Graph, from: string, to: string): GEdge {
   const found = edgeNamed(graph, from, to)
   if (!found) throw new Error(`no edge ${from} → ${to}`)
   return found
 }
 
-/** `c` with the edge from `from` to `to` patched. */
 function patchEdge(
   c: LessonContext,
   from: string,
@@ -47,13 +45,11 @@ const selectEdge = (
   selection: { kind: 'edge', id: edge(c.graph, from, to).id },
 })
 
-/** Each checked step's scripted task, by step number. */
 const TASKS: Tasks = {
   1: (c) => selectEdge(c, 'SES', 'Maternal smoking'),
   2: (c) => patchEdge(c, 'SES', 'Maternal smoking', { evidence: ['PMID:123'] }),
   3: (c) =>
     patchEdge(c, 'SES', 'Maternal smoking', { note: 'Well established' }),
-  // What the canvas records when it refuses Birth weight → SES.
   5: event('edge-refused', 'cycle'),
 }
 

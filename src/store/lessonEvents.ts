@@ -1,24 +1,13 @@
 import { create } from 'zustand'
 
-/**
- * A small log of app events that lesson steps check (spec 4.8, phase 41). This module imports
- * none of the other stores, so any module can record events without an import cycle.
- */
-
-/** What happened in the app. */
 export type LessonEventKind =
-  // CodeDialog; `format`: the ExportFormat ('yaml', 'dagitty', 'gml', …).
   | 'code-opened'
   | 'code-copied'
   | 'code-downloaded'
-  // ExportDialog; `format`: 'svg' | 'png' | 'pdf' | 'tikz'.
   | 'export-copied'
   | 'export-downloaded'
-  // Share, after the clipboard write succeeded.
   | 'link-copied'
-  // `graphStore.undo`, when it changed the graph.
   | 'undo'
-  // Canvas refused a connection; `format`: the EdgeCheck reason ('self' | 'duplicate' | 'cycle').
   | 'edge-refused'
 
 export interface LessonEvent {

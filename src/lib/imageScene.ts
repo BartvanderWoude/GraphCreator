@@ -1,8 +1,3 @@
-/**
- * The picture of a graph as shapes in image coordinates (spec 4.11 "PDF, legend and dark
- * theme"): what SVG, PNG, PDF and TikZ draw, with the legend placed once. The types are fixed in
- * phase 31; `imageScene` is built in phase 37. Pure, no DOM.
- */
 import {
   FORM_LABELS,
   LEGEND_LABELS,
@@ -158,22 +153,11 @@ export interface Scene {
   legend: SceneLegend | null
 }
 
-/** Circle outline, edge stroke and arrowhead, as on the canvas (5.7.7, `FloatingEdge`). */
 const OUTLINE_WIDTH = 2
 const EDGE_GAP = 2
-/**
- * How far the line runs into the arrowhead, so no seam shows between them. The head's length and
- * width are `arrowSize(width)` (4.18), 9 px for the default 1.5 px line.
- */
 const ARROW_OVERLAP = 1
-/**
- * Baseline below the middle of a line box, in em: half of IBM Plex Sans's ascent (1.025 em) minus
- * its descent (0.275 em), where CSS puts it. 4.875 px for 13 px text in a 16 px line.
- */
 const BASELINE = 0.375
-/** The legend swatch's outline width. */
 const SWATCH_LINE = 1.5
-/** Sign badge (4.16 "Images", 5.9 "Canvas"): a 16 px circle with a 1 px line, 12 px glyph. */
 const BADGE_RADIUS = 8
 const BADGE_LINE = 1
 const BADGE_FONT = 12
@@ -182,28 +166,17 @@ const BADGE_GLYPHS = {
   negative: '\u2212',
   mixed: '\u00b1',
 } as const
-/** Free space the legend box keeps from circles and edges when it sits in a corner. */
 const LEGEND_CLEARANCE = 8
-/** Rim marks (4.18): their 1 px line, the glyph's 1.5 px line and the letter's size. */
 const MARK_LINE = 1
 const MARK_GLYPH_LINE = 1.5
 const MARK_FONT = 11
-/** Dash and gap of a dashed latent outline, and of the Latent swatch in the legend. */
 const LATENT_DASH: [number, number] = [5, 3]
 const SWATCH_DASH: [number, number] = [2, 1.5]
-/** The legend's swatch column when it has display rows (4.18 "Images"). */
 const ROW_SWATCH = 24
-/** Legend marks are drawn this size instead of `MARK_SIZE`, and badges at the same scale. */
 const LEGEND_MARK = 16
-/** A legend line sample's arrowhead, as a fraction of the drawing's `arrowSize`. */
 const LEGEND_HEAD = 2 / 3
-/** Estimated label width per character, as a fraction of `LEGEND.font`. */
 const CHAR_WIDTH = 0.6
 
-/**
- * `v` scaled from a `MARK_SIZE` mark to a `size` one, as `v × size / MARK_SIZE` so the result
- * stays short (9.6, not 9.600…01).
- */
 function scaled(v: number, size: number): number {
   return (v * size) / MARK_SIZE
 }
@@ -215,20 +188,17 @@ interface Box {
   bottom: number
 }
 
-/** The circle a node occupies on the canvas: centred on `pos + d/2`, radius `d/2`. */
 function circleOf(node: GNode): Circle {
   const d = NODE_DIAMETER
   return { cx: node.pos.x + d / 2, cy: node.pos.y + d / 2, r: d / 2 }
 }
 
-/** True when the open boxes share an area (touching edges do not count). */
 function overlaps(a: Box, b: Box): boolean {
   return (
     a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
   )
 }
 
-/** True when the segment touches or crosses the closed box, or lies in it (Liang–Barsky). */
 function segmentHitsBox(
   x1: number,
   y1: number,
@@ -262,15 +232,10 @@ function segmentHitsBox(
   return true
 }
 
-/** The palette colour of a tone (4.18 "Colours"): green, red, or the foreground colour. */
 function toneColor(tone: Tone, palette: ExportPalette): string {
   return tone === 'neutral' ? palette.foreground : palette[tone]
 }
 
-/**
- * An edge from `sx`, `sy` to the arrowhead's tip at `tx`, `ty`: a closed head `head` px long and
- * wide, and the line stopping `head − 1` px before the tip, inside the head.
- */
 function edgeShape(
   sx: number,
   sy: number,
@@ -283,7 +248,6 @@ function edgeShape(
   const length = Math.hypot(tx - sx, ty - sy)
   const ux = length > 0 ? (tx - sx) / length : 0
   const uy = length > 0 ? (ty - sy) / length : 0
-  // The line stops inside the arrowhead; the head's base and perpendicular half-width.
   const back = Math.min(head - ARROW_OVERLAP, length)
   const bx = tx - head * ux
   const by = ty - head * uy
@@ -304,12 +268,6 @@ function edgeShape(
   }
 }
 
-/**
- * A sign badge centred on `x`, `y` in `color`: the circle's 1 px line lies inside its 8 px radius,
- * as the canvas draws a 16 px circle with a border, and the glyph's baseline follows the node
- * text rule. `markSize` shrinks circle and glyph (not the line) as a mark of that size shrinks,
- * for the legend.
- */
 function badgeAt(
   x: number,
   y: number,
@@ -340,15 +298,8 @@ function badgeAt(
   }
 }
 
-/** What a rim mark holds: a form's glyph or a variable type's letter. */
 type MarkContent = { form: Form } | { letter: string }
 
-/**
- * A rim mark centred on `x`, `y` (4.18 "Images"): a `MARK_SIZE` circle in the background colour
- * with a 1 px line inside it, holding the form's glyph (1.5 px line) or the type's letter (11 px,
- * weight 500), all in the edge colour. `markSize` shrinks it (not its circle's line) for the
- * legend.
- */
 function markAt(
   x: number,
   y: number,
@@ -392,10 +343,6 @@ function markAt(
   return mark
 }
 
-/**
- * How a display row's swatch looks: a line sample (colour, width, perhaps a badge glyph) or a
- * mark. Rows with equal looks are merged.
- */
 type Look =
   { color: string; width: number; badge?: string } | { mark: MarkContent }
 
@@ -404,17 +351,12 @@ interface LegendRowSpec {
   look: Look
 }
 
-/** What the legend lists: the roles in use and the merged display rows. */
 interface LegendContent {
   roles: Role[]
   rows: LegendRowSpec[]
   dashedLatent: boolean
 }
 
-/**
- * The display options' legend rows for this graph (4.18 "Images"), in the order signs, strength,
- * forms, types, with rows of the same look merged into the first.
- */
 function displayRows(
   graph: Graph,
   drawn: GEdge[],
@@ -422,7 +364,6 @@ function displayRows(
   palette: ExportPalette,
 ): LegendRowSpec[] {
   const specs: LegendRowSpec[] = []
-  // Signs and Sign colors: only when a drawn edge has a sign to show.
   if ((opts.signs || opts.signColors) && drawn.some((e) => signBadge(e.sign))) {
     const used = new Set(drawn.map((e) => signBadge(e.sign) ?? 'noSign'))
     for (const value of ['positive', 'negative', 'mixed', 'noSign'] as const) {
@@ -437,7 +378,6 @@ function displayRows(
       specs.push({ labels: [LEGEND_LABELS[value]], look })
     }
   }
-  // Strength: only when a drawn edge has a strength; edges without one are 1.5 px.
   if (opts.strength && drawn.some((e) => e.strength)) {
     const used = new Set(drawn.map((e) => e.strength ?? 'noStrength'))
     for (const value of [...STRENGTHS, 'noStrength'] as const) {
@@ -476,10 +416,6 @@ function displayRows(
   return [...merged.values()]
 }
 
-/**
- * The legend box's size: `LEGEND.width` wide without display rows; with them, wide enough for
- * the 24 px swatch column and the longest label at `CHAR_WIDTH` × `LEGEND.font` per character.
- */
 function legendSize(content: LegendContent): { width: number; height: number } {
   const n = content.roles.length + content.rows.length
   const height = 2 * LEGEND.padding + n * LEGEND.row
@@ -497,11 +433,6 @@ function legendSize(content: LegendContent): { width: number; height: number } {
   return { width: Math.max(LEGEND.width, width), height }
 }
 
-/**
- * The legend box at `x`, `y`: one row per role, then one per display row, each a swatch and a
- * label, the label's baseline placed as CSS would centre 12 px text in the row. With display rows
- * every swatch is centred in a 24 px column.
- */
 function legendAt(
   x: number,
   y: number,
@@ -556,7 +487,6 @@ function legendAt(
         row.mark = markAt(swatchX, middle, look.mark, palette, LEGEND_MARK)
         return row
       }
-      // A line sample across the column, its head two thirds of the drawing's.
       const head = arrowSize(look.width) * LEGEND_HEAD
       const tip = left + ROW_SWATCH
       row.line = edgeShape(
@@ -568,7 +498,6 @@ function legendAt(
         look.width,
         head,
       )
-      // The badge sits in the middle of the line before the head.
       if (look.badge) {
         row.badge = badgeAt(
           left + (ROW_SWATCH - head) / 2,
@@ -620,7 +549,6 @@ export function imageScene(graph: Graph, opts: ImageOptions = {}): Scene {
     maxX = Math.max(maxX, node.pos.x + d)
     maxY = Math.max(maxY, node.pos.y + d)
   }
-  // Canvas coordinates minus the origin are image coordinates.
   const ox = minX - EXPORT_MARGIN
   const oy = minY - EXPORT_MARGIN
   scene.width = Math.ceil(maxX - minX + 2 * EXPORT_MARGIN)
@@ -662,7 +590,6 @@ export function imageScene(graph: Graph, opts: ImageOptions = {}): Scene {
     const colors = palette.roles[node.role]
     const cx = c.cx - ox
     const cy = c.cy - oy
-    // The outline is drawn inside the circle, so the outer size matches the canvas.
     const circle: SceneCircle = {
       cx,
       cy,
@@ -674,7 +601,6 @@ export function imageScene(graph: Graph, opts: ImageOptions = {}): Scene {
     if (opts.dashedLatent && node.role === 'latent') circle.dash = LATENT_DASH
     scene.circles.push(circle)
     scene.nodeIds.push(node.id)
-    // Each name is drawn at its own size (5.7.6), with the matching line pitch and baseline.
     const { lines, fontSize } = nodeLabel(node.name)
     const pitch = lineHeight(fontSize)
     lines.forEach((line, i) => {
@@ -689,7 +615,6 @@ export function imageScene(graph: Graph, opts: ImageOptions = {}): Scene {
         anchor: 'middle',
       })
     })
-    // Rim marks on the canvas circle (radius d/2): the type's at the top left, then the form's.
     const marks: [MarkCorner, MarkContent][] = []
     if (opts.types && node.varType)
       marks.push(['top-left', { letter: TYPE_LETTERS[node.varType] }])
@@ -718,10 +643,6 @@ export function imageScene(graph: Graph, opts: ImageOptions = {}): Scene {
   return scene
 }
 
-/**
- * The legend: in the first free corner of the drawing area (the nodes' bounding box, `width` ×
- * `height` at the margin), else beside it, growing the scene.
- */
 function placeLegend(
   scene: Scene,
   content: LegendContent,
@@ -741,7 +662,6 @@ function placeLegend(
     ['bottom-right', right - w, bottom - h],
     ['bottom-left', left, bottom - h],
   ]
-  // Circles count as their bounding squares (outline included); edges run from start to tip.
   const squares: Box[] = scene.circles.map((c) => {
     const r = c.r + c.strokeWidth / 2
     return { left: c.cx - r, top: c.cy - r, right: c.cx + r, bottom: c.cy + r }
@@ -760,7 +680,6 @@ function placeLegend(
       )
     if (!blocked) return legendAt(x, y, corner, content, palette)
   }
-  // Beside: right of the bounding box, top-aligned; the image grows to hold it with the margin.
   scene.width = Math.ceil(scene.width + LEGEND.beside + w)
   scene.height = Math.max(scene.height, Math.ceil(h + 2 * EXPORT_MARGIN))
   return legendAt(right + LEGEND.beside, top, 'beside', content, palette)

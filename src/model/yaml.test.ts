@@ -366,7 +366,6 @@ describe('simulation details (spec 4.16)', () => {
   it('writes every existing fixture unchanged', () => {
     let count = 0
     for (const [path, text] of Object.entries(fixtures)) {
-      // minimal.dag.yaml leaves out nodes and edges, which toYaml always writes.
       if (path.endsWith('/minimal.dag.yaml')) continue
       const result = parseYaml(text)
       if (!result.ok) continue
@@ -392,7 +391,6 @@ describe('simulation details (spec 4.16)', () => {
   })
 
   it('writes a sign map in level order, other keys after', () => {
-    // Diabetes → Wound class is a child-levels edge.
     const g = sim().value
     g.edges[1].sign = {
       stray: 'positive',
@@ -435,7 +433,6 @@ describe('simulation details (spec 4.16)', () => {
     expect(toYaml(parentLevels)).toContain(
       '    sign: {B: negative, AB: positive}\n',
     )
-    // On a single edge there are no levels to order by: the map keeps its order.
     parentLevels.nodes[0].varType = 'ordinal'
     expect(toYaml(parentLevels)).toContain(
       '    sign: {AB: positive, B: negative}\n',

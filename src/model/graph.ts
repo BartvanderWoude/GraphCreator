@@ -108,7 +108,6 @@ function nodeName(graph: Graph, id: string): string {
   return node.name
 }
 
-/** Empty or whitespace-only strings become undefined. */
 function optionalText(value: string | undefined): string | undefined {
   return value === undefined || value.trim() === '' ? undefined : value
 }
@@ -274,7 +273,6 @@ export function addEdge(
   }
 }
 
-/** True for `undefined` and for a sign map without keys. */
 function noSign(sign: EdgeSign | undefined): boolean {
   return (
     sign === undefined ||

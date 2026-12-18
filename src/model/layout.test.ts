@@ -68,7 +68,6 @@ describe('autoLayout', () => {
     })
 
     it('gives every node a NODE_DIAMETER square, with pos its top-left', () => {
-      // A → L in one row: centres line up and the gap between squares is ranksep (100).
       const laid = autoLayout({
         nodes: [named('A', 'Age'), named('L', LONG)],
         edges: [edge('A', 'L')],
@@ -81,8 +80,6 @@ describe('autoLayout', () => {
     })
 
     it('gives every node the same space, whatever its name', () => {
-      // P → A, P → B: A and B share a rank; the distance between their centres is
-      // half of each square plus nodesep (50).
       const gap = (bName: string) => {
         const laid = autoLayout({
           nodes: [named('P', 'P'), named('A', 'Age'), named('B', bName)],

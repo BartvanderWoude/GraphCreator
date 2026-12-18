@@ -25,10 +25,8 @@ import { useGraphStore } from '@/store/graphStore'
 import { useLessonStore } from '@/store/lessonStore'
 import { useUiStore } from '@/store/uiStore'
 
-/** Shown in a tooltip when a control is disabled because a lesson is running (spec 5.10). */
 const LESSON_LOCK = 'Not available during a lesson.'
 
-/** The modifier shown in the Undo and Redo tooltips: ⌘ on a Mac, else Ctrl (spec 5.1). */
 function modKey(): string {
   try {
     return /Mac|iPhone|iPad/.test(navigator.userAgent) ? '⌘' : 'Ctrl'
@@ -37,14 +35,6 @@ function modKey(): string {
   }
 }
 
-/**
- * One 40 × 40 icon button of the rail, with an accessible name, `aria-keyshortcuts` and a
- * tooltip "Name  Key". `active` is only passed for tools and the lock toggle; an active one is
- * solid teal. `disabled` greys the button out (Undo and Redo with nothing to undo or redo, and
- * the buttons a locked graph or a running lesson rules out). `reason` adds a line to the
- * tooltip saying why a button is disabled; as in `TopBar`'s `LessonLock`, the disabled button
- * then sits in a focusable span, because it gets no pointer or focus events itself (spec 5.10).
- */
 function RailButton({
   label,
   shortcut,
@@ -56,14 +46,11 @@ function RailButton({
   onClick,
 }: {
   label: string
-  /** The `aria-keyshortcuts` value; absent for the lock toggle, which has no shortcut. */
   shortcut?: string
-  /** The key as shown in the tooltip. */
   keyLabel?: string
   icon: LucideIcon
   active?: boolean
   disabled?: boolean
-  /** Why the button is disabled; shown under the name in the tooltip. */
   reason?: string
   onClick: () => void
 }) {
@@ -114,13 +101,7 @@ function RailButton({
   )
 }
 
-/**
- * The vertical tool rail left of the canvas (spec 5.1, 5.2, 5.10): Select, Add node and Connect,
- * then Auto-layout, Fit view, Zoom in and Zoom out, then Undo and Redo, then the Lock graph
- * toggle. While the graph is locked, Add node, Connect and Auto-layout are disabled; Undo and
- * Redo stay enabled, because the first undo after locking unlocks the graph. Must be rendered
- * inside App's `<ReactFlowProvider>`.
- */
+/** Must be rendered inside App's `<ReactFlowProvider>`. */
 export function ToolRail() {
   const tool = useUiStore((s) => s.tool)
   const setTool = useUiStore((s) => s.setTool)
@@ -139,16 +120,13 @@ export function ToolRail() {
       setTool('add')
       return
     }
-    // The add tool is already active: add a node in the middle of the view.
     view.addNodeAtCentre()
     setTool('select')
   }
 
-  /** Locking leaves the Add and Connect tools, which do nothing on a locked graph (5.10). */
   function toggleLock() {
     const on = !locked
     setLocked(on)
-    // setTool also clears any picked connect source (4.7).
     if (on && (tool === 'add' || tool === 'connect')) setTool('select')
   }
 

@@ -37,7 +37,6 @@ function edge(
   return { id, source, target, evidence: [], ...extra }
 }
 
-/** The end kinds of the signShape table. */
 const ENDS = {
   cat2: () => node('x', 'categorical', ['no', 'yes']),
   cat3: () => node('x', 'categorical', ['a', 'b', 'c']),
@@ -55,7 +54,6 @@ const NOMINAL: Record<End, boolean> = {
   untyped: false,
   missing: false,
 }
-/** Which end kinds have levels for signs (spec 4.16): categorical with two or more levels. */
 const CLASSES: Record<End, boolean> = {
   cat2: true,
   cat3: true,
@@ -65,7 +63,6 @@ const CLASSES: Record<End, boolean> = {
   missing: false,
 }
 
-/** A graph P → C built from two end kinds; a missing end has no node. */
 function pair(parent: End, child: End): { graph: Graph; edge: GEdge } {
   const nodes: GNode[] = []
   const p = ENDS[parent]()
@@ -144,7 +141,6 @@ describe('signBadge', () => {
   })
 })
 
-/** A graph P → C of two end kinds with a sign on the edge. */
 function signed(parent: End, child: End, sign: GEdge['sign']) {
   const { graph, edge: e } = pair(parent, child)
   const withSign: GEdge = sign === undefined ? e : { ...e, sign }
@@ -246,7 +242,6 @@ describe('equalShares and sharesTotal', () => {
 })
 
 describe('setLevels', () => {
-  /** Wound class (3 levels, shares) with a parent, a child and an unrelated edge. */
   function graph(): Graph {
     return {
       nodes: [
@@ -258,18 +253,14 @@ describe('setLevels', () => {
         node('T', 'continuous'),
       ],
       edges: [
-        // child-levels: W is the levels node.
         edge('e1', 'D', 'W', {
           sign: { clean: 'negative', dirty: 'positive', other: 'positive' },
           strength: 'small',
         }),
-        // parent-levels: W is the levels node.
         edge('e2', 'W', 'S', {
           sign: { mixed: 'positive', dirty: 'positive' },
         }),
-        // single, not incident to W: untouched.
         edge('e3', 'D', 'S', { sign: 'positive' }),
-        // single from S: its map (stray, keyed by S's levels) is not W's.
         edge('e4', 'S', 'T', { sign: { clean: 'negative' } }),
       ],
     }
@@ -333,7 +324,6 @@ describe('setLevels', () => {
       ['dirty', 'clean-ish', 'new'],
       [2, 0, null],
     )
-    // e1 (child-levels): dirty kept, clean renamed, mixed absent; the stray key stays last.
     expect(sign(g, 'e1')).toEqual({
       dirty: 'positive',
       'clean-ish': 'negative',
@@ -344,7 +334,6 @@ describe('setLevels', () => {
       'clean-ish',
       'other',
     ])
-    // e2 (parent-levels): mixed removed, dirty kept.
     expect(sign(g, 'e2')).toEqual({ dirty: 'positive' })
     expect(g.edges.find((e) => e.id === 'e1')!.strength).toBe('small')
   })
@@ -357,7 +346,6 @@ describe('setLevels', () => {
       [0, null, null],
     )
     expect('sign' in g.edges.find((e) => e.id === 'e2')!).toBe(false)
-    // e1 keeps clean and its stray key (now also a level name, not duplicated).
     expect(sign(g, 'e1')).toEqual({ clean: 'negative', other: 'positive' })
   })
 
@@ -366,13 +354,11 @@ describe('setLevels', () => {
     const g = setLevels(before, 'W', ['a', 'b', 'c'], [null, null, null])
     expect(g.edges.find((e) => e.id === 'e3')).toBe(before.edges[2])
     expect(g.edges.find((e) => e.id === 'e4')).toBe(before.edges[3])
-    // Renaming the levels of S (not nominal) leaves every map alone.
     const s = setLevels(before, 'S', ['clean', 'x'], [null, null])
     expect(s.edges).toEqual(before.edges)
   })
 
   it('uses the shape on the old graph', () => {
-    // Removing a level makes W binary; e1's keys are still renamed and dropped.
     const g = setLevels(graph(), 'W', ['spotless', 'dirty'], [0, 2])
     expect(sign(g, 'e1')).toEqual({
       spotless: 'negative',

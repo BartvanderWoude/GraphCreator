@@ -10,7 +10,7 @@
         "allowConstantExport": true
       }
     ],
-    "graphcreator/no-comments": "warn"
+    "graphcreator/no-comments": "error"
   },
   "overrides": [
     {

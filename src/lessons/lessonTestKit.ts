@@ -15,13 +15,6 @@ import type {
   LessonStep,
 } from './types'
 
-/**
- * Shared helpers for the lesson tests (`src/lessons/<id>.test.ts`, spec section 9). Only tests
- * import this module, so it is not part of the app bundle.
- */
-
-// --- docs/LESSONS.md, the source of the lessons' texts ---
-
 /** The part of LESSONS.md about lesson `id`, up to the next rule. */
 export function docSection(id: string): string {
   const start = doc.indexOf(`(\`${id}\`)\n`)
@@ -35,7 +28,6 @@ export function practiceYaml(id: string): string | undefined {
   return /```yaml\n([\s\S]*?)```/.exec(docSection(id))?.[1]
 }
 
-/** The cells of a Markdown table row; `\|` is a literal bar. */
 function cells(row: string): string[] {
   return row
     .trim()
@@ -44,7 +36,6 @@ function cells(row: string): string[] {
     .map((cell) => cell.trim().replaceAll('\\|', '|'))
 }
 
-/** The body rows of the first table whose header starts with `header`. */
 function tableRows(section: string, header: string): string[][] {
   const lines = section.split('\n')
   const at = lines.findIndex((line) => line.startsWith(header))
@@ -57,7 +48,6 @@ function tableRows(section: string, header: string): string[][] {
   return rows
 }
 
-/** `Name: "text"` pairs, as in the Pointer and Wrong-pick hints columns. */
 function namedTexts(cell: string): [string, string][] {
   return [...cell.matchAll(/([^";]+?): "([^"]*)"/g)].map((m) => [
     m[1].trim(),
@@ -69,7 +59,6 @@ const orNone = (cell: string) => (cell === '' ? undefined : cell)
 
 type StepKind = 'reading' | 'check' | 'pick'
 
-/** A step as LESSONS.md writes it: its texts, pointer, pick and kind. */
 interface DocStep {
   title: string
   body?: string
@@ -80,7 +69,6 @@ interface DocStep {
   kind: StepKind
 }
 
-/** Lesson `id`'s step table, with each pick from its picks table. */
 function docSteps(id: string): DocStep[] {
   const section = docSection(id)
   const rows = tableRows(section, '| # | Title | Body |')
@@ -148,8 +136,6 @@ export function expectPracticeGraphAsInDoc(lesson: Lesson): void {
   expect(lesson.sample()).not.toBe(sample)
 }
 
-// --- Writing rules and names ---
-
 /** Sentences in `text`: ends of `.`, `?` or `!` before a space or the end; "et al." ends none. */
 export function sentenceCount(text: string): number {
   return (
@@ -200,8 +186,6 @@ export function expectPicksAnsweredOnlyByAnswers(lesson: Lesson): void {
   }
 }
 
-// --- Nodes by name ---
-
 /** The id of the node named `name`; throws when there is none. */
 export function idOf(graph: Graph, name: string): string {
   const node = nodeNamed(graph, name)
@@ -222,7 +206,6 @@ export function names(graph: Graph, ids: Iterable<string>): string[] {
   return graph.nodes.filter((n) => set.has(n.id)).map((n) => n.name)
 }
 
-/** `graph` with the named nodes given these roles. */
 export function withRoles(graph: Graph, roles: Record<string, Role>): Graph {
   return Object.entries(roles).reduce(
     (g, [name, role]) => updateNode(g, idOf(g, name), { role }),
@@ -230,15 +213,12 @@ export function withRoles(graph: Graph, roles: Record<string, Role>): Graph {
   )
 }
 
-/** `graph` with the named nodes adjusted. */
 export function adjusted(graph: Graph, ...nodes: string[]): Graph {
   return withRoles(
     graph,
     Object.fromEntries(nodes.map((name) => [name, 'adjusted' as Role])),
   )
 }
-
-// --- The scripted run: each step's task, applied as the user would ---
 
 /** What a step check sees right after the lesson loads `graph`: nothing selected, the Edit tab, the default Analysis switches, no events. */
 export function contextFor(graph: Graph): LessonContext {
@@ -251,13 +231,11 @@ export function contextFor(graph: Graph): LessonContext {
   }
 }
 
-/** One thing the user does. */
 export type Task = (ctx: LessonContext) => LessonContext
 
 /** Each checked step's task, by step number (1-based); reading steps have none. */
 export type Tasks = Record<number, Task>
 
-/** The tasks one after the other. */
 export const inOrder =
   (...tasks: Task[]): Task =>
   (ctx) =>
@@ -272,7 +250,6 @@ export const select =
     sidePanelTab: 'edit',
   })
 
-/** Selects a node and sets its role in the Edit tab. */
 export const setRole =
   (name: string, role: Role): Task =>
   (ctx) => {
@@ -327,7 +304,6 @@ export const useSet =
     }
   }
 
-/** `ctx` with `event` recorded. */
 export const withEvent = (
   ctx: LessonContext,
   event: LessonEvent,
@@ -373,8 +349,6 @@ export function expectScriptedRun(lesson: Lesson, tasks: Tasks): void {
   })
 }
 
-// --- The analysis, by name ---
-
 /** The adjustment result of `analyze`, with node names: `sets` in their order, `zForbidden` in graph order. */
 export function adjustmentOf(graph: Graph) {
   const result = analyze(graph).adjustment
@@ -386,7 +360,6 @@ export function adjustmentOf(graph: Graph) {
   }
 }
 
-/** The minimal sufficient adjustment sets, by name. */
 export const setsOf = (graph: Graph): string[][] => adjustmentOf(graph).sets
 
 /** Each path as the Paths section writes it (`A → B ← C`), with its kind and `open` or `closed`. */

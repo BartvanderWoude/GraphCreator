@@ -2,7 +2,6 @@ import type { Graph } from './graph'
 import { EXPORT_PALETTES } from './palette'
 import { ROLES } from './schema'
 
-/** Mermaid's entity codes. `#` goes first, so the codes themselves are not escaped again. */
 function escapeName(name: string): string {
   return name
     .replace(/#/g, '#35;')

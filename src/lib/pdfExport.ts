@@ -1,8 +1,3 @@
-/**
- * PDF export (spec 4.11 "PDF, legend and dark theme"): a hand-written vector PDF 1.4 of a
- * picture's scene, with no dependency and no DOM. The file is built as text in which every
- * character is one byte (ASCII plus WinAnsi codes), so string offsets are byte offsets.
- */
 import type { ImageOptions } from '@/lib/imageExport'
 import {
   imageScene,
@@ -17,40 +12,29 @@ import {
 } from '@/lib/imageScene'
 import type { Graph } from '@/model/graph'
 
-/** CSS pixels (96 per inch) to PDF points (72 per inch). */
 const PX_TO_PT = 0.75
-/** Bézier handle length for a quarter circle, as a fraction of the radius. */
 const KAPPA = 0.5523
-/** The legend box's corner radius and outline width, in px (4.11 "Legend"). */
 const LEGEND_RADIUS = 4
 const LEGEND_BORDER_WIDTH = 1
 
-/**
- * Helvetica advance widths (in 1/1000 em) for WinAnsiEncoding codes 32–255, from Adobe's
- * Helvetica.afm in the Core 14 AFM files (Adobe Systems, 1997; the AFM files may be freely
- * copied and redistributed). Glyph names are mapped to codes as in the PDF 1.7 reference,
- * appendix D. The unused codes 127, 129, 141, 143, 144 and 157 get the bullet's width, which
- * viewers show for them; the writer never emits them.
- */
 // prettier-ignore
 const HELVETICA_WIDTHS: readonly number[] = [
-  278, 278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333, 278, 278, // 32–47
-  556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 278, 278, 584, 584, 584, 556, // 48–63
-  1015, 667, 667, 722, 722, 667, 611, 778, 722, 278, 500, 667, 556, 833, 722, 778, // 64–79
-  667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 278, 278, 278, 469, 556, // 80–95
-  333, 556, 556, 500, 556, 556, 278, 556, 556, 222, 222, 500, 222, 833, 556, 556, // 96–111
-  556, 556, 333, 500, 278, 556, 500, 722, 500, 500, 500, 334, 260, 334, 584, 350, // 112–127
-  556, 350, 222, 556, 333, 1000, 556, 556, 333, 1000, 667, 333, 1000, 350, 611, 350, // 128–143
-  350, 222, 222, 333, 333, 350, 556, 1000, 333, 1000, 500, 333, 944, 350, 500, 667, // 144–159
-  278, 333, 556, 556, 556, 556, 260, 556, 333, 737, 370, 556, 584, 333, 737, 333, // 160–175
-  400, 584, 333, 333, 333, 556, 537, 278, 333, 333, 365, 556, 834, 834, 834, 611, // 176–191
-  667, 667, 667, 667, 667, 667, 1000, 722, 667, 667, 667, 667, 278, 278, 278, 278, // 192–207
-  722, 722, 778, 778, 778, 778, 778, 584, 778, 722, 722, 722, 722, 667, 667, 611, // 208–223
-  556, 556, 556, 556, 556, 556, 889, 500, 556, 556, 556, 556, 278, 278, 278, 278, // 224–239
-  556, 556, 556, 556, 556, 556, 556, 584, 611, 556, 556, 556, 556, 500, 556, 500, // 240–255
+  278, 278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333, 278, 278,
+  556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 278, 278, 584, 584, 584, 556,
+  1015, 667, 667, 722, 722, 667, 611, 778, 722, 278, 500, 667, 556, 833, 722, 778,
+  667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 278, 278, 278, 469, 556,
+  333, 556, 556, 500, 556, 556, 278, 556, 556, 222, 222, 500, 222, 833, 556, 556,
+  556, 556, 333, 500, 278, 556, 500, 722, 500, 500, 500, 334, 260, 334, 584, 350,
+  556, 350, 222, 556, 333, 1000, 556, 556, 333, 1000, 667, 333, 1000, 350, 611, 350,
+  350, 222, 222, 333, 333, 350, 556, 1000, 333, 1000, 500, 333, 944, 350, 500, 667,
+  278, 333, 556, 556, 556, 556, 260, 556, 333, 737, 370, 556, 584, 333, 737, 333,
+  400, 584, 333, 333, 333, 556, 537, 278, 333, 333, 365, 556, 834, 834, 834, 611,
+  667, 667, 667, 667, 667, 667, 1000, 722, 667, 667, 667, 667, 278, 278, 278, 278,
+  722, 722, 778, 778, 778, 778, 778, 584, 778, 722, 722, 722, 722, 667, 667, 611,
+  556, 556, 556, 556, 556, 556, 889, 500, 556, 556, 556, 556, 278, 278, 278, 278,
+  556, 556, 556, 556, 556, 556, 556, 584, 611, 556, 556, 556, 556, 500, 556, 500,
 ]
 
-/** Unicode code points of WinAnsi codes 128–159 (the rest of 32–255 equals Latin-1). */
 // prettier-ignore
 const WIN_ANSI_HIGH: ReadonlyMap<number, number> = new Map([
   [0x20ac, 128], [0x201a, 130], [0x0192, 131], [0x201e, 132], [0x2026, 133], [0x2020, 134],
@@ -62,7 +46,6 @@ const WIN_ANSI_HIGH: ReadonlyMap<number, number> = new Map([
 
 const QUESTION_MARK = 63
 
-/** The WinAnsi codes of `text`; characters outside WinAnsi (and control characters) become `?`. */
 function winAnsiCodes(text: string): number[] {
   const codes: number[] = []
   for (const ch of text) {
@@ -73,14 +56,12 @@ function winAnsiCodes(text: string): number[] {
   return codes
 }
 
-/** The width of a line of Helvetica at `size`, in the same unit as `size`. */
 function textWidth(codes: number[], size: number): number {
   let units = 0
   for (const code of codes) units += HELVETICA_WIDTHS[code - 32]
   return (units * size) / 1000
 }
 
-/** A PDF literal string body (without the parentheses), one character per byte. */
 function pdfString(codes: number[]): string {
   let out = ''
   for (const code of codes) {
@@ -90,7 +71,6 @@ function pdfString(codes: number[]): string {
   return out
 }
 
-/** A PDF text string for the `/Info` dictionary: literal when printable ASCII, else UTF-16BE hex. */
 function infoString(text: string): string {
   if (/^[\x20-\x7e]*$/.test(text)) return `(${text.replace(/[()\\]/g, '\\$&')})`
   let hex = 'FEFF'
@@ -100,7 +80,6 @@ function infoString(text: string): string {
   return `<${hex}>`
 }
 
-/** A number with at most `decimals` decimals, no trailing zeros, never `-0` or `NaN`. */
 function num(n: number, decimals = 2): string {
   if (!Number.isFinite(n)) return '0'
   const f = 10 ** decimals
@@ -112,7 +91,6 @@ function nums(...values: number[]): string {
   return values.map((v) => num(v)).join(' ')
 }
 
-/** `r g b` in 0–1 from `#rgb` or `#rrggbb`; anything else is black. */
 function rgb(hex: string): string {
   let h = hex.trim().replace(/^#/, '')
   if (/^[0-9a-f]{3}$/i.test(h)) h = [...h].map((c) => c + c).join('')
@@ -132,7 +110,6 @@ function edgeOps(edge: SceneEdge): string[] {
   ]
 }
 
-/** A circle, filled and stroked; a dashed one sets the dash pattern and resets it after. */
 function circleOps(c: SceneCircle): string[] {
   const { cx, cy, r } = c
   const k = r * KAPPA
@@ -154,7 +131,6 @@ function circleOps(c: SceneCircle): string[] {
   return ops
 }
 
-/** A stroked, unfilled path with round caps and joins, reset to the defaults after. */
 function pathOps(p: ScenePath): string[] {
   const parts = p.segments.map((s) => {
     switch (s[0]) {
@@ -173,7 +149,6 @@ function pathOps(p: ScenePath): string[] {
   ]
 }
 
-/** A rim mark (4.18): its circle, then its glyph or its letter. */
 function markOps(mark: SceneMark): string[] {
   const ops = circleOps(mark.circle)
   if (mark.path) ops.push(...pathOps(mark.path))
@@ -218,19 +193,11 @@ function legendOps(legend: SceneLegend): string[] {
   return ops
 }
 
-/**
- * A sign badge: its circle, then its glyph. Helvetica's WinAnsi set has no minus sign (U+2212),
- * so `−` is drawn as the en dash, which has about its width and height.
- */
 function badgeOps(badge: SceneBadge): string[] {
   const text = badge.text.text.replace(/\u2212/g, '\u2013')
   return [...circleOps(badge.circle), ...textOps({ ...badge.text, text })]
 }
 
-/**
- * The page's content stream: the flip, the background, edges, sign badges, circles, names, rim
- * marks and legend.
- */
 function contentStream(scene: Scene): string {
   const ops = [
     `${PX_TO_PT} 0 0 -${PX_TO_PT} 0 ${num(scene.height * PX_TO_PT)} cm`,
@@ -259,7 +226,6 @@ export function sceneToPdf(scene: Scene): Uint8Array {
     `<< /Length ${content.length} >>\nstream\n${content}endstream`,
     `<< /Title ${infoString(title)} /Producer (GraphCreator) >>`,
   ]
-  // The second line's bytes above 127 mark the file as binary for transfer programs.
   let pdf = '%PDF-1.4\n%\xe2\xe3\xcf\xd3\n'
   const offsets: number[] = []
   objects.forEach((body, i) => {
@@ -278,7 +244,6 @@ export function sceneToPdf(scene: Scene): Uint8Array {
   return bytes
 }
 
-/** The graph as a PDF file. */
 export function toPdf(graph: Graph, opts: ImageOptions = {}): Uint8Array {
   return sceneToPdf(imageScene(graph, opts))
 }

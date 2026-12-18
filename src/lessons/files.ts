@@ -2,7 +2,6 @@ import smokingYaml from '@/model/__fixtures__/smoking.dag.yaml?raw'
 import { hasEvent, practiceGraph } from './helpers'
 import type { Lesson } from './types'
 
-/** Lesson 4 (docs/LESSONS.md); its practice graph is the smoking fixture. */
 export const filesLesson: Lesson = {
   id: 'files',
   title: 'Saving, sharing and exporting',

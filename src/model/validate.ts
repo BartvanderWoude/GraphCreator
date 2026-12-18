@@ -72,7 +72,6 @@ export function validateGraph(graph: Graph): {
     }
   }
 
-  // Simulation details (spec 4.16): node warnings after the existing ones, then edge warnings.
   for (const node of graph.nodes) {
     warnings.push(...nodeDetailWarnings(graph, node))
   }
@@ -105,7 +104,6 @@ export function validateGraph(graph: Graph): {
     errors.push({ message: 'An edge refers to a node that does not exist.' })
   }
 
-  // Self-edges are reported above; look for longer cycles without them.
   const cycle = findCycle({
     ...graph,
     edges: graph.edges.filter(
@@ -122,7 +120,6 @@ export function validateGraph(graph: Graph): {
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
 
-/** The simulation-detail errors of one node (spec 4.16 "Validation"): shares that cannot be read. */
 function shareErrors(node: GNode, name: string): Issue[] {
   const shares = node.shares
   if (shares === undefined) return []
@@ -143,18 +140,15 @@ function shareErrors(node: GNode, name: string): Issue[] {
   return errors
 }
 
-/** A proportion as a percentage rounded to one decimal, without trailing zeros: `90%`, `99.5%`. */
 function percent(total: number): string {
   const rounded = Math.round(total * 1000) / 10
   return `${rounded === 0 ? 0 : rounded}%`
 }
 
-/** The simulation-detail warnings of one node: shares that do not add up to 1, a form without causes. */
 function nodeDetailWarnings(graph: Graph, node: GNode): Issue[] {
   const warnings: Issue[] = []
   const name = node.name.trim()
   const shares = node.shares
-  // Non-finite shares are an error already; their total means nothing.
   if (shares !== undefined && shares.every((s) => Number.isFinite(s))) {
     const total = sharesTotal(shares)
     if (Math.abs(total - 1) > 0.001) {
@@ -179,13 +173,11 @@ function nodeDetailWarnings(graph: Graph, node: GNode): Issue[] {
   return warnings
 }
 
-/** The sign warnings of one edge: a sign that does not fit the shape of the edge (spec 4.16). */
 function signWarnings(graph: Graph, edge: GEdge): Issue[] {
   const sign = edge.sign
   if (sign === undefined) return []
   const from = graph.nodes.find((n) => n.id === edge.source)
   const to = graph.nodes.find((n) => n.id === edge.target)
-  // Dangling edges and self-edges are errors already.
   if (!from || !to || from === to) return []
   const prefix = `The edge from "${from.name}" to "${to.name}"`
   const warn = (text: string): Issue => ({
@@ -210,10 +202,8 @@ function signWarnings(graph: Graph, edge: GEdge): Issue[] {
     ]
   }
 
-  // A level shape: the sign should be a map keyed by the levels of the nominal end.
   const levelsNode = signLevelsNode(graph, edge)!
   const levels = levelsNode.levels ?? []
-  // A word is the two-level shorthand of 4.16, or it does not fit at all.
   const map = signLevelMap(graph, edge)
   if (map === undefined) {
     return [
@@ -233,8 +223,6 @@ function signWarnings(graph: Graph, edge: GEdge): Issue[] {
       )
     }
   }
-  // A 'parent-levels' map may sign every level alike: a cause's levels are not one sum, and the
-  // graph may describe a sample that is not representative (4.16).
   if (shape === 'child-levels') {
     const values = new Map(entries)
     const levelSigns = new Set(levels.map((level) => values.get(level)))

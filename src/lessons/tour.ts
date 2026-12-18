@@ -1,10 +1,8 @@
 import { emptyGraph } from '@/model/graph'
 import type { Lesson } from './types'
 
-/** Names like "Node 1", which `defaultNodeName` gives new nodes. */
 const DEFAULT_NAME = /^Node \d+$/
 
-/** The tour lesson (spec 5.7.10). */
 export const tourLesson: Lesson = {
   id: 'tour',
   title: 'Drawing your first DAG',

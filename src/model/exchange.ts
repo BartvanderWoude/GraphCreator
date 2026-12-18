@@ -5,12 +5,6 @@ import type { Issue, Result } from './result'
 import { ROLES, VAR_TYPES, type Role, type VarType } from './schema'
 import { validateGraph } from './validate'
 
-/**
- * Shared parts of the exchange formats (spec 4.15, phase 31): the checks and messages that the
- * GML, DOT and networkx JSON parsers have in common, and the `;`-separated lists used by dagitty
- * details and DOT.
- */
-
 /** A node read from GML, DOT or networkx JSON, before checking. Fields are as written in the file. */
 export interface ExchangeNode {
   /** The format's own node id (GML id, DOT id, JSON id), as text. */
@@ -78,7 +72,6 @@ export function decodeList(text: string): string[] {
 
 type Field<T> = { ok: true; value: T } | { ok: false }
 
-/** Text, a number as text, or absent; empty or whitespace-only text counts as absent. */
 function readText(value: unknown): Field<string | undefined> {
   if (value === undefined || value === null)
     return { ok: true, value: undefined }
@@ -89,7 +82,6 @@ function readText(value: unknown): Field<string | undefined> {
   return { ok: true, value: value.trim() === '' ? undefined : value }
 }
 
-/** A list of text (numbers become text), or one text as a one-item list; empty → absent. */
 function readList(value: unknown): Field<string[] | undefined> {
   if (value === undefined || value === null)
     return { ok: true, value: undefined }
@@ -103,7 +95,6 @@ function readList(value: unknown): Field<string[] | undefined> {
   return { ok: true, value: result.length > 0 ? result : undefined }
 }
 
-/** One of `allowed`, or absent. */
 function readEnum<T extends string>(
   value: unknown,
   allowed: readonly T[],
@@ -196,7 +187,7 @@ export function buildGraph(
     const note = readText(e.note)
     if (!note.ok) fail(`${label}: note must be text.`, e.line)
     const pair = `${source}\u0000${target}`
-    if (seen.has(pair)) continue // duplicates merge, keeping the first (as dagitty does)
+    if (seen.has(pair)) continue
     seen.add(pair)
     const edge: GEdge = {
       id: `e${edges.length + 1}`,

@@ -8,17 +8,10 @@ import { PANEL_HELP } from '@/lib/copy'
 import { useGraphStore } from '@/store/graphStore'
 import { useUiStore, type SidePanelTab } from '@/store/uiStore'
 
-/**
- * Right-hand panel (spec 5.1, 5.8): the Edit and Analysis tabs. Edit shows the editor for the
- * single selected node or edge, else the Display section (5.11) and the cheat sheet (`PANEL_HELP`,
- * spec 5.7.8).
- */
 export function SidePanel() {
   const tab = useUiStore((s) => s.sidePanelTab)
   const setTab = useUiStore((s) => s.setSidePanelTab)
 
-  // Selecting a node or edge (canvas, new node, double-click rename, IssuesDialog) shows Edit.
-  // Clearing the selection leaves the tab as it is.
   useEffect(
     () =>
       useGraphStore.subscribe((state, prev) => {
@@ -54,10 +47,6 @@ export function SidePanel() {
   )
 }
 
-/**
- * The Edit tab: the selected node's or edge's editor, or the Display section above the cheat
- * sheet, split by a 1 px line (spec 5.11).
- */
 function EditView() {
   const node = useGraphStore((s) =>
     s.selection?.kind === 'node'
@@ -69,7 +58,6 @@ function EditView() {
       ? s.graph.edges.find((e) => e.id === s.selection?.id)
       : undefined,
   )
-  // An undo or redo remounts the editor, so its local fields show the restored values.
   const revision = useGraphStore((s) => s.revision)
 
   if (node) return <NodeEditor key={`${node.id}:${revision}`} node={node} />
@@ -84,7 +72,6 @@ function EditView() {
   )
 }
 
-/** Cheat sheet shown when nothing is selected. */
 function PanelHelp() {
   return (
     <section aria-label="Help" className="flex flex-col gap-4">

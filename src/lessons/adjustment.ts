@@ -26,12 +26,10 @@ edges:
   - { from: Maternal smoking, to: Birth weight }
 `
 
-/** The extended running example as a graph. */
 export function extendedExample(): Graph {
   return practiceGraph(EXTENDED_EXAMPLE_YAML)
 }
 
-/** Lesson 11, Adjustment sets (docs/LESSONS.md). */
 export const adjustmentLesson: Lesson = {
   id: 'adjustment',
   title: 'Adjustment sets',

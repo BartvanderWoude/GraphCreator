@@ -1,7 +1,6 @@
 import { edgeNamed, practiceGraph } from './helpers'
 import type { Lesson } from './types'
 
-/** The practice graph of lesson 13 (docs/LESSONS.md). */
 const YAML = `schema: graphcreator/0.1
 name: A cigarette tax as instrument
 nodes:
@@ -16,7 +15,6 @@ edges:
   - { from: Lifestyle, to: Birth weight }
 `
 
-/** Lesson 13, Instrumental variables (docs/LESSONS.md). */
 export const instrumentsLesson: Lesson = {
   id: 'instruments',
   title: 'Instrumental variables',

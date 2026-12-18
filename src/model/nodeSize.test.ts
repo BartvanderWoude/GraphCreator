@@ -8,10 +8,6 @@ import {
   lineHeight,
 } from './nodeSize'
 
-/**
- * The fit test of spec 5.7.6, written out again here: every line must be no wider than the
- * circle's chord at the line's edge farthest from the centre, inside the 6 px inset.
- */
 function everyLineFits(lines: string[], fontSize: number): boolean {
   const radius = NODE_DIAMETER / 2 - 6
   const pitch = 1.25 * fontSize
@@ -86,7 +82,6 @@ describe('nodeLabel', () => {
 
   it('prefers fewer lines at the same font size', () => {
     expect(nodeLabel('Ab cd').lines).toEqual(['Ab cd'])
-    // Two lines at LABEL_FONT_MAX beat three lines at the same size.
     expect(nodeLabel('Body mass index').lines).toEqual(['Body mass', 'index'])
   })
 
@@ -121,7 +116,6 @@ describe('nodeLabel', () => {
   })
 
   it('counts a character outside the BMP once', () => {
-    // Four astral characters are as wide as four ordinary ones, not eight.
     expect(nodeLabel('𝔄𝔅ℭ𝔇').lines).toEqual(['𝔄𝔅ℭ𝔇'])
     expect(nodeLabel('𝔄𝔅ℭ𝔇').fontSize).toBe(LABEL_FONT_MAX)
   })

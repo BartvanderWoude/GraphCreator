@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { cn } from 'cn'
-// The lock tooltip is shared with the editors (spec 5.10).
 import { LockTip } from '@/components/NodeEditor'
 import { useAnalysis } from '@/components/useAnalysis'
 import { Button } from '@/components/ui/button'
@@ -17,23 +16,16 @@ import type {
 import { useGraphStore } from '@/store/graphStore'
 import { ANALYSIS_KEYS, useUiStore, type AnalysisKey } from '@/store/uiStore'
 
-/** Rows shown before "Show all <n>" in the long lists (spec 5.8). */
 const LIST_LIMIT = 20
 
-/** Node id → name. Ids not in the graph are shown as they are. */
 type NamesOf = (ids: readonly string[]) => string[]
 
-/**
- * The Analysis tab (spec 5.8): five sections in `ANALYSIS_KEYS` order, each with a switch in its
- * header. Everything shown is computed by `useAnalysis` from the current graph.
- */
 export function AnalysisPanel() {
   const analysis = useAnalysis()
   const graph = useGraphStore((s) => s.graph)
   const analysisOn = useUiStore((s) => s.analysisOn)
   const setAnalysisOn = useUiStore((s) => s.setAnalysisOn)
 
-  // Leaving the tab unmounts the panel: no circle stays highlighted.
   useEffect(() => () => useUiStore.getState().setHoverNodeIds([]), [])
 
   const namesOf = useMemo<NamesOf>(() => {
@@ -73,7 +65,6 @@ export function AnalysisPanel() {
   )
 }
 
-/** A section's count and content; null when it shows only its header. */
 function sectionBody(
   key: AnalysisKey,
   analysis: Analysis,
@@ -146,7 +137,6 @@ function sectionBody(
   }
 }
 
-/** A section: the header (title, count, switch) and, when switched on, its content. */
 function Section({
   sectionKey,
   first,
@@ -193,12 +183,10 @@ function Section({
   )
 }
 
-/** A plain sentence in a section. */
 function Line({ children }: { children: ReactNode }) {
   return <p className="leading-normal">{children}</p>
 }
 
-/** A muted caption line. */
 function Muted({ children }: { children: ReactNode }) {
   return (
     <p className="text-[13px] leading-[1.4] text-muted-foreground">
@@ -207,7 +195,6 @@ function Muted({ children }: { children: ReactNode }) {
   )
 }
 
-/** The Tennant report (spec 5.8). */
 function ReportBody({
   analysis,
   adjustment,
@@ -257,7 +244,6 @@ function ReportBody({
   )
 }
 
-/** Minimal sufficient adjustment sets with Use this set / In use (spec 5.8). */
 function AdjustmentBody({
   adjustment,
   z,
@@ -268,7 +254,6 @@ function AdjustmentBody({
   namesOf: NamesOf
 }) {
   const setAdjustedSet = useGraphStore((s) => s.setAdjustedSet)
-  // A locked graph still runs the analyses, but its adjusted set cannot be changed (spec 5.10).
   const locked = useGraphStore((s) => s.graph.locked === true)
   if (adjustment.sets.length === 0) {
     return <Line>{ANALYSIS_TEXT.noSufficientSet}</Line>
@@ -308,7 +293,6 @@ function AdjustmentBody({
   )
 }
 
-/** Paths from the exposures to the outcomes with their kind and state (spec 5.8). */
 function PathsBody({
   result,
   namesOf,
@@ -340,7 +324,6 @@ function PathsBody({
   )
 }
 
-/** "A ← B → C": names joined by arrows that follow the edge directions. */
 function pathText(
   path: PathInfo,
   namesOf: NamesOf,
@@ -355,7 +338,6 @@ function pathText(
   return text
 }
 
-/** Instruments, each with its conditioning set (spec 5.8). */
 function InstrumentsBody({
   instruments,
   namesOf,
@@ -387,7 +369,6 @@ function InstrumentsBody({
   )
 }
 
-/** Testable independencies in A ⫫ B | C notation (spec 5.8). */
 function IndependenciesBody({
   items,
   namesOf,
@@ -423,7 +404,6 @@ function IndependenciesBody({
   )
 }
 
-/** A list that shows its first `LIST_LIMIT` rows, then a "Show all <n>" link button. */
 function LongList<T>({
   label,
   items,
@@ -462,7 +442,6 @@ function LongList<T>({
   )
 }
 
-/** The rows of a section, labelled with its title for screen readers. */
 function RowList({ label, children }: { label: string; children: ReactNode }) {
   return (
     <ul aria-label={label} className="-mx-2 flex flex-col">
@@ -471,10 +450,6 @@ function RowList({ label, children }: { label: string; children: ReactNode }) {
   )
 }
 
-/**
- * One focusable row. Hovering or focusing it puts the hover rim on its nodes; leaving, blurring
- * or unmounting while it is the active row clears the rim.
- */
 function Row({
   nodeIds,
   children,

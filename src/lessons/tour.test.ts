@@ -11,7 +11,6 @@ import {
 import { ANALYSIS_DEFAULTS } from '@/store/uiStore'
 import { findLesson, LESSONS, tourLesson, type LessonContext } from './index'
 
-/** The context of a step check on `graph`, with nothing else going on. */
 function ctx(graph: Graph): LessonContext {
   return {
     graph,
@@ -22,7 +21,6 @@ function ctx(graph: Graph): LessonContext {
   }
 }
 
-/** Runs the step's check on `graph`. */
 function check(step: number, graph: Graph): boolean {
   const s = tourLesson.steps[step]
   if (!s.check) throw new Error(`step ${step + 1} has no check`)
@@ -34,12 +32,10 @@ function unwrap(result: { ok: true; value: Graph } | { ok: false }): Graph {
   return result.value
 }
 
-/** Graph with one default-named node. */
 function oneNode(): Graph {
   return addNode(emptyGraph(), { pos: { x: 0, y: 0 } }).graph
 }
 
-/** Graph with two default-named nodes. */
 function twoNodes(): Graph {
   const g = oneNode()
   return addNode(g, { pos: { x: 200, y: 0 }, name: defaultNodeName(g) }).graph

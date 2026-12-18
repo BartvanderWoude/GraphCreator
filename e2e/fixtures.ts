@@ -2,7 +2,6 @@ import { test as base, expect, type Locator, type Page } from '@playwright/test'
 
 export { expect }
 
-/** localStorage keys of the app (spec 5.5, 5.7.9). */
 export const AUTOSAVE_KEY = 'graphcreator:current'
 export const WELCOMED_KEY = 'graphcreator:welcomed'
 
@@ -11,7 +10,6 @@ export const WELCOMED_KEY = 'graphcreator:welcomed'
  * not cover the app. `e2e/welcome.spec.ts` uses the plain `test` for a first visit.
  */
 export const test = base.extend({
-  // The callback is not named `use`, which oxlint would take for React's `use` hook.
   page: async ({ page }, provide) => {
     await page.addInitScript(
       (key) => localStorage.setItem(key, '1'),
@@ -33,12 +31,10 @@ export function circle(page: Page, name: string): Locator {
   return node(page, name).getByRole('img', { name: circleName(name) })
 }
 
-/** The accessible name of a circle: "<name>, <Role label>". */
 function circleName(name: string): RegExp {
   return new RegExp(`^${escapeRegExp(name)}, \\w+$`)
 }
 
-/** The React Flow node wrapper of the node called `name`. */
 export function node(page: Page, name: string): Locator {
   return page
     .locator('.react-flow__node')
@@ -91,7 +87,6 @@ export async function connect(page: Page, from: string, to: string) {
   const sc = { x: box.x + box.width / 2, y: box.y + box.height / 2 }
   const t = await centre(node(page, to))
   const length = Math.hypot(t.x - sc.x, t.y - sc.y)
-  // The rim is the 7 px ring just outside the outline.
   const out = box.width / 2 + 3.5
   const start = {
     x: sc.x + ((t.x - sc.x) / length) * out,

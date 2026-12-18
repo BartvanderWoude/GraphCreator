@@ -19,7 +19,6 @@ import {
 } from './lessonTestKit'
 import { reportingLesson as lesson } from './reporting'
 
-/** Nodes and edges by name, with every field the file keeps. */
 function described(graph: Graph) {
   return {
     nodes: graph.nodes.map(({ id: _id, ...rest }) => rest),

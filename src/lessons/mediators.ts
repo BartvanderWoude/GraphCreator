@@ -1,7 +1,6 @@
 import { practiceGraph, roleIs } from './helpers'
 import type { Lesson } from './types'
 
-/** The practice graph of lesson 7, as in docs/LESSONS.md. */
 const PRACTICE = `schema: graphcreator/0.1
 name: Smoking, gestational age and birth weight
 nodes:
@@ -17,7 +16,6 @@ edges:
   - { from: Maternal smoking, to: Birth weight }
 `
 
-/** Lesson 7 (docs/LESSONS.md). */
 export const mediatorsLesson: Lesson = {
   id: 'mediators',
   title: 'Mediators',

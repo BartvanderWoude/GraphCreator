@@ -8,7 +8,6 @@ const fixture = (name: string) => path.join(FIXTURES, name)
 
 const SLUG = 'smoking-and-birth-weight'
 
-/** spec 4.18 "Copy": `EXPORT_DESCRIPTION`. */
 const EXPORT_DESCRIPTION =
   'The image shows the graph as on the canvas, with the Display options of the Edit panel, and an optional legend.'
 
@@ -20,10 +19,6 @@ const button = (page: Page, name: string) =>
 const exportDialog = (page: Page) =>
   page.getByRole('dialog', { name: 'Export image' })
 
-/**
- * Clicks Open…, then Open file… in the dialog, and picks `file` in the file chooser; over a graph
- * with nodes it confirms the replacement. `count` is the number of nodes the file has.
- */
 async function openFile(page: Page, file: string, count = 4) {
   const replace = (await nodes(page).count()) > 0
   await button(page, 'Open…').click()
@@ -42,7 +37,6 @@ async function openFile(page: Page, file: string, count = 4) {
   await expect(nodes(page)).toHaveCount(count)
 }
 
-/** Runs `action` and returns the download it starts, with its bytes. */
 async function download(page: Page, action: () => Promise<void>) {
   const pending = page.waitForEvent('download')
   await action()
@@ -50,11 +44,9 @@ async function download(page: Page, action: () => Promise<void>) {
   return { name: d.suggestedFilename(), bytes: readFileSync(await d.path()) }
 }
 
-/** The clipboard's text (the e2e tsconfig has no DOM types, so the page code is a string). */
 const readClipboard = (page: Page) =>
   page.evaluate('navigator.clipboard.readText()') as Promise<string>
 
-/** Picks `option` in the dialog's select named `name`. */
 async function choose(page: Page, name: string, option: string) {
   await exportDialog(page).getByRole('combobox', { name }).click()
   await page.getByRole('option', { name: option, exact: true }).click()
@@ -86,7 +78,6 @@ test('SVG shows a preview, copies and downloads', async ({ page }) => {
   const dialog = exportDialog(page)
   const preview = dialog.getByRole('img', { name: 'Preview of the image' })
   await expect(preview).toBeVisible()
-  // The image has loaded, at the size from svgSize.
   await expect(preview).toHaveJSProperty('naturalWidth', 444)
 
   await dialog.getByRole('button', { name: 'Copy' }).click()
@@ -119,7 +110,6 @@ test('PNG shows its pixel size and downloads a PNG file', async ({ page }) => {
   const scale = dialog.getByRole('combobox', { name: 'Scale' })
   await expect(scale).toHaveText('2×')
 
-  // The SVG of smoking.dag.yaml is 444 × 384 px (spec 4.11: bounds plus 2 × 24 px margin).
   await expect(dialog).toContainText('888 × 768 pixels')
   await choose(page, 'Scale', '3×')
   await expect(dialog).toContainText('1332 × 1152 pixels')
@@ -130,7 +120,6 @@ test('PNG shows its pixel size and downloads a PNG file', async ({ page }) => {
   )
   expect(file.name).toBe(`${SLUG}.png`)
   expect([...file.bytes.subarray(0, 4)]).toEqual([0x89, 0x50, 0x4e, 0x47])
-  // Width and height from the IHDR chunk.
   expect(file.bytes.readUInt32BE(16)).toBe(888)
   expect(file.bytes.readUInt32BE(20)).toBe(768)
 })
@@ -171,7 +160,6 @@ test('PDF shows the preview and the size in points, and downloads a PDF file', a
   await expect(
     dialog.getByRole('img', { name: 'Preview of the image' }),
   ).toBeVisible()
-  // 444 × 384 px × 0.75 (spec 4.11).
   await expect(dialog).toContainText('333 × 288 points')
   await expect(dialog.getByRole('button', { name: 'Copy' })).toHaveCount(0)
   const file = await download(page, () =>
@@ -204,14 +192,12 @@ test('Theme and Legend change the image, and are kept when the dialog reopens', 
       dialog.getByRole('button', { name: 'Download' }).click(),
     )
   ).bytes.toString('utf8')
-  // The dark background (spec 4.11) and the legend's labels for the roles in use.
   expect(svg).toContain('fill="#0e1513"')
   for (const label of ['Exposure', 'Outcome', 'Latent', 'Other']) {
     expect(svg).toContain(`>${label}</text>`)
   }
   expect(svg).not.toContain('>Adjusted</text>')
 
-  // TikZ has no theme, but draws the legend.
   await choose(page, 'Format', 'TikZ')
   await expect(dialog.getByRole('combobox', { name: 'Theme' })).toHaveCount(0)
   await expect(dialog.getByRole('textbox', { name: 'TikZ code' })).toHaveValue(
@@ -231,13 +217,11 @@ test('Theme and Legend change the image, and are kept when the dialog reopens', 
 test('Signs comes from the Display section, not the dialog, and adds the badges to the image', async ({
   page,
 }) => {
-  // simulation.dag.yaml has two positive edges and one mixed one.
   await openFile(page, fixture('simulation.dag.yaml'), 3)
   const dialog = exportDialog(page)
   const signs = panel(page).locator('#display-signs')
   await expect(signs).not.toBeChecked()
 
-  // The dialog has Legend but no Signs checkbox.
   await button(page, 'Export…').click()
   await expect(dialog.getByRole('checkbox', { name: 'Legend' })).toBeVisible()
   await expect(dialog.getByRole('checkbox', { name: 'Signs' })).toHaveCount(0)
@@ -252,7 +236,6 @@ test('Signs comes from the Display section, not the dialog, and adds the badges 
     ).bytes.toString('utf8')
   const tikz = dialog.getByRole('textbox', { name: 'TikZ code' })
 
-  // Signs on in the Display section (nothing is selected): the SVG and TikZ have the badges.
   await signs.click()
   await expect(signs).toBeChecked()
   await button(page, 'Export…').click()
@@ -267,7 +250,6 @@ test('Signs comes from the Display section, not the dialog, and adds the badges 
   await page.keyboard.press('Escape')
   await expect(dialog).toHaveCount(0)
 
-  // Signs off: no badges.
   await signs.click()
   await expect(signs).not.toBeChecked()
   await button(page, 'Export…').click()

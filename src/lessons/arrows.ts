@@ -1,7 +1,6 @@
 import { edgeNamed, hasEvent, practiceGraph, selectedEdgeIs } from './helpers'
 import type { Lesson, LessonContext } from './types'
 
-/** The running example with roles and types, but no evidence or notes (docs/LESSONS.md, lesson 3). */
 const PRACTICE = `schema: graphcreator/0.1
 name: Smoking and birth weight
 nodes:
@@ -16,17 +15,14 @@ edges:
   - { from: Genetic factors, to: Birth weight }
 `
 
-/** `evidence(A, B) ≥ 1`: the edge A → B has at least one evidence item. */
 function hasEvidence(ctx: LessonContext, from: string, to: string): boolean {
   return (edgeNamed(ctx.graph, from, to)?.evidence.length ?? 0) >= 1
 }
 
-/** `note(A, B)`: the edge A → B has a note that is not blank. */
 function hasNote(ctx: LessonContext, from: string, to: string): boolean {
   return Boolean(edgeNamed(ctx.graph, from, to)?.note?.trim())
 }
 
-/** Lesson 3 (docs/LESSONS.md). */
 export const arrowsLesson: Lesson = {
   id: 'arrows',
   title: 'Documenting your arrows',

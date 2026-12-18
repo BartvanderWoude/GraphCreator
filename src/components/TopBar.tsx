@@ -58,7 +58,6 @@ import { useLessonStore } from '@/store/lessonStore'
 import { useThemeStore } from '@/store/themeStore'
 import { useUiStore } from '@/store/uiStore'
 
-/** What the IssuesDialog shows: the live warnings of the graph, or a fixed list. */
 type IssuesView =
   { kind: 'warnings' } | { kind: 'fixed'; title: string; issues: Issue[] }
 
@@ -70,7 +69,6 @@ function plural(n: number, word: string): string {
   return `${n} ${word}${n === 1 ? '' : 's'}`
 }
 
-/** Two circles joined by an arrow, in teal. */
 function Logo() {
   return (
     <svg
@@ -94,18 +92,12 @@ function Logo() {
   )
 }
 
-/**
- * Wraps a control that is disabled during a lesson. While `locked`, the control sits in a
- * focusable span that shows the tooltip "Not available during a lesson." (spec 5.4), because a
- * disabled button gets no pointer or focus events itself.
- */
 function LessonLock({
   locked,
   focusable = true,
   children,
 }: {
   locked: boolean
-  /** False inside a menu, where the menu handles focus; the tooltip then opens to the right. */
   focusable?: boolean
   children: ReactElement
 }) {
@@ -127,18 +119,10 @@ function LessonLock({
   )
 }
 
-/**
- * The Share action (spec 5.4): `copyShareLink`, plus the `link-copied` lesson event after the
- * clipboard write succeeded (spec 4.8).
- */
 async function share(graph: Graph): Promise<void> {
   if (await copyShareLink(graph)) lessonEvent({ kind: 'link-copied' })
 }
 
-/**
- * The Help menu (spec 5.7.11): Welcome reopens the welcome slides at slide 1, Lessons… opens the
- * Lessons dialog.
- */
 function HelpMenu() {
   const openWelcome = useUiStore((s) => s.openWelcome)
   const openLessons = useUiStore((s) => s.openLessons)
@@ -167,10 +151,6 @@ function HelpMenu() {
   )
 }
 
-/**
- * Switches between the light and dark theme (spec 5.1, 5.7.2). Light is the default; the theme
- * store keeps the choice in localStorage. The name stays "Dark mode" and `aria-pressed` gives the state.
- */
 function ThemeToggle() {
   const isDark = useThemeStore((s) => s.theme === 'dark')
   const setTheme = useThemeStore((s) => s.setTheme)
@@ -195,11 +175,7 @@ function ThemeToggle() {
   )
 }
 
-/**
- * The top bar (spec 5.1, 5.4): logo, graph name, New, Open…, Save with its "Save as…" menu,
- * Export…, Share, the warnings badge, the Help menu and the Dark mode toggle, plus their dialogs
- * and toasts. New and Open… are disabled during a lesson. Must be rendered inside App's `<ReactFlowProvider>`.
- */
+/** Must be rendered inside App's `<ReactFlowProvider>`. */
 export function TopBar() {
   const graph = useGraphStore((s) => s.graph)
   const replaceGraph = useGraphStore((s) => s.replaceGraph)
@@ -220,18 +196,15 @@ export function TopBar() {
   } | null>(null)
   const [openOpen, setOpenOpen] = useState(false)
   const [openKey, setOpenKey] = useState(0)
-  // The format outlives the open state, so the title does not change while the dialog closes.
   const [codeOpen, setCodeOpen] = useState(false)
   const [codeFormat, setCodeFormat] = useState<ExportFormat>('yaml')
   const [exportOpen, setExportOpen] = useState(false)
 
-  /** Runs `action` right away for an empty graph, otherwise after the New confirmation. */
   function confirmReplace(actionLabel: string, action: () => void) {
     if (useGraphStore.getState().graph.nodes.length === 0) action()
     else setConfirm({ action: actionLabel, onConfirm: action })
   }
 
-  /** Toasts `<verb> with N warnings`; the toast's button opens them in the IssuesDialog. */
   function toastWarnings(verb: string, list: Issue[]) {
     if (list.length === 0) return
     toast(`${verb} with ${plural(list.length, 'warning')}`, {
@@ -253,10 +226,6 @@ export function TopBar() {
     confirmReplace('New graph', () => replaceGraph(emptyGraph()))
   }
 
-  /**
-   * Opens the code dialog for `format`, which computes its own text: Save and "Save as…" →
-   * GraphCreator… use 'yaml' (spec 5.4).
-   */
   function openCode(format: ExportFormat) {
     setCodeFormat(format)
     setCodeOpen(true)
@@ -284,7 +253,6 @@ export function TopBar() {
           aria-label="Graph name"
           placeholder="Untitled graph"
           className="ml-2 w-56 rounded-md"
-          // A locked graph keeps its name; the text can still be selected and copied (5.10).
           readOnly={locked}
           title={locked ? GRAPH_LOCK.reason : undefined}
           value={nameDraft ?? graph.name ?? ''}
@@ -326,7 +294,6 @@ export function TopBar() {
             Open…
           </Button>
         </LessonLock>
-        {/* Save as a split button: Save, a divider and the "Save as…" arrow, with no gaps. */}
         <div className="flex items-center">
           <Button
             variant="ghost"

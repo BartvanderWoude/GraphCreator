@@ -23,11 +23,7 @@ const LOOKS: Record<
   },
 }
 
-/**
- * The autosave chip in the canvas's bottom-right corner (spec 5.2), driven by
- * `useUiStore().autosave`. Positioned absolutely, so its parent (the canvas `<main>`) must be
- * `relative`. It lets pointer events through to the canvas.
- */
+/** Positioned absolutely, so its parent (the canvas `<main>`) must be `relative`. */
 export function SavedIndicator() {
   const status = useUiStore((s) => s.autosave)
   const { text, icon: Icon, className } = LOOKS[status]

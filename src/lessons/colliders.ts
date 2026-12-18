@@ -1,7 +1,6 @@
 import { practiceGraph, roleIs } from './helpers'
 import type { Lesson } from './types'
 
-/** The practice graph of lesson 8, as in docs/LESSONS.md. */
 const PRACTICE = `schema: graphcreator/0.1
 name: M-bias
 nodes:
@@ -18,7 +17,6 @@ edges:
   - { from: Maternal smoking, to: Birth weight }
 `
 
-/** Lesson 8 (docs/LESSONS.md). */
 export const collidersLesson: Lesson = {
   id: 'colliders',
   title: 'Colliders',

@@ -3,7 +3,6 @@ import { emptyGraph, type Graph } from '../graph'
 import type { Role } from '../schema'
 import { analyze, rolesOf } from './index'
 
-/** A graph whose node ids equal their names; `nodes` maps each id to its role. */
 function dag(nodes: Record<string, Role>, ...edges: string[]): Graph {
   return {
     nodes: Object.entries(nodes).map(([id, role]) => ({

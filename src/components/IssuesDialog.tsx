@@ -9,7 +9,6 @@ import {
 import type { Issue } from '@/model/result'
 import { useGraphStore } from '@/store/graphStore'
 
-/** An issue's text, prefixed with its line number when known and not already in the message. */
 function issueText(issue: Issue): string {
   if (issue.line === undefined || /^Line \d+/.test(issue.message)) {
     return issue.message
@@ -17,7 +16,6 @@ function issueText(issue: Issue): string {
   return `Line ${issue.line}: ${issue.message}`
 }
 
-/** What clicking the issue does: select its node, else its edge, when that callback is given. */
 function issueAction(
   issue: Issue,
   onSelectNode: ((nodeId: string) => void) | undefined,
@@ -29,7 +27,6 @@ function issueAction(
   return undefined
 }
 
-/** The dialog's hint, naming what its clickable items select; undefined when none is. */
 function linkHint(nodeLinks: boolean, edgeLinks: boolean): string | undefined {
   if (nodeLinks && edgeLinks) return 'Click an item to select its node or edge.'
   if (nodeLinks) return 'Click an item to select its node.'
@@ -37,11 +34,6 @@ function linkHint(nodeLinks: boolean, edgeLinks: boolean): string | undefined {
   return undefined
 }
 
-/**
- * A list of errors or warnings. Issues with a `nodeId` are buttons that call `onSelectNode`, and
- * issues with an `edgeId` are buttons that call `onSelectEdge`; without the callback they are
- * plain text. Used by IssuesDialog and OpenDialog.
- */
 export function IssueList({
   issues,
   onSelectNode,
@@ -78,10 +70,6 @@ export function IssueList({
   )
 }
 
-/**
- * Lists errors (e.g. `Could not open <file>`) or warnings (spec 5.1, 5.4, 5.9). Clicking a
- * warning that belongs to a node or an edge selects it and closes the dialog.
- */
 export function IssuesDialog({
   open,
   onOpenChange,

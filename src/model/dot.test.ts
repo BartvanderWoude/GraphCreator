@@ -55,7 +55,6 @@ const EXAMPLE = `digraph "Smoking and birth weight" {
 }
 `
 
-/** `toYaml` with positions zeroed, so positions can be compared separately within a tolerance. */
 function yamlWithoutPositions(g: Graph): string {
   return toYaml({
     ...g,
@@ -406,9 +405,7 @@ describe('round trip', () => {
     .map((path) => path.replace('./__fixtures__/', ''))
     .sort()
     .filter((name) => {
-      // DOT leaves the simulation details out (spec 4.16).
       if (name === 'simulation.dag.yaml') return false
-      // The lock is a GraphCreator setting; no exchange format carries it (spec 4.17).
       if (name === 'locked.dag.yaml') return false
       const text = fixture(name)
       const result = name.endsWith('.dag.yaml')

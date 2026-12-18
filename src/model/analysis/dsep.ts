@@ -1,18 +1,10 @@
 import type { GEdge, Graph } from '../graph'
 import type { NodeSet } from './types'
 
-/**
- * Graph walks and d-separation (spec 4.13). d-separation uses Bayes-Ball reachability (Shachter
- * 1998; Koller & Friedman 2009, Algorithm 3.1), written here from those descriptions. Edges whose
- * end points are not nodes of the graph are ignored.
- */
-
-/** Ids of `graph`'s nodes in graph order, filtered by `keep`. */
 function inGraphOrder(graph: Graph, keep: Set<string>): NodeSet {
   return graph.nodes.filter((n) => keep.has(n.id)).map((n) => n.id)
 }
 
-/** Parent and child lists of every node, built once per walk. */
 function adjacency(graph: Graph): {
   parentsOf: Map<string, string[]>
   childrenOf: Map<string, string[]>
@@ -33,7 +25,6 @@ function adjacency(graph: Graph): {
   return { parentsOf, childrenOf }
 }
 
-/** Every node reachable from `ids` along `next`, including `ids` themselves (when in the graph). */
 function closure(
   ids: Iterable<string>,
   next: Map<string, string[]>,
@@ -58,7 +49,6 @@ function closure(
   return seen
 }
 
-/** The parents of `id`, in graph order. */
 export function parents(graph: Graph, id: string): NodeSet {
   const set = new Set(
     graph.edges.filter((e) => e.target === id).map((e) => e.source),
@@ -66,7 +56,6 @@ export function parents(graph: Graph, id: string): NodeSet {
   return inGraphOrder(graph, set)
 }
 
-/** The children of `id`, in graph order. */
 export function children(graph: Graph, id: string): NodeSet {
   const set = new Set(
     graph.edges.filter((e) => e.source === id).map((e) => e.target),
@@ -96,7 +85,6 @@ export function reachable(
   const { parentsOf, childrenOf } = adjacency(graph)
   const conditioned = new Set(given)
   const ancestorsOfGiven = closure(conditioned, parentsOf)
-  // Visited (node, direction) pairs: 'up' = reached from a child, 'down' = reached from a parent.
   const visitedUp = new Set<string>()
   const visitedDown = new Set<string>()
   const stack: [string, 'up' | 'down'][] = []

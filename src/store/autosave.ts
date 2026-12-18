@@ -52,7 +52,6 @@ export function startAutosave(storage: AutosaveStorage | null): () => void {
     timer = null
   }
 
-  /** Writes the store's graph now, whatever is running. */
   const writeNow = () => {
     cancelTimer()
     if (storage === null) return
@@ -60,13 +59,11 @@ export function startAutosave(storage: AutosaveStorage | null): () => void {
       storage.setItem(AUTOSAVE_KEY, toYaml(useGraphStore.getState().graph))
       writeFailed = false
     } catch {
-      // Storage full or blocked: this write is skipped, and the indicator says so.
       writeFailed = true
     }
     updateStatus()
   }
 
-  /** The debounced write: skipped while a lesson runs, so the practice graph is never stored. */
   const writeDue = () => {
     timer = null
     if (!inLesson()) writeNow()
@@ -83,7 +80,6 @@ export function startAutosave(storage: AutosaveStorage | null): () => void {
 
   const unsubscribeLesson = useLessonStore.subscribe((state, prev) => {
     const started = state.active !== null && prev.active === null
-    // Still the user's graph: the practice graph is loaded after `active` is set.
     if (started && timer !== null) writeNow()
     updateStatus()
   })
@@ -95,7 +91,6 @@ export function startAutosave(storage: AutosaveStorage | null): () => void {
   }
 }
 
-/** Loads the stored graph into the store; toasts when stored text cannot be parsed. */
 function restore(storage: AutosaveStorage): void {
   let text: string | null
   try {
@@ -112,8 +107,6 @@ function restore(storage: AutosaveStorage): void {
       useGraphStore.getState().replaceGraph(result.value)
       restored = true
     }
-  } catch {
-    // Treated like unparseable text below.
-  }
+  } catch {}
   if (!restored) toast(RESTORE_FAILED_MESSAGE)
 }

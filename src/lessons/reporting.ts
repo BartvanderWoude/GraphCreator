@@ -51,7 +51,6 @@ export function reportingGraph(): Graph {
   return result.value
 }
 
-/** Lesson 14, Reporting your DAG (docs/LESSONS.md). */
 export const reportingLesson: Lesson = {
   id: 'reporting',
   title: 'Reporting your DAG',

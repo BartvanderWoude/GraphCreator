@@ -1,12 +1,6 @@
-/**
- * Display options (spec 4.18): what the canvas and every exported image show besides names, roles
- * and arrows, and the helpers both use so the two cannot drift (tones, widths, arrowheads, the
- * rim marks and their glyphs). Pure, no DOM.
- */
 import type { EdgeSign, Form, Strength, VarType } from '@/model/schema'
 import { signBadge } from '@/model/simulation'
 
-/** One display option (4.18). */
 export type DisplayKey =
   'signs' | 'signColors' | 'strength' | 'forms' | 'types' | 'dashedLatent'
 
@@ -125,7 +119,6 @@ export function placeGlyph(
   })
 }
 
-/** A number with at most two decimals, no trailing zeros, never `-0`. */
 function num(n: number): string {
   const r = Math.round(n * 100) / 100
   return String(r === 0 ? 0 : r)

@@ -33,7 +33,6 @@ export interface LessonContext {
   events: readonly LessonEvent[]
 }
 
-/** One step of a lesson (spec 5.7.10). */
 export interface LessonStep {
   title: string
   /** At most three short sentences. */

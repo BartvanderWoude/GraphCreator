@@ -29,7 +29,6 @@ function smoking(): Graph {
   return result.value
 }
 
-/** A payload of arbitrary bytes, compressed the way `encodeShare` does it. */
 async function payloadOf(bytes: Uint8Array<ArrayBuffer>): Promise<string> {
   const out = new Blob([bytes])
     .stream()
@@ -186,7 +185,6 @@ describe('copyShareLink', () => {
 
   it('warns about a long link', async () => {
     const g = smoking()
-    // Random-ish descriptions do not compress well, so the link grows past SHARE_LONG.
     g.nodes = g.nodes.map((n, i) => ({
       ...n,
       description: Array.from({ length: 1500 }, (_, k) =>
