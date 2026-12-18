@@ -112,7 +112,7 @@ async function openSimulation(page: Page, replace = false) {
   await (await chooser).setFiles(SIMULATION)
   if (replace) {
     await page
-      .getByRole('dialog', { name: 'Start a new graph?' })
+      .getByRole('dialog', { name: 'Open this graph?' })
       .getByRole('button', { name: 'Open' })
       .click()
   }

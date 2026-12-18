@@ -236,6 +236,8 @@ describe('graphStore', () => {
     store().replaceGraph(sample())
     const graph = expectReplaced(() => store().setGraphName('Birth weight'))
     expect(graph.name).toBe('Birth weight')
+    store().setGraphName('  Smoking  ')
+    expect(store().graph.name).toBe('Smoking')
     const cleared = expectReplaced(() => store().setGraphName('  '))
     expect(cleared.name).toBeUndefined()
     expect('name' in cleared).toBe(false)

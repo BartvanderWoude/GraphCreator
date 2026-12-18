@@ -10,6 +10,9 @@ export const AUTOSAVE_DELAY_MS = 500
 
 export const RESTORE_FAILED_MESSAGE = 'Could not restore the previous graph.'
 
+export const OTHER_TAB_MESSAGE =
+  'This graph was changed in another tab. Your next change here will overwrite it.'
+
 type AutosaveStorage = Pick<Storage, 'getItem' | 'setItem'>
 
 const inLesson = () => useLessonStore.getState().active !== null
@@ -66,10 +69,35 @@ export function startAutosave(storage: AutosaveStorage | null): () => void {
     updateStatus()
   })
 
+  const writePending = () => {
+    if (timer !== null && !inLesson()) writeNow()
+  }
+  const onVisibilityChange = () => {
+    if (document.visibilityState === 'hidden') writePending()
+  }
+  const onStorage = (event: StorageEvent) => {
+    if (event.key !== AUTOSAVE_KEY || event.newValue === null || inLesson()) {
+      return
+    }
+    if (event.newValue === toYaml(useGraphStore.getState().graph)) return
+    toast(OTHER_TAB_MESSAGE, { id: 'autosave-other-tab' })
+  }
+  const inBrowser = storage !== null && typeof window !== 'undefined'
+  if (inBrowser) {
+    window.addEventListener('pagehide', writePending)
+    document.addEventListener('visibilitychange', onVisibilityChange)
+    window.addEventListener('storage', onStorage)
+  }
+
   return () => {
     unsubscribeGraph()
     unsubscribeLesson()
     cancelTimer()
+    if (inBrowser) {
+      window.removeEventListener('pagehide', writePending)
+      document.removeEventListener('visibilitychange', onVisibilityChange)
+      window.removeEventListener('storage', onStorage)
+    }
   }
 }
 

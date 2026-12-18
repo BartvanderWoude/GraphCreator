@@ -269,6 +269,16 @@ test('Delete removes a node and its edges', async ({ page }) => {
   await expect(panel(page)).toContainText('Nothing selected.')
 })
 
+test('Delete and Backspace on a focused side panel button keep the node', async ({
+  page,
+}) => {
+  await addNodeAt(page, 200, 200)
+  await panel(page).getByRole('button', { name: 'Delete node' }).focus()
+  await page.keyboard.press('Backspace')
+  await page.keyboard.press('Delete')
+  await expect(nodes(page)).toHaveCount(1)
+})
+
 test('Backspace and tool keys in a text field do not reach the canvas', async ({
   page,
 }) => {

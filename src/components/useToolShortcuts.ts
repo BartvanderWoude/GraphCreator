@@ -22,6 +22,7 @@ export interface CanvasActions {
   zoomOut(): void
   autoLayout(): void
   addNodeAtCentre(): void
+  deleteSelected(): void
 }
 
 let registered: CanvasActions | null = null
@@ -57,6 +58,15 @@ export function useCanvasActions(): CanvasActions {
         const half = NODE_DIAMETER_PX / 2
         addNodeAt({ x: Math.round(pos.x - half), y: Math.round(pos.y - half) })
       },
+      deleteSelected() {
+        if (useGraphStore.getState().graph.locked) return
+        const selectedIds = (items: { id: string; selected?: boolean }[]) =>
+          items.filter((item) => item.selected).map((item) => item.id)
+        const nodeIds = selectedIds(flow.getNodes())
+        const edgeIds = selectedIds(flow.getEdges())
+        if (nodeIds.length + edgeIds.length === 0) return
+        useGraphStore.getState().removeSelection(nodeIds, edgeIds)
+      },
     }
   }, [flow, flowStore])
 
@@ -77,6 +87,11 @@ function ownsKeys(target: EventTarget | null): boolean {
   if (!(target instanceof Element)) return false
   if (target instanceof HTMLElement && target.isContentEditable) return true
   return target.closest(KEY_OWNERS) !== null
+}
+
+function onCanvas(target: EventTarget | null): boolean {
+  if (target === document.body) return true
+  return target instanceof Element && target.closest('.react-flow') !== null
 }
 
 function historyKey(e: KeyboardEvent): 'undo' | 'redo' | null {
@@ -142,6 +157,11 @@ export function useToolShortcuts(): void {
         case '−':
           if (!view) return
           view.zoomOut()
+          break
+        case 'Delete':
+        case 'Backspace':
+          if (locked || !view || !onCanvas(e.target)) return
+          view.deleteSelected()
           break
         default:
           return

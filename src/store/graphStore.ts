@@ -215,7 +215,8 @@ export const useGraphStore = create<GraphState>()((set, get) => {
     setGraphName(name) {
       const { name: _old, ...rest } = get().graph
       void _old
-      commit(name.trim() === '' ? rest : { ...rest, name })
+      const trimmed = name.trim()
+      commit(trimmed === '' ? rest : { ...rest, name: trimmed })
     },
 
     layout() {

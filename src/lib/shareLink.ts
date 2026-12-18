@@ -13,6 +13,8 @@ export const SHARE_COPIED_MESSAGE =
   'Link copied. The graph is stored in the link itself, not on a server.'
 export const SHARE_LONG_MESSAGE =
   'The link is long and may not work in every app. Save as GraphCreator to share a file instead.'
+export const SHARE_IN_LESSON_MESSAGE =
+  'Exit the lesson first, then open the share link again.'
 export const SHARE_COPY_FAILED_MESSAGE =
   'Could not copy the link to the clipboard.'
 

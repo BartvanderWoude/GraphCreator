@@ -204,7 +204,7 @@ test('pasted dagitty code over an existing graph asks first', async ({
 }) => {
   await addNodeAt(page, 200, 200)
   await pasteAndOpen(page, 'dag {\n  X -> Y\n}')
-  const confirm = page.getByRole('dialog', { name: 'Start a new graph?' })
+  const confirm = page.getByRole('dialog', { name: 'Open this graph?' })
   await confirm.getByRole('button', { name: 'Open' }).click()
   await expect(nodes(page)).toHaveCount(2)
   await expect(circle(page, 'X')).toBeVisible()

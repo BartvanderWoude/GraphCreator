@@ -84,6 +84,27 @@ test('Share copies a link to this page and toasts', async ({ page }) => {
   expect(link.slice(page.url().length + 3)).toMatch(/^[A-Za-z0-9_-]+$/)
 })
 
+test('a share link pasted into an open tab opens the shared graph', async ({
+  page,
+  browser,
+}) => {
+  const link = await smokingLink(page)
+
+  const context = await browser.newContext()
+  try {
+    const open = await context.newPage()
+    await open.goto(link.slice(0, link.indexOf('#')))
+    await expect(pane(open)).toBeVisible()
+    await open.keyboard.press('Escape')
+    await expect(nodes(open)).toHaveCount(0)
+    await open.goto(link)
+    await expect(nodes(open)).toHaveCount(4)
+    expect(new URL(open.url()).hash).toBe('')
+  } finally {
+    await context.close()
+  }
+})
+
 test('a share link opens in a fresh browser without the welcome slides', async ({
   page,
   browser,

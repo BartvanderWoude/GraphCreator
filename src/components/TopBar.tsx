@@ -191,6 +191,7 @@ export function TopBar() {
 
   const [issuesView, setIssuesView] = useState<IssuesView | null>(null)
   const [confirm, setConfirm] = useState<{
+    title: string
     action: string
     onConfirm: () => void
   } | null>(null)
@@ -200,9 +201,13 @@ export function TopBar() {
   const [codeFormat, setCodeFormat] = useState<ExportFormat>('yaml')
   const [exportOpen, setExportOpen] = useState(false)
 
-  function confirmReplace(actionLabel: string, action: () => void) {
+  function confirmReplace(
+    title: string,
+    actionLabel: string,
+    action: () => void,
+  ) {
     if (useGraphStore.getState().graph.nodes.length === 0) action()
-    else setConfirm({ action: actionLabel, onConfirm: action })
+    else setConfirm({ title, action: actionLabel, onConfirm: action })
   }
 
   function toastWarnings(verb: string, list: Issue[]) {
@@ -223,7 +228,9 @@ export function TopBar() {
   }
 
   function newGraph() {
-    confirmReplace('New graph', () => replaceGraph(emptyGraph()))
+    confirmReplace('Start a new graph?', 'New graph', () =>
+      replaceGraph(emptyGraph()),
+    )
   }
 
   function openCode(format: ExportFormat) {
@@ -232,7 +239,7 @@ export function TopBar() {
   }
 
   function openGraph(opened: Graph, openWarnings: Issue[]) {
-    confirmReplace('Open', () => {
+    confirmReplace('Open this graph?', 'Open', () => {
       replaceGraph(opened)
       setOpenOpen(false)
       setOpenKey((k) => k + 1)
@@ -391,7 +398,9 @@ export function TopBar() {
         >
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Start a new graph?</DialogTitle>
+              <DialogTitle>
+                {confirm?.title ?? 'Replace the graph?'}
+              </DialogTitle>
               <DialogDescription>
                 Unsaved changes to the current graph will be lost.
               </DialogDescription>

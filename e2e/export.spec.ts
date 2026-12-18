@@ -30,7 +30,7 @@ async function openFile(page: Page, file: string, count = 4) {
   await (await chooser).setFiles(file)
   if (replace) {
     await page
-      .getByRole('dialog', { name: 'Start a new graph?' })
+      .getByRole('dialog', { name: 'Open this graph?' })
       .getByRole('button', { name: 'Open' })
       .click()
   }

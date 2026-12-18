@@ -1,6 +1,7 @@
 import { decodeList, encodeList } from './exchange'
 import type { GEdge, GNode, Graph, Position } from './graph'
 import { autoLayout } from './layout'
+import { NODE_DIAMETER_PX } from './nodeSize'
 import type { Issue, Result } from './result'
 import { VAR_TYPES, type Role, type VarType } from './schema'
 import { validateGraph } from './validate'
@@ -23,6 +24,15 @@ const GC_DESCRIPTION = 'gc.description'
 const GC_UNIT = 'gc.unit'
 const GC_EVIDENCE = 'gc.evidence'
 const GC_NOTE = 'gc.note'
+
+export const SPREAD_BELOW_PX = NODE_DIAMETER_PX
+export const SPREAD_TO_PX = NODE_DIAMETER_PX * 2
+const SPREAD_MAX_FACTOR = 20
+
+export const SPREAD_WARNING =
+  'The nodes were close together, so their positions were spread out.'
+export const OVERLAP_WARNING =
+  'Some nodes overlapped, so the graph was laid out automatically.'
 
 const LAYOUT_WARNING =
   'Some nodes had no position, so the graph was laid out automatically.'
@@ -450,6 +460,36 @@ function detailList(attr: Attr): string[] | undefined {
   return items.length > 0 ? items : undefined
 }
 
+function scalePx(px: number, factor: number): number {
+  return Math.round(px * factor * 1000) / 1000
+}
+
+function closestDistancePx(nodes: GNode[]): number {
+  let closest = Infinity
+  for (let i = 0; i < nodes.length; i++) {
+    for (let j = i + 1; j < nodes.length; j++) {
+      const dx = nodes[i].pos.x - nodes[j].pos.x
+      const dy = nodes[i].pos.y - nodes[j].pos.y
+      closest = Math.min(closest, Math.hypot(dx, dy))
+    }
+  }
+  return closest
+}
+
+function spreadOut(graph: Graph): { graph: Graph; warning?: string } {
+  const gapPx = closestDistancePx(graph.nodes)
+  if (gapPx >= SPREAD_BELOW_PX) return { graph }
+  const factor = SPREAD_TO_PX / gapPx
+  if (gapPx === 0 || factor > SPREAD_MAX_FACTOR) {
+    return { graph: autoLayout(graph), warning: OVERLAP_WARNING }
+  }
+  const nodes = graph.nodes.map((n) => ({
+    ...n,
+    pos: { x: scalePx(n.pos.x, factor), y: scalePx(n.pos.y, factor) },
+  }))
+  return { graph: { ...graph, nodes }, warning: SPREAD_WARNING }
+}
+
 function toPx(v: number): number {
   return Math.round(v * DAGITTY_PX_PER_UNIT * 1000) / 1000
 }
@@ -524,6 +564,10 @@ export function parseDagitty(text: string): Result<Graph> {
   if (missingPos) {
     graph = autoLayout(graph)
     warnings.push({ message: LAYOUT_WARNING })
+  } else {
+    const spread = spreadOut(graph)
+    graph = spread.graph
+    if (spread.warning) warnings.push({ message: spread.warning })
   }
   warnings.push(...validateGraph(graph).warnings)
   return { ok: true, value: graph, warnings }

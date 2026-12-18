@@ -11,7 +11,6 @@ import {
   type FinalConnectionState,
   type NodeChange,
   type NodeMouseHandler,
-  type OnDelete,
   type OnNodeDrag,
   type OnSelectionChangeFunc,
 } from '@xyflow/react'
@@ -25,7 +24,7 @@ import {
   type CircleFlowNode,
   type FloatingFlowEdge,
 } from '@/components/canvas/types'
-import { useAnalysis } from '@/components/useAnalysis'
+import { usePaths } from '@/components/useAnalysis'
 import {
   TYPE_LETTERS,
   edgeWidthPx,
@@ -256,14 +255,14 @@ export function Canvas() {
   const namePreview = useUiStore((s) => s.namePreview)
   const display = useUiStore((s) => s.display)
   const lesson = useLessonStore((s) => s.active)
-  const paths = useAnalysis().paths
+  const paths = usePaths(pathsOn)
   const pathMarks = useMemo<PathMarks>(() => {
-    if (!pathsOn || !paths || paths.truncated) return NO_MARKS
+    if (!paths || paths.truncated) return NO_MARKS
     const marks = new Map<string, 'causal' | 'biasing'>()
     for (const id of paths.causalEdges) marks.set(id, 'causal')
     for (const id of paths.biasingEdges) marks.set(id, 'biasing')
     return marks
-  }, [pathsOn, paths])
+  }, [paths])
   const pointers = useMemo(() => lessonPointers(lesson, graph), [lesson, graph])
   const overlay = useMemo<Overlay>(
     () => ({
@@ -331,17 +330,6 @@ export function Canvas() {
       useGraphStore
         .getState()
         .moveNodes(dragged.map((n) => ({ id: n.id, pos: n.position })))
-    },
-    [],
-  )
-
-  const onDelete: OnDelete<CircleFlowNode, FloatingFlowEdge> = useCallback(
-    ({ nodes, edges }) => {
-      if (useGraphStore.getState().graph.locked) return
-      useGraphStore.getState().removeSelection(
-        nodes.map((n) => n.id),
-        edges.map((e) => e.id),
-      )
     },
     [],
   )
@@ -449,7 +437,6 @@ export function Canvas() {
         onEdgesChange={onEdgesChange}
         onSelectionChange={onSelectionChange}
         onNodeDragStop={onNodeDragStop}
-        onDelete={onDelete}
         isValidConnection={isValidConnection}
         onConnect={onConnect}
         onConnectEnd={onConnectEnd}
@@ -461,7 +448,7 @@ export function Canvas() {
         zoomOnDoubleClick={false}
         nodesDraggable={!locked}
         nodesConnectable={!locked}
-        deleteKeyCode={locked ? null : ['Delete', 'Backspace']}
+        deleteKeyCode={null}
         multiSelectionKeyCode={['Shift', 'Meta', 'Control']}
         proOptions={{ hideAttribution: true }}
         fitView={fitOnLoad}

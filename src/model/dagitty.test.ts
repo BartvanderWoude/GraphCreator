@@ -9,7 +9,10 @@ import quotedNames from './__fixtures__/quoted-names.dagitty.txt?raw'
 import twoRoles from './__fixtures__/two-roles.dagitty.txt?raw'
 import {
   DAGITTY_PX_PER_UNIT,
+  OVERLAP_WARNING,
   parseDagitty,
+  SPREAD_TO_PX,
+  SPREAD_WARNING,
   toDagitty,
   toDagittyIds,
 } from './dagitty'
@@ -599,7 +602,7 @@ describe('round trip', () => {
         id: `n${i + 1}`,
         name: names[i] || 'x  y',
         role,
-        pos: { x: i * 33.333, y: -i * 17.77 },
+        pos: { x: i * 133.333, y: -i * 17.77 },
       })),
       edges: [
         { id: 'e1', source: 'n1', target: 'n2', evidence: [] },
@@ -615,6 +618,37 @@ describe('round trip', () => {
       const { graph } = ok(parseDagitty(text))
       expectRoundTrip(graph)
     }
+  })
+
+  it('spreads out circles that overlap', () => {
+    const result = parseDagitty(
+      'dag {\nA [pos="0.1,0.1"]\nB [pos="0.7,0.1"]\nC [pos="0.1,0.9"]\nA -> B\n}',
+    )
+    if (!result.ok) throw new Error('expected the dagitty text to parse')
+    const [a, b, c] = result.value.nodes
+    expect(b.pos.x - a.pos.x).toBeCloseTo(SPREAD_TO_PX, 3)
+    expect(b.pos.y).toBeCloseTo(a.pos.y, 3)
+    expect(c.pos.y - a.pos.y).toBeCloseTo((SPREAD_TO_PX * 0.8) / 0.6, 2)
+    expect(result.warnings.map((w) => w.message)).toContain(SPREAD_WARNING)
+  })
+
+  it('lays the graph out when two nodes share a position', () => {
+    const result = parseDagitty(
+      'dag {\nA [pos="1,1"]\nB [pos="1,1"]\nA -> B\n}',
+    )
+    if (!result.ok) throw new Error('expected the dagitty text to parse')
+    const [a, b] = result.value.nodes
+    expect(a.pos).not.toEqual(b.pos)
+    expect(result.warnings.map((w) => w.message)).toContain(OVERLAP_WARNING)
+  })
+
+  it('keeps positions that do not overlap', () => {
+    const result = parseDagitty('dag {\nA [pos="0,0"]\nB [pos="1,0"]\n}')
+    if (!result.ok) throw new Error('expected the dagitty text to parse')
+    expect(result.value.nodes.map((n) => n.pos)).toEqual([
+      { x: 0, y: 0 },
+      { x: 100, y: 0 },
+    ])
   })
 
   it('uses a scale of 100', () => {
