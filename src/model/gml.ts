@@ -6,28 +6,14 @@ import {
   type ExchangeNode,
 } from './exchange'
 import type { Graph } from './graph'
-import { NODE_DIAMETER } from './nodeSize'
+import { NODE_DIAMETER_PX } from './nodeSize'
 import type { Issue, Result } from './result'
 
-/**
- * GML (spec 4.15, phase 33): the Graph Modelling Language as networkx, DoWhy, yEd and Gephi
- * read it. Nodes are labelled with the safe ids of `toDagittyIds`, and every GraphCreator field
- * travels as a node or edge key, so the round trip keeps everything.
- */
-
-// ---------------------------------------------------------------------------
-// Writing
-
-/** At most two decimals, no trailing zeros, never `-0`. */
 function num(n: number): string {
   const r = Math.round(n * 100) / 100
   return String(r === 0 ? 0 : r)
 }
 
-/**
- * A quoted GML string. Characters outside printable ASCII, `"` and `&` become `&#<decimal>;`,
- * as networkx's `write_gml` writes them.
- */
 function gmlString(text: string): string {
   let out = ''
   for (const ch of text) {
@@ -40,7 +26,6 @@ function gmlString(text: string): string {
   return `"${out}"`
 }
 
-/** Writes GML (spec 4.15). */
 export function toGml(graph: Graph): string {
   const ids = toDagittyIds(graph.nodes)
   const index = new Map(graph.nodes.map((n, i) => [n.id, i]))
@@ -60,7 +45,7 @@ export function toGml(graph: Graph): string {
       out.push(`    description ${gmlString(node.description)}`)
     }
     if (node.unit !== undefined) out.push(`    unit ${gmlString(node.unit)}`)
-    const r = NODE_DIAMETER / 2
+    const r = NODE_DIAMETER_PX / 2
     out.push(
       '    graphics [',
       `      x ${num(node.pos.x + r)}`,
@@ -86,19 +71,14 @@ export function toGml(graph: Graph): string {
   return out.join('\n') + '\n'
 }
 
-// ---------------------------------------------------------------------------
-// Tokenizer
-
 type TokenKind = 'key' | 'number' | 'string' | 'open' | 'close' | 'eof'
 
 interface Token {
   kind: TokenKind
-  /** The source text; for strings the content between the quotes, with references decoded. */
   text: string
   line: number
 }
 
-/** A user-facing syntax error; caught in `parseGml` and turned into an `Issue`. */
 class GmlSyntaxError extends Error {
   line: number
   constructor(line: number, message: string) {
@@ -115,7 +95,6 @@ const NAMED_REFERENCES: Record<string, string> = {
   apos: "'",
 }
 
-/** Decodes `&#34;`, `&#x22;` and the named references `&quot; &amp; &lt; &gt; &apos;`. */
 function decodeReferences(text: string): string {
   return text.replace(
     /&(?:#([0-9]+)|#[xX]([0-9A-Fa-f]+)|([A-Za-z]+));/g,
@@ -177,9 +156,6 @@ function tokenize(text: string): Token[] {
   return tokens
 }
 
-// ---------------------------------------------------------------------------
-// Parser: GML's `key value` pairs, values being numbers, strings or lists
-
 type GmlValue =
   | { kind: 'number'; value: number }
   | { kind: 'string'; value: string }
@@ -201,7 +177,6 @@ function parsePairs(tokens: Token[]): Pair[] {
     throw new GmlSyntaxError(tok.line, `"${tok.text}" is not valid here.`)
   }
 
-  /** Pairs up to the `]` that closes the list opened at `openLine`, or to the end of the text. */
   const list = (openLine?: number): Pair[] => {
     const pairs: Pair[] = []
     for (;;) {
@@ -240,9 +215,6 @@ function parsePairs(tokens: Token[]): Pair[] {
   return list()
 }
 
-// ---------------------------------------------------------------------------
-// Reading the graph
-
 const GRAPH_KEYS = new Set(['directed', 'multigraph', 'name', 'label'])
 const NODE_KEYS = new Set([
   'id',
@@ -265,7 +237,6 @@ const EDGE_KEYS = new Set([
   'graphics',
 ])
 
-/** The pairs of a list grouped by key, in file order. */
 function byKey(pairs: Pair[]): Map<string, Pair[]> {
   const map = new Map<string, Pair[]>()
   for (const pair of pairs) {
@@ -276,12 +247,10 @@ function byKey(pairs: Pair[]): Map<string, Pair[]> {
   return map
 }
 
-/** A value as `buildGraph` takes it: text, a number, or (for a list) something that is neither. */
 function plain(value: GmlValue): unknown {
   return value.kind === 'list' ? { list: true } : value.value
 }
 
-/** Reads GML (spec 4.15). */
 export function parseGml(text: string): Result<Graph> {
   let top: Pair[]
   try {
@@ -349,7 +318,6 @@ export function parseGml(text: string): Result<Graph> {
     warnings.push(ignoredAttribute('GML', pair.key, pair.line))
   }
 
-  /** One number or text as text; `undefined` when absent, `null` (with an error) otherwise. */
   const scalar = (pairs: Pair[] | undefined): string | undefined | null => {
     if (pairs === undefined) return undefined
     const value = pairs[0].value
@@ -362,7 +330,6 @@ export function parseGml(text: string): Result<Graph> {
     }
     return String(value.value)
   }
-  /** One value, or a list of them when the key is repeated. */
   const field = (pairs: Pair[] | undefined): unknown => {
     if (pairs === undefined) return undefined
     return pairs.length === 1

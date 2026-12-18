@@ -20,7 +20,6 @@ const FIXTURES = path.join(import.meta.dirname, '../src/model/__fixtures__')
 const fixture = (name: string) => path.join(FIXTURES, name)
 const fixtureText = (name: string) => readFileSync(fixture(name), 'utf8')
 
-/** spec 4.2: `toDagitty` of the 4.1 example graph (`smoking.dag.yaml`). */
 const SMOKING_DAGITTY = `dag {
 Maternal_smoking [exposure,label="Maternal smoking",pos="0.000,0.000"]
 Birth_weight [outcome,label="Birth weight",pos="3.000,0.000"]
@@ -40,7 +39,6 @@ const button = (page: Page, name: string) =>
 const openDialog = (page: Page) =>
   page.getByRole('dialog', { name: 'Open a graph' })
 
-/** Clicks Open…, then Open file… in the dialog, and picks `file` in the file chooser. */
 async function openFile(page: Page, file: string) {
   await button(page, 'Open…').click()
   const chooser = page.waitForEvent('filechooser')
@@ -48,7 +46,6 @@ async function openFile(page: Page, file: string) {
   await (await chooser).setFiles(file)
 }
 
-/** Clicks Open…, pastes `text` and presses Open. */
 async function pasteAndOpen(page: Page, text: string) {
   await button(page, 'Open…').click()
   await openDialog(page).getByRole('textbox', { name: 'Graph code' }).fill(text)
@@ -57,7 +54,6 @@ async function pasteAndOpen(page: Page, text: string) {
     .click()
 }
 
-/** Runs `action` and returns the download it starts, with its text. */
 async function download(page: Page, action: () => Promise<void>) {
   const pending = page.waitForEvent('download')
   await action()
@@ -66,7 +62,6 @@ async function download(page: Page, action: () => Promise<void>) {
   return { name: d.suggestedFilename(), file, text: readFileSync(file, 'utf8') }
 }
 
-/** Clicks Save, downloads from the "Save as GraphCreator" dialog it opens, and closes it. */
 async function saveFile(page: Page) {
   await button(page, 'Save').click()
   const dialog = page.getByRole('dialog', { name: 'Save as GraphCreator' })
@@ -78,7 +73,6 @@ async function saveFile(page: Page) {
   return file
 }
 
-/** Opens Save's "Save as…" menu and picks `item`. */
 async function saveAs(page: Page, item: 'GraphCreator…' | 'dagitty…') {
   await button(page, 'Save as…').click()
   await page.getByRole('menuitem', { name: item }).click()
@@ -98,7 +92,6 @@ test('Open loads a YAML file and Save writes the same text back', async ({
   await expect(
     toolbar(page).getByRole('textbox', { name: 'Graph name' }),
   ).toHaveValue('Smoking and birth weight')
-  // Genetic factors has no type: one warning, offered in a toast.
   await expect(page.getByText('Opened with 1 warning')).toBeVisible()
   await page.getByRole('button', { name: 'Show' }).click()
   await expect(
@@ -108,7 +101,6 @@ test('Open loads a YAML file and Save writes the same text back', async ({
   ).toBeVisible()
   await page.keyboard.press('Escape')
 
-  // Save opens the GraphCreator dialog with the file's text.
   await button(page, 'Save').click()
   await expect(
     page
@@ -142,7 +134,6 @@ test('a graph made in the app survives Save, New and Open', async ({
   expect(first.text).toContain('name: My DAG!')
   expect(first.text).toContain('- from: Age\n    to: BMI\n')
 
-  // New asks first; Cancel keeps the graph.
   await button(page, 'New').click()
   const confirm = page.getByRole('dialog', { name: 'Start a new graph?' })
   await expect(confirm).toContainText(
@@ -213,7 +204,7 @@ test('pasted dagitty code over an existing graph asks first', async ({
 }) => {
   await addNodeAt(page, 200, 200)
   await pasteAndOpen(page, 'dag {\n  X -> Y\n}')
-  const confirm = page.getByRole('dialog', { name: 'Start a new graph?' })
+  const confirm = page.getByRole('dialog', { name: 'Open this graph?' })
   await confirm.getByRole('button', { name: 'Open' }).click()
   await expect(nodes(page)).toHaveCount(2)
   await expect(circle(page, 'X')).toBeVisible()
@@ -275,7 +266,6 @@ test('Save as… dagitty shows toDagitty text and downloads it', async ({
 })
 
 test('Auto-layout puts causes left of their effects', async ({ page }) => {
-  // Positions put the effect left of its cause.
   await pasteAndOpen(page, 'dag {\nA [pos="3,0"]\nB [pos="0,0"]\nA -> B\n}')
   await expect(nodes(page)).toHaveCount(2)
   expect((await centre(node(page, 'A'))).x).toBeGreaterThan(
@@ -363,7 +353,6 @@ test('a locked file opens locked and saves its lock back', async ({ page }) => {
   const saved = await saveFile(page)
   expect(saved.text).toBe(fixtureText('locked.dag.yaml'))
 
-  // Unlocking and saving again drops the key.
   await lock.click()
   const unlocked = await saveFile(page)
   expect(unlocked.text).not.toContain('locked')

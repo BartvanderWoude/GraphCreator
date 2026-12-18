@@ -1,6 +1,6 @@
 # GraphCreator spec
 
-**Status:** spec agreed 2026-11-08; v1 implemented (waves 1–5, phases 1–9 done). The "Calm teal" redesign (5.7), agreed on 2026-11-08, is implemented (waves 6–8, phases 10–16 done). The light/dark toggle (wave 9, phase 17) is implemented. The top bar rework and double-click renaming (wave 10, phase 18) are implemented, as are the own theme store that replaced `next-themes` and Save opening the GraphCreator dialog (wave 11, phases 19–20). Undo/redo, image export and share links (wave 12, phases 21–23, agreed 2026-11-08; 4.10–4.12) are implemented. Causal analysis (4.13–4.14, 5.8; waves 13–15, phases 24–30) was agreed on 2026-11-09; it is implemented (waves 13–15, phases 24–30: contracts, the four analyses, canvas marking, the Analysis tab, integration and end-to-end tests). Import and export (dagitty details in 4.2, PDF, legend and dark theme in 4.11, the exchange formats in 4.15, the dialogs in 5.4; waves 16–18, phases 31–40) was agreed on 2026-11-09; waves 16–17 (phases 31–39: contracts, the six formats, dagitty details, the image scene with legend and theme, the PDF writer and the dialogs) are done, and so is wave 18 (phase 40: the real-tool reference and end-to-end tests); import and export is implemented. Lessons (the engine additions in 4.8 and 5.7.10, the Help menu and Lessons dialog in 5.7.11, the canvas pointer in 5.7.12, and the 14 lessons in [LESSONS.md](LESSONS.md); waves 19–21, phases 41–48) were agreed on 2026-11-09; they are implemented (waves 19–21, phases 41–48: the engine, the panel additions, the canvas pointer, the Help menu and Lessons dialog, the 13 lessons, and the end-to-end tests). Simulation details (4.16 and 5.9: level shares, functional form, edge sign and strength in the YAML file, read directly by synthetic-data tools, with the reader doc [FORMAT.md](FORMAT.md); waves 22–24, phases 49–56) were agreed on 2026-11-11 and are implemented (waves 22–24, phases 49–56: contracts, YAML, validation, the node and edge editors, canvas badges, image signs and FORMAT.md, and the end-to-end tests). Equal circles, the live name preview and the graph lock (4.17, 5.3, 5.7.6 and 5.10, for GitHub issues #3–#5; waves 25–27, phases 57–62) were agreed on 2026-11-13 and are implemented (waves 25–27, phases 57–62: the contracts, the canvas, the editors, the rail toggle, the images, and the end-to-end tests). Per-level edge signs on a categorical cause (4.16 and 5.9: every level of a cause carries its own sign, read against the average over its levels, with no reference level; waves 28–30, phases 63–66) were agreed on 2026-11-17 and are implemented (the model and the validator, the editor, the reader doc and the end-to-end tests). Display options (4.18 and 5.11: signs, sign colours, strength widths, form and type marks and dashed latent nodes, switched in a Display section of the Edit tab and shown on the canvas and in exported images; waves 31–33, phases 67–71) were agreed on 2026-11-17 and are implemented (waves 31–33, phases 67–71: contracts, the Display section and Export dialog, the canvas, the images, and the end-to-end tests). Sections 4.5–5.3 and 5.7 describe the app as it is now; 5.6 records the v1 look. This document is the brief for the implementation sessions: phases are grouped into waves (section 8); a wave can be built by parallel sub agents, one commit per phase. Deferred features are in [IDEAS.md](IDEAS.md). [research.md](research.md) is background reading only; where it disagrees with this spec, this spec wins.
+**Status:** spec agreed 2026-11-08; v1 implemented (waves 1–5, phases 1–9 done). The "Calm teal" redesign (5.7), agreed on 2026-11-08, is implemented (waves 6–8, phases 10–16 done). The light/dark toggle (wave 9, phase 17) is implemented. The top bar rework and double-click renaming (wave 10, phase 18) are implemented, as are the own theme store that replaced `next-themes` and Save opening the GraphCreator dialog (wave 11, phases 19–20). Undo/redo, image export and share links (wave 12, phases 21–23, agreed 2026-11-08; 4.10–4.12) are implemented. Causal analysis (4.13–4.14, 5.8; waves 13–15, phases 24–30) was agreed on 2026-11-09; it is implemented (waves 13–15, phases 24–30: contracts, the four analyses, canvas marking, the Analysis tab, integration and end-to-end tests). Import and export (dagitty details in 4.2, PDF, legend and dark theme in 4.11, the exchange formats in 4.15, the dialogs in 5.4; waves 16–18, phases 31–40) was agreed on 2026-11-09; waves 16–17 (phases 31–39: contracts, the six formats, dagitty details, the image scene with legend and theme, the PDF writer and the dialogs) are done, and so is wave 18 (phase 40: the real-tool reference and end-to-end tests); import and export is implemented. Lessons (the engine additions in 4.8 and 5.7.10, the Help menu and Lessons dialog in 5.7.11, the canvas pointer in 5.7.12, and the 14 lessons in [LESSONS.md](LESSONS.md); waves 19–21, phases 41–48) were agreed on 2026-11-09; they are implemented (waves 19–21, phases 41–48: the engine, the panel additions, the canvas pointer, the Help menu and Lessons dialog, the 13 lessons, and the end-to-end tests). Simulation details (4.16 and 5.9: level shares, functional form, edge sign and strength in the YAML file, read directly by synthetic-data tools, with the reader doc [FORMAT.md](FORMAT.md); waves 22–24, phases 49–56) were agreed on 2026-11-11 and are implemented (waves 22–24, phases 49–56: contracts, YAML, validation, the node and edge editors, canvas badges, image signs and FORMAT.md, and the end-to-end tests). Equal circles, the live name preview and the graph lock (4.17, 5.3, 5.7.6 and 5.10, for GitHub issues #3–#5; waves 25–27, phases 57–62) were agreed on 2026-11-13 and are implemented (waves 25–27, phases 57–62: the contracts, the canvas, the editors, the rail toggle, the images, and the end-to-end tests). Per-level edge signs on a categorical cause (4.16 and 5.9: every level of a cause carries its own sign, read against the average over its levels, with no reference level; waves 28–30, phases 63–66) were agreed on 2026-11-17 and are implemented (the model and the validator, the editor, the reader doc and the end-to-end tests). Display options (4.18 and 5.11: signs, sign colours, strength widths, form and type marks and dashed latent nodes, switched in a Display section of the Edit tab and shown on the canvas and in exported images; waves 31–33, phases 67–71) were agreed on 2026-11-17 and are implemented (waves 31–33, phases 67–71: contracts, the Display section and Export dialog, the canvas, the images, and the end-to-end tests). The "technical" restyle (5.7.3–5.7.4: Hanken Grotesk and JetBrains Mono, 2 px corners, uppercase mono labels, underline tabs; wave 34, phase 72) was agreed on 2026-12-18 and is implemented. The sidebar layout (5.1: a labelled sidebar in place of the top bar and tool rail, a header above the canvas, floating canvas controls and a side panel of cards, with draggable panel borders; wave 35, phases 73 and 74) was agreed on 2026-12-18 and is implemented. Sections 4.5–5.3 and 5.7 describe the app as it is now; 5.6 records the v1 look. This document is the brief for the implementation sessions: phases are grouped into waves (section 8); a wave can be built by parallel sub agents, one commit per phase. Deferred features are in [IDEAS.md](IDEAS.md). [research.md](research.md) is background reading only; where it disagrees with this spec, this spec wins.
 
 ## 1. Purpose
 
@@ -26,7 +26,7 @@ src/
     yaml.ts              parseYaml / toYaml
     dagitty.ts           parseDagitty / toDagitty / toDagittyIds
     layout.ts            autoLayout (dagre)
-    nodeSize.ts          NODE_DIAMETER and nodeLabel: one circle size, the label's wrapping and font size (5.7.6; phase 10, reworked in phase 57)
+    nodeSize.ts          NODE_DIAMETER_PX and nodeLabel: one circle size, the label's wrapping and font size (5.7.6; phase 10, reworked in phase 57)
     result.ts            Result / Issue types
     analysis/            causal analysis: d-separation, adjustment sets, paths, independencies, instruments (4.13, phases 24–28)
     __fixtures__/        .dag.yaml and .dagitty.txt fixture files for tests; analysis/ holds the analysis gallery and reference.json (phase 24)
@@ -245,13 +245,14 @@ Semantics:
 
 - A node is created the first time its id appears (in a vertex or edge statement). Repeated vertex statements merge their attributes.
 - Role attributes: `exposure`, `outcome`, `latent`, `adjusted`, `selected`. No role → `other`. **More than one role on a node is an error**: `Node "x" has more than one role (exposure, adjusted); GraphCreator allows one role per node.`
-- `pos="x,y"` → `pos = { x: x * 100, y: y * 100 }` (`DAGITTY_SCALE = 100`), rounded to 0.001 px. dagitty's y grows downward like screen coordinates (confirmed in phase 5 from dagitty's GUI coordinate mapping and its example models), so there is no flip.
+- `pos="x,y"` → `pos = { x: x * 100, y: y * 100 }` (`DAGITTY_PX_PER_UNIT = 100`), rounded to 0.001 px. dagitty's y grows downward like screen coordinates (confirmed in phase 5 from dagitty's GUI coordinate mapping and its example models), so there is no flip.
 - `label="..."` → the node's name; without a label the name is the id.
 - Any other vertex attribute, and any edge attribute, is ignored with one warning per key: `Ignored dagitty attribute "beta" (not used by GraphCreator).`
 - `a -> b -> c` adds `a→b` and `b→c`. `a <- b` adds `b→a`. `{a b} -> c` adds `a→c` and `b→c`; groups work on either side.
 - Duplicate edges are merged silently (dagitty does the same). Self-edges and cycles are errors.
 - **Rejected with an error naming the line**: `<->`, `--`, `@-`/`-@`/`o-` style edges, graph types `pdag`, `mag`, `pag`, `graph`, `digraph`, and any token the grammar does not allow. Example: `Line 3: bidirected edges (<->) are not supported yet. GraphCreator v1 supports directed edges only.`
 - If any node lacks `pos`, `autoLayout` the whole graph and add the same warning as for YAML.
+- If every node has a `pos` but two circles overlap (their centres are closer than one node diameter), every position is multiplied by one factor so the closest pair ends up two diameters apart, with the warning `The nodes were close together, so their positions were spread out.` If two nodes share a position, or the factor would be above 20, the graph is laid out with `autoLayout` and the warning `Some nodes overlapped, so the graph was laid out automatically.`
 - Imported nodes have no type, so `validateGraph` warnings for untyped nodes follow.
 - On name collisions after applying labels (two ids with the same label), error: `Two dagitty nodes have the label "Age".`
 
@@ -382,7 +383,7 @@ v1 (until phase 16): uses `@dagrejs/dagre` with `rankdir: 'LR'`, `nodesep: 50`, 
 
 **Redesign (phase 10):** nodes become circles whose size depends on the name (5.7.6). `autoLayout` gives each node a `d × d` box with `d = nodeDiameter(node.name)` and converts dagre's centre to the top-left of that box (`x - d / 2`, `y - d / 2`), rounded. `GNode.pos` keeps meaning "top-left of the node's box", so files and dagitty positions are unchanged. `NODE_WIDTH` and `NODE_HEIGHT` were removed in phase 16 together with their last users.
 
-**Equal circles (phase 57):** every box is `NODE_DIAMETER × NODE_DIAMETER` (5.7.6), and the top-left is `x - NODE_DIAMETER / 2`, `y - NODE_DIAMETER / 2`, rounded.
+**Equal circles (phase 57):** every box is `NODE_DIAMETER_PX × NODE_DIAMETER_PX` (5.7.6), and the top-left is `x - NODE_DIAMETER_PX / 2`, `y - NODE_DIAMETER_PX / 2`, rounded.
 
 ### 4.6 Store API (`src/store/graphStore.ts`, phase 3)
 
@@ -553,7 +554,7 @@ Details fixed in phase 21: no-op detection compares the new graph with the curre
 ```ts
 export type ImageFormat = 'svg' | 'png' | 'tikz'
 export const EXPORT_PALETTE: { background: string; edge: string; roles: Record<Role, { fill: string; line: string; text: string }> }
-export const EXPORT_MARGIN = 24
+export const EXPORT_MARGIN_PX = 24
 export function toSvg(graph: Graph, opts?: { fontDataUrl?: string }): string
 export function svgSize(graph: Graph): { width: number; height: number }   // bounds + 2 × margin, rounded up; 2 × margin square for an empty graph
 export function svgToPng(svg: string, scale: 1 | 2 | 3): Promise<Blob>    // the only function that uses the DOM
@@ -564,13 +565,13 @@ export function imageFileName(graphName: string | undefined, format: ImageFormat
 The picture is built from the graph data with the canvas geometry, not by capturing the DOM, so no dependency is needed and the result does not depend on zoom, selection or theme.
 
 - **Palette:** always the light theme. `EXPORT_PALETTE` holds the `:root` values of `--role-<role>-fill|line|text` and `--edge` from `src/index.css` as hex literals; `background` is `#ffffff`. A unit test checks the literals against `index.css` with the same parsing as `theme.test.ts`.
-- **Geometry:** a node is a circle of diameter `d = NODE_DIAMETER` centred on `pos + d/2`. Its 2 px outline is drawn inside the circle (radius `d/2 − 1`) so the outer size matches the canvas. The name is `nodeLabel(name).lines`, centred, at `nodeLabel(name).fontSize` px, weight 500, with a line pitch of 1.25 × the font size, in the role's text colour. (Until phase 61: diameter `nodeDiameter(name)`, `wrapLabel(name).lines`, 13 px, 16 px pitch.) An edge runs from `edgeEndpoints(source, target, 2)` with a 1.5 px stroke in the edge colour and a closed 9 × 9 arrowhead whose tip is the end point (as `FloatingEdge`). Edges are drawn before nodes. Nothing else: no selection, untyped dot, evidence chip or shadow. The drawing's top-left is the nodes' bounding box minus `EXPORT_MARGIN`.
-- **SVG:** a standalone document with `xmlns`, `width`, `height` and `viewBox` from `svgSize`, a `<title>` with the graph name (or `Graph`), a white background `<rect>`, then the edges and nodes. Text uses `font-family: 'IBM Plex Sans', system-ui, sans-serif`. With `fontDataUrl`, a `<style>` adds an `@font-face` for IBM Plex Sans 500 from that data URL. `ExportDialog` passes the `?inline` import of `@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-500-normal.woff2`, so downloaded SVGs and PNGs look like the canvas on machines without the font. Names are XML-escaped.
+- **Geometry:** a node is a circle of diameter `d = NODE_DIAMETER_PX` centred on `pos + d/2`. Its 2 px outline is drawn inside the circle (radius `d/2 − 1`) so the outer size matches the canvas. The name is `nodeLabel(name).lines`, centred, at `nodeLabel(name).fontSizePx` px, weight 500, with a line pitch of 1.25 × the font size, in the role's text colour. (Until phase 61: diameter `nodeDiameter(name)`, `wrapLabel(name).lines`, 13 px, 16 px pitch.) An edge runs from `edgeEndpoints(source, target, 2)` with a 1.5 px stroke in the edge colour and a closed 9 × 9 arrowhead whose tip is the end point (as `FloatingEdge`). Edges are drawn before nodes. Nothing else: no selection, untyped dot, evidence chip or shadow. The drawing's top-left is the nodes' bounding box minus `EXPORT_MARGIN_PX`.
+- **SVG:** a standalone document with `xmlns`, `width`, `height` and `viewBox` from `svgSize`, a `<title>` with the graph name (or `Graph`), a white background `<rect>`, then the edges and nodes. Text uses `font-family: 'Hanken Grotesk', system-ui, sans-serif`. With `fontDataUrl`, a `<style>` adds an `@font-face` for Hanken Grotesk 500 from that data URL. `ExportDialog` passes the `?inline` import of `@fontsource/hanken-grotesk/files/hanken-grotesk-latin-500-normal.woff2`, so downloaded SVGs and PNGs look like the canvas on machines without the font. Names are XML-escaped.
 - **PNG:** `svgToPng` loads the SVG (with the embedded font) into an `Image` from a Blob URL, draws it on a canvas of `width × scale` by `height × scale`, and resolves `canvas.toBlob(…, 'image/png')`. It rejects with `Could not create the PNG image.` when loading or encoding fails.
 - **TikZ:** a `tikzpicture` fragment for a LaTeX document. It starts with the comment lines `% GraphCreator export: <name>` and `% Needs \usepackage{tikz} and \usetikzlibrary{arrows.meta}`. The picture uses `x=0.75pt, y=-0.75pt`, so canvas pixels (96 per inch) are used directly and y grows downward as on the canvas. Each role in use gets `\definecolor{gc<Role>Fill|Line|Text}{HTML}{…}` from the palette, and the edge colour `gcEdge`. Each node is `\node[circle, draw=…, fill=…, text=…, line width=1.5pt, minimum size=<0.75·d>pt, inner sep=0pt, align=center, font=\sffamily\small] (v<i>) at (<cx>,<cy>) {<lines joined by \\>};` with `v1, v2, …` in graph order. Each edge is `\draw[-{Stealth[length=6.75pt,width=6.75pt]}, line width=1.125pt, draw=gcEdge, shorten >=1.5pt] (v<i>) -- (v<j>);`, so TikZ finds the rims itself. Names are LaTeX-escaped (`\ { } $ & # ^ _ ~ %`).
 - **`src/lib/download.ts`** gains `downloadBlob(filename: string, blob: Blob): void`; `downloadText` uses it.
 
-Details fixed in phase 22: each wrapped line is its own `<text>` inside one `<g>` carrying the font attributes, with its baseline 4.875 px below the middle of its 16 px line (from IBM Plex Sans's ascent and descent, matching the CSS layout; no `dominant-baseline`). Numbers have at most two decimals; an edge between coincident centres is skipped. In TikZ the `\definecolor` lines come before `\begin{tikzpicture}`, colours are upper-case hex, `\`, `^` and `~` become `\textbackslash{}`, `\textasciicircum{}` and `\textasciitilde{}`, and a wrapped line starting with `[` or `*` gets a leading `{}` so `\\` does not read it as an argument. TikZ centres the 1.5 pt stroke on the circle, so circles are about 0.75 pt wider than on the canvas. SVG Copy copies the downloaded text, embedded font included (about 32 kB). Format and Scale keep their choice while the page is open. Format and Scale also have visible labels. Failed SVG and TikZ downloads toast `Could not download the file: …` as `CodeDialog` does.
+Details fixed in phase 22: each wrapped line is its own `<text>` inside one `<g>` carrying the font attributes, with its baseline 0.34 em below the middle of its line (half of Hanken Grotesk's ascent 0.99 minus its descent 0.31; it was 0.375 em for IBM Plex Sans until phase 72, matching the CSS layout; no `dominant-baseline`). Numbers have at most two decimals; an edge between coincident centres is skipped. In TikZ the `\definecolor` lines come before `\begin{tikzpicture}`, colours are upper-case hex, `\`, `^` and `~` become `\textbackslash{}`, `\textasciicircum{}` and `\textasciitilde{}`, and a wrapped line starting with `[` or `*` gets a leading `{}` so `\\` does not read it as an argument. TikZ centres the 1.5 pt stroke on the circle, so circles are about 0.75 pt wider than on the canvas. SVG Copy copies the downloaded text, embedded font included (about 32 kB). Format and Scale keep their choice while the page is open. Format and Scale also have visible labels. Failed SVG and TikZ downloads toast `Could not download the file: …` as `CodeDialog` does.
 
 Phase 55 adds the `signs` option and `Scene.badges` (4.16 "Images").
 
@@ -596,7 +597,7 @@ export interface ExportPalette {
 export const EXPORT_PALETTES: Record<ImageTheme, ExportPalette>   // ImageTheme is defined here and re-exported by imageExport.ts
 
 // src/lib/imageScene.ts
-export const LEGEND = { width: 96, padding: 8, row: 20, swatch: 10, gap: 8, beside: 16, font: 12 } as const
+export const LEGEND_PX = { width: 96, padding: 8, row: 20, swatch: 10, gap: 8, beside: 16, font: 12 } as const
 export type LegendCorner = 'top-right' | 'top-left' | 'bottom-right' | 'bottom-left' | 'beside'
 export interface SceneCircle { cx: number; cy: number; r: number; fill: string; stroke: string; strokeWidth: number }
 export interface SceneText { x: number; y: number; text: string; size: number; weight: 400 | 500; color: string; anchor: 'middle' | 'start' }   // y is the baseline
@@ -618,17 +619,17 @@ export function toPdf(graph: Graph, opts?: ImageOptions): Uint8Array   // sceneT
 - **One scene for every format.** `imageScene` holds everything 4.11 "Geometry" describes, in image coordinates (the top-left of the image is 0,0; y grows downward): the circles, the edges with their three-point arrowheads, the wrapped name lines with their baselines, the legend and the size. `toSvg` and `sceneToPdf` only draw a scene; PNG goes through the SVG as before; `toTikz` uses the scene's node centres, its colours and its legend box. Phase 37 rewrites `toSvg` on top of the scene; the SVG for `{ theme: 'light', legend: false }` stays identical to the phase 22 output (the existing tests keep passing).
 - **Palettes.** `EXPORT_PALETTES.light` is the `:root` values of `--background`, `--foreground`, `--border`, `--edge` and the role tokens from `src/index.css`; `EXPORT_PALETTES.dark` is the same tokens from `.dark`. The light background stays `#ffffff` (equal to `:root --background`); the dark one is `#0e1513`. `src/model/palette.test.ts` checks every literal against `index.css` (moved from `imageExport.test.ts`, with the same parsing as `theme.test.ts`). The DOT and Mermaid writers (4.15) use `EXPORT_PALETTES.light`.
 - **Theme.** `theme: 'dark'` swaps the palette: background, edge colour and role colours. Nothing else changes (sizes, fonts, positions). TikZ has no theme: LaTeX documents are printed on white.
-- **Legend** (`legend: true`). A box listing only the roles in use, in `ROLES` order, one row each: a swatch circle (diameter `LEGEND.swatch`, the role's fill and a 1.5 px line in the role's line colour) and the `ROLE_LABELS` text (`LEGEND.font` px, weight 400, `foreground` colour, anchor start, `LEGEND.gap` px right of the swatch). The box is `LEGEND.width` wide and `2 × padding + n × row` tall, with a 1 px `border`-coloured outline, 4 px corner radius and the `background` fill. There is no title.
+- **Legend** (`legend: true`). A box listing only the roles in use, in `ROLES` order, one row each: a swatch circle (diameter `LEGEND_PX.swatch`, the role's fill and a 1.5 px line in the role's line colour) and the `ROLE_LABELS` text (`LEGEND_PX.font` px, weight 400, `foreground` colour, anchor start, `LEGEND_PX.gap` px right of the swatch). The box is `LEGEND_PX.width` wide and `2 × padding + n × row` tall, with a 1 px `border`-coloured outline, 4 px corner radius and the `background` fill. There is no title.
   - **Placement, best free corner.** The box is tried in the top-right, top-left, bottom-right and bottom-left corner of the drawing area (the nodes' bounding box, so the box sits inside the margin like the nodes). A corner is free when the box grown by 8 px on every side overlaps no circle (as its bounding square) and crosses no edge segment. The first free corner wins.
-  - **Beside.** When no corner is free, the image grows to the right: the box sits `LEGEND.beside` px right of the nodes' bounding box, top-aligned with it, and the width grows by `LEGEND.beside + LEGEND.width`. The `corner` is `'beside'`.
-  - Because the corners lie inside the nodes' bounding box, a graph whose box is narrower or shorter than the legend (a one-node graph, for example) always puts it beside. Beside, the height also grows when the legend is taller than the drawing: `height = max(height, ceil(legend height + 2 × EXPORT_MARGIN))`. `svgSize` includes the legend. A graph without nodes has no legend.
+  - **Beside.** When no corner is free, the image grows to the right: the box sits `LEGEND_PX.beside` px right of the nodes' bounding box, top-aligned with it, and the width grows by `LEGEND_PX.beside + LEGEND_PX.width`. The `corner` is `'beside'`.
+  - Because the corners lie inside the nodes' bounding box, a graph whose box is narrower or shorter than the legend (a one-node graph, for example) always puts it beside. Beside, the height also grows when the legend is taller than the drawing: `height = max(height, ceil(legend height + 2 × EXPORT_MARGIN_PX))`. `svgSize` includes the legend. A graph without nodes has no legend.
   - **TikZ legend:** at the scene's legend position (light palette), a `\draw[gcBorder, fill=white, rounded corners=3pt]` rectangle, one `\node[circle, draw=gc<Role>Line, fill=gc<Role>Fill, line width=1.125pt, minimum size=7.5pt, inner sep=0pt]` swatch and one `\node[anchor=west, font=\sffamily\footnotesize]` label per row; `gcBorder` and `gcText` join the `\definecolor` lines. Without `legend` the TikZ output is unchanged.
 - **Details fixed in phase 37:**
   - A circle blocks a corner by its full canvas square; boxes that only touch do not overlap. An edge blocks a corner when the segment from its start to the arrowhead tip touches, crosses or lies inside the grown box (Liang–Barsky clipping).
   - Row `i`'s middle is `y + padding + (i + 0.5) × row`. The swatch is centred at `x + padding + swatch / 2` with radius `swatch / 2 − 0.75`, so its 1.5 px line stays inside. The label starts at `x + padding + swatch + gap` with its baseline at `middle + 0.375 × font` (the node text's rule).
   - SVG: the legend comes after the nodes in its own `<g>` (12 px, weight 400): a `<rect … rx="4">` with a 1 px centred border, then a `<circle>` and a `<text>` per row. The light SVG without a legend is byte-identical to phase 22's, checked against stored snapshots in `src/lib/__snapshots__/imageExport/`.
   - TikZ: `gcBorder` and `gcText` follow `gcEdge`; the legend comes after the edges; each label is `\node[anchor=west, inner sep=0pt, text=gcText, font=\sffamily\footnotesize]` at the row middle.
-  - `EXPORT_MARGIN` now lives in `imageScene.ts` and is re-exported by `imageExport.ts`. Scene numbers are unrounded; the writers round.
+  - `EXPORT_MARGIN_PX` now lives in `imageScene.ts` and is re-exported by `imageExport.ts`. Scene numbers are unrounded; the writers round.
 - **PDF** (`sceneToPdf`): a hand-written PDF 1.4 file, no dependency. It is built as text with byte offsets counted for the `xref` table (the content is ASCII plus WinAnsi bytes, one byte per character).
   - Objects: catalog, pages, one page, the font, the content stream, and an `/Info` dictionary with `/Title (<graph name or Graph>)` and `/Producer (GraphCreator)`. The content stream is not compressed.
   - The page's `/MediaBox` is `[0 0 <width × 0.75> <height × 0.75>]` (CSS pixels to points, 96 to 72 per inch). The stream starts with `0.75 0 0 -0.75 0 <height × 0.75> cm`, so scene coordinates are used directly.
@@ -648,7 +649,7 @@ export function toPdf(graph: Graph, opts?: ImageOptions): Uint8Array   // sceneT
 
 ```ts
 export const SHARE_PREFIX = '#g='
-export const SHARE_LONG = 8000           // characters; longer links get a warning
+export const SHARE_LONG_CHARS = 8000           // characters; longer links get a warning
 export function encodeShare(graph: Graph): Promise<string>          // base64url(deflate-raw(UTF-8 toYaml(graph))), no padding
 export function shareUrl(graph: Graph, base?: string): Promise<string>   // base defaults to location.origin + location.pathname; returns base + SHARE_PREFIX + payload
 export function decodeShare(hash: string): Promise<Result<Graph> | null>  // null when hash does not start with SHARE_PREFIX
@@ -850,7 +851,7 @@ export function ignoredAttribute(format: string, key: string, line?: number): Is
 
 1. **Field types.** A node's `role` must be one of `ROLES` (`Node "SES": role must be one of exposure, outcome, latent, adjusted, selected, other.`). `var_type` must be one of `VAR_TYPES` (`Node "SES": var_type must be one of categorical, ordinal, continuous, discrete.`). `levels` and `evidence` must be lists of text, or one text, which counts as a one-item list (`Node "SES": levels must be a list of text.`). `description`, `unit` and `note` must be text. Numbers are accepted where text is expected and turned into text. Empty or whitespace-only text counts as absent (3.2).
 2. **Edges.** An edge must name existing node keys: `The edge from "A" to "B" refers to "B", but there is no node with that id.`, with `line` when known. A duplicate edge is merged silently, keeping the first edge's evidence and note (dagitty does the same).
-3. **Graph.** Nodes and edges get fresh internal ids, in file order. A node's `pos` is `centre − NODE_DIAMETER / 2` (the top-left of its square, 3.2; `nodeDiameter(name)` until phase 57). If any node lacks `centre`, `autoLayout` runs on the whole graph and adds the YAML warning `Some nodes had no position, so the graph was laid out automatically.`
+3. **Graph.** Nodes and edges get fresh internal ids, in file order. A node's `pos` is `centre − NODE_DIAMETER_PX / 2` (the top-left of its square, 3.2; `nodeDiameter(name)` until phase 57). If any node lacks `centre`, `autoLayout` runs on the whole graph and adds the YAML warning `Some nodes had no position, so the graph was laid out automatically.`
 4. **Checks.** `validateGraph` (4.4) supplies the errors: empty and duplicate names, `levels` or `unit` on the wrong type, self-edges and cycles. If there are any, the result is `{ ok: false, errors }` with every problem from steps 1–4, and nothing is loaded. Otherwise the warnings are the parser's own, then `validateGraph`'s.
 
 Details fixed in phase 31:
@@ -1363,7 +1364,7 @@ These are three changes from GitHub issues, agreed on 2026-11-13:
 #### Size (`src/model/nodeSize.ts`, phase 57)
 
 The contract is in 5.7.6.
-- `nodeDiameter`, `wrapLabel`, `NODE_MIN_DIAMETER`, `NODE_MAX_DIAMETER` and `LABEL_MAX_CHARS` are removed. Every caller uses `NODE_DIAMETER` for sizes and centres, and `nodeLabel` for the text: the canvas, `layout.ts`, `graphStore.ts`, the image scene and TikZ, and the exchange formats that convert between centres and top-left positions (`exchange.ts`, `gml.ts`, `dot.ts`, `networkx.ts`).
+- `nodeDiameter`, `wrapLabel`, `NODE_MIN_DIAMETER`, `NODE_MAX_DIAMETER` and `LABEL_MAX_CHARS` are removed. Every caller uses `NODE_DIAMETER_PX` for sizes and centres, and `nodeLabel` for the text: the canvas, `layout.ts`, `graphStore.ts`, the image scene and TikZ, and the exchange formats that convert between centres and top-left positions (`exchange.ts`, `gml.ts`, `dot.ts`, `networkx.ts`).
 - `pos` keeps meaning "top-left of the node's box" (3.2). Files are unchanged. A circle in a file saved before phase 57 is drawn up to 20 px off its old centre (the old diameters were 64–136 px). There is no migration.
 - `renameNode` no longer shifts `pos` (4.6), since a rename keeps the size.
 
@@ -1406,7 +1407,7 @@ setNamePreview(preview: { id: string; name: string } | null): void
 | Key | Text |
 |---|---|
 | `GRAPH_LOCK.label` | "Lock graph" |
-| `GRAPH_LOCK.tip` | "Lock graph: nothing in the graph can be changed. Variables, arrows and their positions stay as they are." |
+| `GRAPH_LOCK.tip` | "Lock graph: nothing in the graph can be changed. Variables, edges and their positions stay as they are." |
 | `GRAPH_LOCK.note` | "This graph is locked. Unlock it in the tool rail to make changes." |
 | `GRAPH_LOCK.reason` | "Not available while the graph is locked." |
 
@@ -1425,7 +1426,7 @@ What each option shows (on the canvas and in images):
 |---|---|
 | Signs | The `+`/`−`/`±` badge at the edge's midpoint (4.16 "Images", 5.9 "Canvas"), for edges with a `signBadge`. |
 | Sign colors | Every edge's line and arrowhead in its **tone**: green for a positive sign, red for a negative one, the foreground colour (black in light, near-white in dark) for a mixed sign or none. With Signs on as well, the badge's border and glyph take the tone too. |
-| Strength | The line width by strength: small 1.5 px (the default width), medium 3 px, large 4.5 px; an edge without strength stays 1.5 px. The arrowhead grows with the width (`arrowSize`). |
+| Strength | The line width by strength: small 1.5 px (the default width), medium 3 px, large 4.5 px; an edge without strength stays 1.5 px. The arrowhead grows with the width (`arrowSizePx`). |
 | Forms | A 20 px **mark** on the circle's rim at the top right (45°) for a node with a `form`: a circle with a glyph, a diagonal line for linear, an S-curve for smooth, a step for threshold. |
 | Variable types | A 20 px mark on the rim at the top left for a node with a `varType`, with the letter C (categorical), O (ordinal), N (continuous) or D (discrete). |
 | Dashed latent | The outline of every latent node dashed (`5 3`). |
@@ -1443,10 +1444,10 @@ export const DISPLAY_DEFAULTS: DisplayOptions             // every key false
 export type Tone = 'positive' | 'negative' | 'neutral'
 export function signTone(sign: EdgeSign | undefined): Tone   // signBadge: positive → positive, negative → negative, mixed or undefined → neutral
 
-export const EDGE_WIDTH = 1.5                              // px, the default edge width (5.7.7)
-export const STRENGTH_WIDTHS: Record<Strength, number>    // small 1.5, medium 3, large 4.5
-export function edgeWidth(strength: Strength | undefined): number   // STRENGTH_WIDTHS[strength], else EDGE_WIDTH
-export function arrowSize(width: number): number          // 6 + 2 × width: 9 at 1.5 px (today's head), 12 at 3, 15 at 4.5; length and width of the closed head
+export const EDGE_WIDTH_PX = 1.5                              // px, the default edge width (5.7.7)
+export const STRENGTH_WIDTHS_PX: Record<Strength, number>    // small 1.5, medium 3, large 4.5
+export function edgeWidthPx(strength: Strength | undefined): number   // STRENGTH_WIDTHS_PX[strength], else EDGE_WIDTH_PX
+export function arrowSizePx(width: number): number          // 6 + 2 × width: 9 at 1.5 px (today's head), 12 at 3, 15 at 4.5; length and width of the closed head
 
 export const TYPE_LETTERS: Record<VarType, string>        // categorical 'C', ordinal 'O', continuous 'N', discrete 'D'
 
@@ -1461,13 +1462,13 @@ export const FORM_GLYPHS: Record<Form, GlyphSegment[]>
 export function placeGlyph(segments: GlyphSegment[], cx: number, cy: number, size: number): GlyphSegment[]   // scaled to a size × size square centred on cx, cy
 export function glyphPathData(segments: GlyphSegment[]): string   // SVG `d`, numbers with at most two decimals
 
-export const MARK_SIZE = 20                               // px, the rim marks' diameter (as the untyped dot, 5.7.7)
-export const MARK_GLYPH = 10                              // px, the glyph's square inside a mark
+export const MARK_DIAMETER_PX = 20                               // px, the rim marks' diameter (as the untyped dot, 5.7.7)
+export const MARK_GLYPH_PX = 10                              // px, the glyph's square inside a mark
 export type MarkCorner = 'top-left' | 'top-right'
 export function markCentre(cx: number, cy: number, r: number, corner: MarkCorner): { x: number; y: number }   // on the circle of radius r at 45°: (cx ± r/√2, cy − r/√2)
 ```
 
-`signTone`, `edgeWidth` and `arrowSize` are what both the canvas and the image scene use, so the two cannot drift.
+`signTone`, `edgeWidthPx` and `arrowSizePx` are what both the canvas and the image scene use, so the two cannot drift.
 
 #### Colours (5.7.2 and 4.11 additions, phase 67)
 
@@ -1495,7 +1496,7 @@ CircleNodeData.form?: Form              // Forms on and the node has a form
 CircleNodeData.typeLetter?: string      // Variable types on and the node has a varType: TYPE_LETTERS[varType]
 CircleNodeData.dashed?: boolean         // Dashed latent on and the node is latent
 FloatingEdgeData.tone?: Tone            // Sign colors on: signTone(edge.sign)
-FloatingEdgeData.width?: number         // Strength on: edgeWidth(edge.strength)
+FloatingEdgeData.widthPx?: number         // Strength on: edgeWidthPx(edge.strength)
 ```
 
 `FloatingEdgeData.sign` (5.9) is filled only while Signs is on.
@@ -1512,9 +1513,9 @@ export interface SceneMark { circle: SceneCircle; path?: ScenePath; text?: Scene
 Scene.marks: SceneMark[]                // drawn after the circles and names, before the legend
 ```
 
-- **Edges:** the colour is the palette's `positive`, `negative` or `foreground` by `signTone` when `signColors` is on, else `edge`. The width is `edgeWidth(strength)` when `strength` is on, else 1.5. The arrowhead is `arrowSize(width)` long and wide (the line runs `arrowSize − 1` px into it, as now).
+- **Edges:** the colour is the palette's `positive`, `negative` or `foreground` by `signTone` when `signColors` is on, else `edge`. The width is `edgeWidthPx(strength)` when `strength` is on, else 1.5. The arrowhead is `arrowSizePx(width)` long and wide (the line runs `arrowSizePx − 1` px into it, as now).
 - **Sign badges:** with `signColors` on, the badge's stroke and glyph take the edge's colour.
-- **Marks:** a circle of radius `MARK_SIZE / 2 − 0.5` centred on `markCentre(node centre, NODE_DIAMETER / 2, corner)`, filled with the palette's background and stroked 1 px in `edge`. A form mark holds `placeGlyph(FORM_GLYPHS[form], centre, MARK_GLYPH)` stroked 1.5 px in `edge`; a type mark holds the letter at 11 px, weight 500, in `edge`, centred with the node text's baseline rule. Marks come in node order, the type mark before the form mark.
+- **Marks:** a circle of radius `MARK_DIAMETER_PX / 2 − 0.5` centred on `markCentre(node centre, NODE_DIAMETER_PX / 2, corner)`, filled with the palette's background and stroked 1 px in `edge`. A form mark holds `placeGlyph(FORM_GLYPHS[form], centre, MARK_GLYPH_PX)` stroked 1.5 px in `edge`; a type mark holds the letter at 11 px, weight 500, in `edge`, centred with the node text's baseline rule. Marks come in node order, the type mark before the form mark.
 - **Dashed latent:** a latent node's circle gets `dash: [5, 3]`.
 - **Legend:** with `legend` on, the box lists the roles as now and then, for each display option that is on and shows something in this graph, one row per look in use, in this order:
   - **Signs and Sign colors** (one group): a row per sign value in use among the drawn edges: positive, negative, mixed, and (only with Sign colors) no sign. Labels: `Positive effect`, `Negative effect`, `Mixed effects`, `No sign`. The swatch is a 24 px horizontal line sample with a small arrowhead, in the tone's colour with Sign colors on, else `edge`; with Signs on, the value's badge sits on the line's middle (no badge for no sign). Without Sign colors only signed edges have a row.
@@ -1523,17 +1524,17 @@ Scene.marks: SceneMark[]                // drawn after the circles and names, be
   - **Variable types:** a row per type in use, the swatch the type mark at 16 px. Labels: `VAR_TYPE_LABELS`.
   - **Dashed latent:** no row; the Latent role's swatch is dashed (`2 1.5`).
   - Rows whose swatches would look the same are merged into one row, their labels joined with ` or ` in the order above (for example `Small effect or No strength`, or with Sign colors but not Signs, `Mixed effects or No sign`).
-  - With any such row the swatch column is 24 px wide instead of `LEGEND.swatch`, and every swatch (role circles included) is centred in it. The box is `max(LEGEND.width, padding + column + gap + label width + padding)` wide, the label width estimated as `0.6 × LEGEND.font` per character. Without such rows the legend is unchanged. The placement rules of 4.11 apply to the bigger box.
+  - With any such row the swatch column is 24 px wide instead of `LEGEND_PX.swatch`, and every swatch (role circles included) is centred in it. The box is `max(LEGEND_PX.width, padding + column + gap + label width + padding)` wide, the label width estimated as `0.6 × LEGEND_PX.font` per character. Without such rows the legend is unchanged. The placement rules of 4.11 apply to the bigger box.
 - **SVG:** a dashed circle gets `stroke-dasharray="5 3"`. Marks follow the names: per mark a `<circle>`, then a `<path d=… fill="none" stroke-linecap="round" stroke-linejoin="round">` or the letter in a `<g>` with its font attributes.
 - **PDF:** a dashed circle is stroked after `[5 3] 0 d` and followed by `[] 0 d`. A mark's path is `m`/`l`/`c` with `S`, round caps and joins (`1 J 1 j`, reset after). Letters are Helvetica, as all text.
-- **TikZ:** colours `gcPositive`, `gcNegative` and `gcNeutral` (the light `foreground`) are defined only when used. An edge's `\draw` gets `draw=gc<Tone>` and `line width=<0.75 × width>pt` and a `Stealth[length=<0.75 × arrowSize>pt,width=<0.75 × arrowSize>pt]` head. A badge uses its edge's colour. A dashed latent node adds `dashed`. A mark is `\node[circle, draw=gcEdge, fill=white, line width=0.75pt, minimum size=15pt, inner sep=0pt] at (…) {};` followed by a `\draw[gcEdge, line width=1.125pt, line cap=round, line join=round]` path (`--` and `.. controls … and … ..`) or, for a letter, `font=\sffamily\scriptsize, text=gcEdge` and the letter in the node. Legend rows are drawn the same way at the scene's positions.
+- **TikZ:** colours `gcPositive`, `gcNegative` and `gcNeutral` (the light `foreground`) are defined only when used. An edge's `\draw` gets `draw=gc<Tone>` and `line width=<0.75 × width>pt` and a `Stealth[length=<0.75 × arrowSizePx>pt,width=<0.75 × arrowSizePx>pt]` head. A badge uses its edge's colour. A dashed latent node adds `dashed`. A mark is `\node[circle, draw=gcEdge, fill=white, line width=0.75pt, minimum size=15pt, inner sep=0pt] at (…) {};` followed by a `\draw[gcEdge, line width=1.125pt, line cap=round, line join=round]` path (`--` and `.. controls … and … ..`) or, for a letter, `font=\sffamily\scriptsize, text=gcEdge` and the letter in the node. Legend rows are drawn the same way at the scene's positions.
 - **Details fixed in phase 70:**
-  - `SceneLegend` gains `rows: SceneLegendRow[]` (`{ label; line?: SceneEdge; badge?: SceneBadge; mark?: SceneMark; text: SceneText }`) after the role `items`, empty without display rows. `imageScene.ts` drops its own `EDGE_WIDTH` and arrowhead constants and uses `EDGE_WIDTH` and `arrowSize` from `display.ts`.
+  - `SceneLegend` gains `rows: SceneLegendRow[]` (`{ label; line?: SceneEdge; badge?: SceneBadge; mark?: SceneMark; text: SceneText }`) after the role `items`, empty without display rows. `imageScene.ts` drops its own `EDGE_WIDTH_PX` and arrowhead constants and uses `EDGE_WIDTH_PX` and `arrowSizePx` from `display.ts`.
   - "In use" counts the drawn edges (an edge between coincident centres is skipped). The Signs and Sign colors group, like Strength, needs at least one drawn edge with a `signBadge`, so Sign colors on an unsigned graph adds no row.
   - Merging compares the swatch's look (line colour, width and badge glyph, or the mark's glyph or letter); a merged row takes its first member's place.
-  - Line sample: from the column's left edge to its right edge (24 px) at the row's middle, for sign and strength rows alike, with a closed head two thirds of `arrowSize(width)` (6, 8 and 10 px), the line running 1 px into it.
+  - Line sample: from the column's left edge to its right edge (24 px) at the row's middle, for sign and strength rows alike, with a closed head two thirds of `arrowSizePx(width)` (6, 8 and 10 px), the line running 1 px into it.
   - Legend badge and marks are scaled by 16/20 (computed as `v × 16 / 20`, so numbers stay short), keeping their 1 px circle line: the badge has radius 5.9 and a 9.6 px glyph and sits on the line's middle before the head (9 px from the column's left edge); a mark has radius 7.5, an 8 px glyph square stroked 1.2 px, or an 8.8 px letter, centred in the column.
-  - The label width counts characters by code point, role labels included. Box widths are not rounded; a legend beside the graph widens the image to `ceil(width + LEGEND.beside + box width)`.
+  - The label width counts characters by code point, role labels included. Box widths are not rounded; a legend beside the graph widens the image to `ceil(width + LEGEND_PX.beside + box width)`.
   - SVG: a mark's `<path>` also carries `stroke` and `stroke-width`; each badge and mark letter in the legend sits in its own font `<g>` inside the legend's `<g>`.
   - PDF: `[5 3] 0 d` follows the circle's colour line and `[] 0 d` follows its `h B`; a mark's path is `<RG> <w> w 1 J 1 j`, the path and `S`, then `0 J 0 j`.
   - TikZ: lengths in pt have up to three decimals (`1.125pt`). The tone colours follow `gcEdge` in the order positive, negative, neutral; `gcEdge` is also defined when only marks or legend rows use it. `dashed` follows the node's `line width=1.5pt`; a dashed Latent swatch has `dash pattern=on 1.5pt off 1.125pt`. A legend line sample is `\draw[-{Stealth[…]}, line width=…, draw=…] (start) -- (tip);` without `shorten`; legend badges and letters keep `\scriptsize`, with `minimum size` and line widths from the scene (glyph lines `0.75 ×` the scene width). Order: nodes, edges, badges, marks, legend.
@@ -1544,10 +1545,10 @@ Scene.marks: SceneMark[]                // drawn after the circles and names, be
 |---|---|
 | `DISPLAY_TITLE` | "Display" |
 | `DISPLAY_LABELS` | signs "Signs", signColors "Sign colors", strength "Strength", forms "Forms", types "Variable types", dashedLatent "Dashed latent" |
-| `DISPLAY_TIPS.title` | "Display: what the canvas and exported images show besides names, roles and arrows. These settings are kept in this browser, not in the graph." |
-| `DISPLAY_TIPS.signs` | "Signs: a +, − or ± badge in the middle of each arrow with a sign." |
-| `DISPLAY_TIPS.signColors` | "Sign colors: arrows with a positive sign turn green, negative ones red, and mixed or unsigned ones black." |
-| `DISPLAY_TIPS.strength` | "Strength: arrows with a medium or large effect are drawn thicker." |
+| `DISPLAY_TIPS.title` | "Display: what the canvas and exported images show besides names, roles and edges. These settings are kept in this browser, not in the graph." |
+| `DISPLAY_TIPS.signs` | "Signs: a +, − or ± badge in the middle of each edge with a sign." |
+| `DISPLAY_TIPS.signColors` | "Sign colors: edges with a positive sign turn green, negative ones red, and mixed or unsigned ones black." |
+| `DISPLAY_TIPS.strength` | "Strength: edges with a medium or large effect are drawn thicker." |
 | `DISPLAY_TIPS.forms` | "Forms: a small badge on each variable with a functional form: a line for linear, a curve for smooth, a step for threshold." |
 | `DISPLAY_TIPS.types` | "Variable types: a small letter on each typed variable: C categorical, O ordinal, N continuous, D discrete." |
 | `DISPLAY_TIPS.dashedLatent` | "Dashed latent: latent variables get a dashed outline, a common way to mark unmeasured variables." |
@@ -1558,6 +1559,44 @@ Scene.marks: SceneMark[]                // drawn after the circles and names, be
 ## 5. Behaviour
 
 ### 5.1 Screen layout
+**Since phase 73** the screen has this layout. The top bar and the tool rail of phases 1–72, described in the bullets below and referred to elsewhere in this spec, no longer exist as such: their controls keep their names, icons, shortcuts, states and behaviour, and live in the places listed here.
+
+```
++--------------------+--------------------------------------------+---------------+
+| (o->o) GraphCreator|                           [Share] [Export…]| EDIT ANALYSIS |
+| TOOLS              | Smoking and birth weight                   | +-----------+ |
+|  ▶ Select        V | 3 nodes · 3 edges   [⚠ 1 warning]          | | NODE      | |
+|  ⊕ Add node      N | +----------------------------------------+ | | Name [__] | |
+|  ⇢ Connect       C | |          ( SES )                       | | | Role  [▾] | |
+| VIEW               | |          /     \                       | | | Type  [▾] | |
+|  ⋔ Auto-layout   L | | (Maternal ) ---> ( Birth  )            | | +-----------+ |
+|  ⤢ Fit view      F | | ( smoking )      ( weight )            | |               |
+| GRAPH              | |                                        | |               |
+|  New / Open… /     | | [↶ ↷ | − +]        [● SAVED IN BROWSER]| |               |
+|  Save ▾ / Lock     | +----------------------------------------+ |               |
+|                    |                                            |               |
+| Getting started    |                                            |               |
+| Lessons            |                                            |               |
+| Dark mode          |                                            |               |
++--------------------+--------------------------------------------+---------------+
+ sidebar 208 px (drag: 56, 176 and up)   header + canvas sheet               side panel 320 px (drag: 28, 280 and up)
+```
+
+- **Sidebar** (`Sidebar.tsx`, `<nav aria-label="Sidebar">`, 208 px): the logo and the name GraphCreator; three groups with a `gc-label` heading, each `role="group"` with the heading as its name: **Tools** (Select, Add node, Connect), **View** (Auto-layout, Fit view) and **Graph** (New, Open…, Save with its Save as… menu, Lock graph). Each item is a 32 px row with icon, name and, where it has one, its key in mono on the right. The active tool and an engaged lock have the `--accent` tint and a 2 px teal bar. At the bottom: **Getting started** (`Sparkles` icon; starts the tour, phase 75), **Lessons** (`BookOpen` icon; opens the Lessons dialog) and Dark mode. There is no Help button (5.7.11).
+- **Icons-only sidebar:** 56 px, icons only, each with the tooltip "Name  Key" to its right; group headings become dividers and Save as… is its own icon button (`FileOutput`). A lesson starts with the sidebar icons only, so the lesson panel does not squeeze the canvas. Its border can still be dragged during the lesson (phase 76); that size holds for that lesson only and is not stored, and the user's own width returns when the lesson ends.
+- **Resizing (phases 74, 77 and 78; `ResizeHandle.tsx`, `src/lib/panelSize.ts`):** there is no collapse button. The right border of the sidebar, the right border of the lesson panel and the left border of the side panel can be dragged. Each is an 8 px wide `role="separator"` (`aria-orientation="vertical"`, `aria-label` "Resize sidebar" / "Resize lesson panel" / "Resize side panel", `aria-valuenow/min/max` in px) with a `col-resize` cursor, showing a 2 px teal line on hover, focus and while dragged.
+  - **Smallest:** sidebar 176 px (default 208), lesson panel 240 px (default 300), side panel 280 px (default 320).
+  - **Widest (phase 78):** no fixed maximum. A panel can grow until the column with the header and the canvas (`[data-centre]`) is 240 px wide; the other panels keep their widths. When the window gets narrower than the stored widths need, the panels shrink together, down to their smallest widths.
+  - **Sidebar snap:** when the pointer comes closer than 120 px to the left edge the sidebar snaps to icons only, and it opens again at 176 px when the pointer passes 120 px.
+  - **Side panel snap (phase 78):** when the pointer comes closer than 140 px to the right edge the side panel snaps shut: a 28 px strip in `--accent` with a border on its left, which is one full-height button (`aria-label` and `title` "Show side panel"). Its `ChevronLeft` arrow sits on a 28 × 56 px tab (`--accent`, 1 px `--border`) centred on the strip's left border at half height, so half of the tab sticks out into the margin beside the canvas; on hover the tab turns solid teal. The button opens the panel at the width it had; dragging the strip's border out past 140 px opens it at 280 px. While shut the panel's content is not rendered. Nothing opens it automatically, selecting a node included.
+  - **Keyboard:** the arrow keys change a width by 16 px, Home goes to the smallest state and End to the widest; a key that widens the icons-only sidebar or the shut side panel opens it at its smallest width.
+  - **Stored** in `localStorage`: `graphcreator:sidebar-collapsed`, `graphcreator:sidebar-width`, `graphcreator:lesson-panel-width`, `graphcreator:side-panel-collapsed`, `graphcreator:side-panel-width` (`uiStore.sidebarCollapsed`, `sidebarWidth`, `lessonPanelWidth`, `sidePanelCollapsed`, `sidePanelWidth`).
+- **Header** (`GraphHeader.tsx`, `<header aria-label="Graph">`, above the canvas): the graph name input (`aria-label="Graph name"`) in the display size (28 px, light), borderless until hovered or focused; a mono line `N nodes · N edges` followed by the warnings button when there are warnings; on the right **Share** (outline) and **Export…** (the one solid teal button of the screen).
+- **Canvas sheet:** the canvas has a 1 px `--border` outline and 20 px of space to its left, right and bottom. **Canvas controls** (`CanvasControls.tsx`, `role="toolbar"`, `aria-label="Canvas controls"`) float in its bottom-left corner: Undo, Redo, a divider, Zoom out, Zoom in, as 32 px icon buttons in one bordered group, with the tooltips and `aria-keyshortcuts` the rail had. The **saved indicator** (`role="status"`: a 6 px dot and the text of 5.5 as a `gc-label`, in a bordered box) floats in the bottom-right corner; it does not take clicks.
+- **Side panel:** the ground is `--canvas`; its content sits in cards (`--background`, 1 px `--border`, 12 px padding, 12 px apart): the node or edge editor is one card; with nothing selected the Display section and the cheat sheet are a card each; each Analysis section is a card.
+- **Dialogs and file actions:** `FileActions.tsx` holds the state of the New confirmation and the Open, Save, Export and Warnings dialogs and offers the actions to the sidebar and the header through `useFileActions()` (`fileActionsContext.ts`).
+
+The layout of phases 1–72, for reference:
 
 ```
 +--------------------------------------------------------------------------------+
@@ -1581,15 +1620,15 @@ Scene.marks: SceneMark[]                // drawn after the circles and names, be
 
 ### 5.2 Canvas interactions
 
-- **Add node:** double-click empty canvas (React Flow zoom-on-double-click is disabled), or the Add node tool (N): with it active, the next click on empty canvas adds a node there and the tool returns to Select. The rail's Add node button with the tool already active adds a node at the viewport centre. The new node is centred on the click point (its box is `NODE_DIAMETER` wide), gets `defaultNodeName`, becomes selected, and the side panel's name field is focused with its text selected. While the graph is locked, nothing adds a node (5.10).
+- **Add node:** double-click empty canvas (React Flow zoom-on-double-click is disabled), or the Add node tool (N): with it active, the next click on empty canvas adds a node there and the tool returns to Select. The rail's Add node button with the tool already active adds a node at the viewport centre. The new node is centred on the click point (its box is `NODE_DIAMETER_PX` wide), gets `defaultNodeName`, becomes selected, and the side panel's name field is focused with its text selected. While the graph is locked, nothing adds a node (5.10).
 - **Connect by dragging:** hovering a circle shows a teal rim (5.7.7). Dragging from the rim starts a connection; dragging the middle of the circle moves it. While a connection is in progress, a dashed teal line follows the pointer, and any circle under the pointer is a drop target: a valid one gets a solid teal ring, an invalid one a red ring. Validity comes from `canAddEdge` through React Flow's `isValidConnection`. Releasing over an invalid target shows a toast with the `EdgeCheck` message and adds nothing. Implementation: React Flow's "easy connect" pattern. Each node has a ring-shaped source handle on its rim and a target handle covering the whole circle that takes pointer events only while `useConnection().inProgress` is true. While the graph is locked, no connection can be started (5.10).
 - **Connect mode (C):** with the Connect tool active, clicking a circle picks it as the source (`pickConnectSource`, shown with the hover rim kept on), and clicking a second circle calls `connect`; an invalid pair shows the same toast. The tool stays active for the next edge. Escape, or clicking empty canvas, clears the picked source. While the graph is locked, the Connect tool is disabled (5.10).
 - **Shortcuts:** V, N, C set the tool; L runs auto-layout and fits the view; F fits the view; + and − zoom; Escape returns to Select and clears the picked source. Ctrl+Z or ⌘+Z undoes; Ctrl+Shift+Z, ⌘+Shift+Z and Ctrl+Y redo (4.10, phase 21); they call `preventDefault`. Shortcuts are ignored while focus is in a text field, select or textarea, and while a dialog is open, so Ctrl+Z inside a field is the browser's own text undo.
 - **Rename by double-click:** double-clicking a circle while the Select tool is active calls `focusName`: the node is selected and the side panel's name field is focused with its text selected, as after adding a node. It never adds a node (the pane double-click handler only reacts to the pane itself).
 - **Select:** click a node or edge. Multi-select with Shift-click or box-select is React Flow default and is only used for deletion and moving.
-- **Delete:** Delete or Backspace (when focus is not in a text field) removes the selected nodes and edges via `removeNodes` / `removeEdges`. While the graph is locked, it removes nothing (5.10).
+- **Delete:** Delete or Backspace removes the selected nodes and edges via `removeNodes` / `removeEdges`, only while focus is on the canvas or on nothing (the page body): not in a text field, and not on a button, select or other control of the panels, bars and dialogs. `useToolShortcuts` handles the keys; `<ReactFlow>` always gets `deleteKeyCode={null}`. While the graph is locked, it removes nothing (5.10).
 - **Move:** dragging updates positions; the store commits on drag stop, with one `moveNodes` call for all dragged nodes (one undo step; `moveNode` per node until phase 21). While the graph is locked, circles cannot be dragged (5.10).
-- **Node look (`canvas/CircleNode.tsx`):** a circle of diameter `NODE_DIAMETER` with the wrapped name centred inside, at the label's own font size (`nodeLabel`, 5.7.6; full name in `title` when truncated). While the node's name is being edited, the circle shows the draft (5.3). The fill, outline and text colours come from the role (5.7.2); colour is the only role cue on the canvas, by the user's choice. The node's accessible name is `<name>, <Role label>` (for example `SES, Adjusted`) and the element keeps `data-role`. An untyped node shows a small yellow warning dot on its rim, top right, with `title="No variable type"` and the same `aria-label`. States are in 5.7.7.
+- **Node look (`canvas/CircleNode.tsx`):** a circle of diameter `NODE_DIAMETER_PX` with the wrapped name centred inside, at the label's own font size (`nodeLabel`, 5.7.6; full name in `title` when truncated). While the node's name is being edited, the circle shows the draft (5.3). The fill, outline and text colours come from the role (5.7.2); colour is the only role cue on the canvas, by the user's choice. The node's accessible name is `<name>, <Role label>` (for example `SES, Adjusted`) and the element keeps `data-role`. An untyped node shows a small yellow warning dot on its rim, top right, with `title="No variable type"` and the same `aria-label`. States are in 5.7.7.
 - **Edges (`canvas/FloatingEdge.tsx`):** straight lines. An edge starts on the source circle's rim, where the line between the two centres crosses it, and its closed arrowhead ends 2 px before the target's rim (`edgeEndpoints`, phase 11). Moving a circle re-aims its edges. An edge with evidence shows a chip at its midpoint: a bookmark icon and the number of evidence items (`aria-label="2 evidence items"`). Clicking the chip selects the edge.
 - **Saved indicator (`SavedIndicator.tsx`):** a chip in the canvas's bottom-right corner, driven by `useUiStore().autosave`: `on` → teal check and "Saved in this browser"; `blocked` → warning style, "Not saved: browser storage is blocked"; `paused` → muted, "Practice graph: not saved".
 
@@ -1637,7 +1676,8 @@ Scene.marks: SceneMark[]                // drawn after the circles and names, be
   - The Export controls are in the order Format, Theme, Scale (PNG), Legend, then the pixel or points line. The preview area takes the theme's background colour and keeps its border. A failed PDF toasts `Could not download the file: …`, as SVG and TikZ do.
   - `e2e/export.spec.ts` was updated in this phase for the new description.
 - **4.7 addition (phase 31):** `uiStore` gains `DAGITTY_DETAILS_KEY = 'graphcreator:dagitty-details'`, `dagittyDetails: boolean` (initial value from `readDagittyDetails(safeLocalStorage())`), `setDagittyDetails(on: boolean)` (which also writes), `readDagittyDetails(storage)` (true only for the stored text `'1'`; null or throwing storage gives false) and `writeDagittyDetails(storage, on)` (writes `'1'` or `'0'`, and ignores null or throwing storage). These follow the pattern of `readAnalysisOn` (4.14).
-- **Share (phase 23):** builds `shareUrl(graph)` and writes it with `navigator.clipboard.writeText`. On success it toasts `Link copied. The graph is stored in the link itself, not on a server.`; when the link is longer than `SHARE_LONG` the toast's description adds `The link is long and may not work in every app. Save as GraphCreator to share a file instead.` When the clipboard fails it shows the error toast `Could not copy the link to the clipboard.` There is no dialog.
+- **Share (phase 23):** builds `shareUrl(graph)` and writes it with `navigator.clipboard.writeText`. On success it toasts `Link copied. The graph is stored in the link itself, not on a server.`; when the link is longer than `SHARE_LONG_CHARS` the toast's description adds `The link is long and may not work in every app. Save as GraphCreator to share a file instead.` When the clipboard fails it shows the error toast `Could not copy the link to the clipboard.` There is no dialog.
+- **Share link in an open tab:** the same check runs on `hashchange`, so a share link pasted into a tab that already shows GraphCreator is offered too. During a lesson the link is not opened; a toast says `Exit the lesson first, then open the share link again.`
 - **Opening a share link (phase 23):** `main.tsx` checks `location.hash` after the autosave restore and before the first render. With `#g=…` it removes the fragment at once with `history.replaceState` (so a reload or the autosaved page never applies the link again), does not open the welcome slides automatically on this load, and passes the decoded result to `offerSharedGraph` (exported by `SharedGraphDialog.tsx`, which `App` mounts inside the `ReactFlowProvider`):
   - **Damaged link:** the error toast `Could not open the shared graph.` with the first error message as its description; the stored graph stays.
   - **Stored graph empty, or its `toYaml` equal to the shared one's:** `replaceGraph(shared)`, fit the view, toast `Opened the shared graph.` (or `Opened the shared graph with N warning(s).`).
@@ -1652,13 +1692,15 @@ Scene.marks: SceneMark[]                // drawn after the circles and names, be
 
 Details fixed in phase 9: writes are a trailing debounce (each graph change restarts the 500 ms timer), so a burst of changes is written once, 500 ms after the last one. Only changes to `graph` trigger a write; selection changes and the restore itself do not. After a failed restore the bad text stays in storage until the next change overwrites it. `main.tsx` starts autosave before the first render; the restore toast still shows because sonner replays toasts raised before `<Toaster />` mounts.
 
+A pending write is made at once when the page is hidden or unloaded (`pagehide`, `visibilitychange` to hidden), so a change made just before closing the tab is kept. When another tab writes a different graph to the same key (`storage` event), a toast says `This graph was changed in another tab. Your next change here will overwrite it.`; the graph in this tab is not replaced.
+
 ### 5.6 UI details fixed in wave 4
 
 This is the record of the v1 look. Where it conflicts with 5.1–5.3 or 5.7 (colours, node boxes, handles, badges, bezier edges, `<Background />` and `<Controls />`, raw option values, toolbar order), the newer sections win from phase 16 on. Behaviour not mentioned there (selection sync, drag commit, dialogs, toasts, accessible names of list inputs) still holds.
 
 - **Canvas (phase 6):** React Flow nodes/edges live in local state, rebuilt from the store's `graph` and `selection` when they change, keeping in-drag positions and `measured` sizes; `onNodeDragStop` commits `moveNode`. `onSelectionChange` sets the store selection to the single selected item, or `null` for zero or several. A double-clicked node is centred on the pointer. Shift, Meta or Control multi-select. The invalid-drop toast comes from `onConnectEnd`. Default bezier edges with a closed arrowhead (grey `#737373`; selected blue `#2563eb`, 3 px); valid hovered handle green, invalid red. `<Background />` and `<Controls />`, no minimap. Role colours: exposure `#15803d`, outcome `#1d4ed8`, latent `#4b5563`, adjusted `#b45309`, selected `#7e22ce`, other `#64748b` (each ≥ 4.5:1 with the white badge letter); the box has a role-colour border and a 12 % tint background. `Canvas` fills its parent (`h-full flex-1`).
 - **Side panel (phase 7):** `SidePanel` renders its own `<aside aria-label="Side panel">` (320 px). The untyped option uses the internal select value `untyped`. Empty list items are dropped from what is saved; Enter in the last list input adds an item only when it is not empty; remove/move commit immediately. A draft unit is discarded when the type changes. Role/type options show the raw values. Accessible names: list inputs "Level N" / "Evidence N", buttons "Move level N up", "Remove level N", etc. (end-to-end tests match them with `exact: true`).
-- **Toolbar (phase 8):** the warnings toast after Open/Import has a "Show" action that opens IssuesDialog. The confirmation dialog has title "Start a new graph?", description "Unsaved changes to the current graph will be lost." and a confirm button "New graph" or "Import"; Open does not confirm (per 5.4). After a successful dagitty parse the Toolbar confirms if needed, replaces the graph, closes and resets the dialog, fits the view and toasts warnings; cancelling the confirmation keeps the dialog open. IssueList prefixes "Line N: " only when `line` is set and the message doesn't already start with it. `fitView()` runs in `requestAnimationFrame`. Export text is computed when the dialog opens. MIME types: `application/yaml` and `text/plain`. The dagitty dropdown uses `modal={false}`. Add node centres the node box on the viewport centre. Toolbar order: name, New, Open, Save, dagitty ▾, Add node, Auto-layout, badge on the right.
+- **Toolbar (phase 8):** the warnings toast after Open/Import has a "Show" action that opens IssuesDialog. The confirmation dialog has title "Start a new graph?" for New and "Open this graph?" for Open, description "Unsaved changes to the current graph will be lost." and a confirm button "New graph" or "Import"; Open does not confirm (per 5.4). After a successful dagitty parse the Toolbar confirms if needed, replaces the graph, closes and resets the dialog, fits the view and toasts warnings; cancelling the confirmation keeps the dialog open. IssueList prefixes "Line N: " only when `line` is set and the message doesn't already start with it. `fitView()` runs in `requestAnimationFrame`. Export text is computed when the dialog opens. MIME types: `application/yaml` and `text/plain`. The dagitty dropdown uses `modal={false}`. Add node centres the node box on the viewport centre. Toolbar order: name, New, Open, Save, dagitty ▾, Add node, Auto-layout, badge on the right.
 
 ### 5.7 Visual design ("Calm teal")
 
@@ -1725,26 +1767,27 @@ Light text-on-fill ratios are 7.3 or more; outlines are 3.3–3.5 against `--can
 
 #### 5.7.3 Typography
 
-- **Fonts:** IBM Plex Sans for the interface and IBM Plex Mono for anything that lives in a file (YAML, dagitty code, file names, evidence identifiers, keyboard keys). Packages `@fontsource/ibm-plex-sans` (weights 400, 500, 600) and `@fontsource/ibm-plex-mono` (400, 500) replace `@fontsource-variable/geist`. `--font-sans: 'IBM Plex Sans', system-ui, sans-serif`; `--font-heading: var(--font-sans)`; `--font-mono: 'IBM Plex Mono', ui-monospace, monospace`.
+- **Fonts (since phase 72):** Hanken Grotesk for the interface, the circles and exported images, and JetBrains Mono for labels and for anything that lives in a file (YAML, dagitty code, file names, evidence identifiers, keyboard keys). Packages `@fontsource/hanken-grotesk` (weights 300, 400, 500, 600) and `@fontsource/jetbrains-mono` (400, 500) replace the IBM Plex packages of phases 10–71. `--font-sans: 'Hanken Grotesk', system-ui, sans-serif`; `--font-heading: var(--font-sans)`; `--font-mono: 'JetBrains Mono', ui-monospace, monospace`.
 - **Scale:**
 
 | Name | Size / weight / line height | Use |
 |---|---|---|
-| display | 28 / 600 / 1.2 | welcome slide titles |
-| title | 18 / 600 / 1.3 | dialog titles, lesson titles |
-| heading | 15 / 600 / 1.4 | edge heading `From → To`, panel sections |
-| body | 14 / 400 / 1.5 | default text, fields, buttons (500) |
+| display | 28 / 300 / 1.15, letter-spacing −0.02em | welcome slide titles |
+| title | 20 / 400 / 1.25, letter-spacing −0.015em | dialog titles, lesson step titles, edge heading `From → To` (utility `gc-title`) |
+| heading | the label style below | panel sections |
+| body | 14 / 400 / 1.5 | default text, fields |
 | node | 13 / 500 / 1.25 | names inside circles; from phase 57 the size shrinks to 9 for long names (5.7.6) |
 | hint | 13 / 400 / 1.4 | hints, captions (`--muted-foreground`) |
-| label | 12 / 600, uppercase, letter-spacing 0.06em | panel header "NODE" / "EDGE" in `--accent-foreground` |
+| label | JetBrains Mono 11 / 500, uppercase, letter-spacing 0.06em | buttons, tabs, field labels, section headings, the panel header "NODE" / "EDGE", the saved indicator, the warnings button (utility `gc-label`) |
 
-- Weights: 400 text, 500 for node names, buttons and field labels, 600 for headings. No italics in the interface.
+- Weights: 300 for the display size, 400 text, 500 for node names and labels. No italics in the interface. Uppercase is set in CSS only; the strings in the code and the accessible names stay in sentence case. Labels beside a switch or a checkbox stay in sentence case sans.
 
 #### 5.7.4 Shape, space and elevation
 
-- **Radius:** `--radius: 0.5rem`. Chips, keys and badges `rounded-sm` (≈ 4 px); buttons, fields and rail tools `rounded-md` (≈ 6 px); menus, tooltips and toasts `rounded-lg` (8 px); dialogs, cards and slides `rounded-xl` (≈ 11 px). Nodes are true circles.
+- **Radius (since phase 72):** `--radius: 0.125rem`, and every step of the radius scale (`rounded-sm` … `rounded-4xl`) resolves to it, so every control, chip, menu, tooltip, toast and dialog has 2 px corners. Nodes, canvas marks and the role swatch are true circles.
 - **Space:** a 4 px grid. Comfortable density: text 14 px, controls 32 px high, rail buttons 40 × 40 px. Top bar 48 px high, rail 56 px wide, side panel 320 px wide with 16 px padding, 16 px between fields, 8 px from label to control, lesson panel 300 px.
-- **Elevation:** flat by default; borders separate areas. Level 1 (`0 1px 2px rgb(15 23 42 / 0.08)`): circles, toasts, the saved indicator. Level 2 (`0 8px 24px rgb(15 23 42 / 0.14)`): menus, tooltips, dialogs, welcome slides.
+- **Elevation:** flat; hairline borders separate areas. Circles keep `0 1px 2px rgb(15 23 42 / 0.08)`. Floating layers (menus, tooltips, dialogs) have a 1 px `--border` border and one shadow, `--float-shadow` (`0 6px 20px rgb(15 23 42 / 0.08)`, `rgb(0 0 0 / 0.4)` in dark; class `shadow-float`). The dialog overlay is `black / 30%` without blur.
+- **Controls (since phase 72):** buttons are rectangles with a `gc-label` text; the primary one is solid teal, `outline` has a hairline border, `ghost` is text only. Focus is a 2 px `--ring` ring (1 px on fields), not a glow. Tabs are underlined: a hairline under the list and a 2 px teal line under the active tab, left aligned. A switch is a 32 × 18 px hairline box with a 12 px square thumb, filled teal when on. The active rail tool has the `--accent` tint and a 2 px teal bar on its left. The saved indicator is a hairline box with `gc-label` text. Teal is kept for the primary action, the active state and focus.
 
 #### 5.7.5 Icons and motion
 
@@ -1756,22 +1799,22 @@ Light text-on-fill ratios are 7.3 or more; outlines are 3.3–3.5 against `--can
 **Since phase 57 (GitHub #5):** every circle has the same diameter, and a long name gets a smaller font so it fits. This gives the graph a calmer, more even look than circles sized by their names. Phases 10–56 used name-sized circles (64–136 px, 13 px text); that design is replaced and not kept as an option.
 
 ```ts
-export const NODE_DIAMETER = 96          // px, every circle
-export const LABEL_FONT_MAX = 14         // px, IBM Plex Sans 500
-export const LABEL_FONT_MIN = 9          // px
+export const NODE_DIAMETER_PX = 96          // px, every circle
+export const LABEL_FONT_MAX_PX = 14         // px, Hanken Grotesk 500
+export const LABEL_FONT_MIN_PX = 9          // px
 export const LABEL_MAX_LINES = 5
-export interface NodeLabel { lines: string[]; fontSize: number; truncated: boolean }
+export interface NodeLabel { lines: string[]; fontSizePx: number; truncated: boolean }
 export function nodeLabel(name: string): NodeLabel
 ```
 
-Pure and deterministic (no DOM), so `autoLayout`, the store and the image export can use it. These are the values tuned in phase 61: exported SVGs of the fixtures and of long names were measured in Chromium against the real IBM Plex Sans 500. `NODE_DIAMETER` and the 6 px inset keep every real name clear of the outline (the closest, `Mammography` on one line at 12.5 px, stays about 6.7 px inside it); `LABEL_FONT_MAX` went from 13 to 14 px so a short name does not look lost in the 96 px circle. A name of only wide letters (`WWWWWWWW`, `Mmmmmmmmmm`) still overflows, because the character width is one estimate for every character; that limit is the open issue "Text measurement".
+Pure and deterministic (no DOM), so `autoLayout`, the store and the image export can use it. These are the values tuned in phase 61: exported SVGs of the fixtures and of long names were measured in Chromium against the real IBM Plex Sans 500, and they were checked again for Hanken Grotesk 500 in phase 72: its names average 0.49 em per character and the widest real name, `Mammography`, 0.61 em, so the estimate below stays and that name now stays about 5.3 px inside the outline. `NODE_DIAMETER_PX` and the 6 px inset keep every real name clear of the outline (the closest, `Mammography` on one line at 12.5 px, stays about 6.7 px inside it); `LABEL_FONT_MAX_PX` went from 13 to 14 px so a short name does not look lost in the 96 px circle. A name of only wide letters (`WWWWWWWW`, `Mmmmmmmmmm`) still overflows, because the character width is one estimate for every character; that limit is the open issue "Text measurement".
 
-- **Text metrics at font size `s`:** character width `7.5 / 13 · s`, line height `1.25 · s` (rounded to 0.25 px in the CSS). These scale the estimate the old formula used for 13 px Plex Sans 500.
-- **Fit test:** the lines are stacked and centred vertically. A line fits when its estimated width is at most the circle's chord at the line's edge farthest from the centre, inside an inset of 6 px: with `R = NODE_DIAMETER / 2 − 6` and `y` that distance, the line's width must be at most `2 · √(R² − y²)` (and `y < R`). A label fits when every line fits. Testing per line, rather than the label's bounding box, lets a tapered three- or four-line label keep a larger font.
+- **Text metrics at font size `s`:** character width `7.5 / 13 · s`, line height `1.25 · s` (rounded to 0.25 px in the CSS). These scale the estimate the old formula used for 13 px Plex Sans 500; Hanken Grotesk is narrower on average, so the estimate is on the safe side.
+- **Fit test:** the lines are stacked and centred vertically. A line fits when its estimated width is at most the circle's chord at the line's edge farthest from the centre, inside an inset of 6 px: with `R = NODE_DIAMETER_PX / 2 − 6` and `y` that distance, the line's width must be at most `2 · √(R² − y²)` (and `y < R`). A label fits when every line fits. Testing per line, rather than the label's bounding box, lets a tapered three- or four-line label keep a larger font.
 - **`nodeLabel(name)`:**
   1. Trim the name and split it into words on whitespace.
-  2. For `s` from `LABEL_FONT_MAX` down to `LABEL_FONT_MIN` in steps of 0.5: for k = 1 … `LABEL_MAX_LINES`, greedily fill lines with the smallest character limit (starting at the longest word) that gives at most k lines that fit. The first `s` with a fitting wrapping wins; among its wrappings, the one with the fewest lines wins.
-  3. If nothing fits at `LABEL_FONT_MIN` with the words kept whole: fill a block of 1 … `LABEL_MAX_LINES` lines at that size, each line up to its own chord, breaking a word that is too wide for the line it starts. The fewest lines that hold the whole name win, and `truncated` stays false: a broken long word still shows in full.
+  2. For `s` from `LABEL_FONT_MAX_PX` down to `LABEL_FONT_MIN_PX` in steps of 0.5: for k = 1 … `LABEL_MAX_LINES`, greedily fill lines with the smallest character limit (starting at the longest word) that gives at most k lines that fit. The first `s` with a fitting wrapping wins; among its wrappings, the one with the fewest lines wins.
+  3. If nothing fits at `LABEL_FONT_MIN_PX` with the words kept whole: fill a block of 1 … `LABEL_MAX_LINES` lines at that size, each line up to its own chord, breaking a word that is too wide for the line it starts. The fewest lines that hold the whole name win, and `truncated` stays false: a broken long word still shows in full.
   4. If even `LABEL_MAX_LINES` lines do not hold it, cut the last line and add "…", and set `truncated: true`. The full name then goes in the circle's `title`.
 - **Examples** (unit-tested):
 
@@ -1802,14 +1845,16 @@ Pure and deterministic (no DOM), so `autoLayout`, the store and the image export
 | Edge | selected and on a path | the selected colour with the path's width and dash |
 | Circle | highlighted from the Analysis tab (phase 26) | the hover rim, as in the hover row |
 | Connection line | while dragging | 1.75 px `--primary`, dashed `6 4` |
-| Evidence chip | edge has evidence | 20 px high, `--background`, 1 px `--input` border, `rounded-sm`, `Bookmark` 10 px and the count in Plex Mono 11 px |
-| Sign badge (phase 54) | edge has a sign | 16 px circle, `--background`, 1 px `--edge` border, `+`/`−`/`±` in Plex Sans 12 px weight 500 in `--edge`; `--primary` border and glyph when the edge is selected (5.9) |
+| Evidence chip | edge has evidence | 20 px high, `--background`, 1 px `--input` border, `rounded-sm`, `Bookmark` 10 px and the count in JetBrains Mono 11 px |
+| Sign badge (phase 54) | edge has a sign | 16 px circle, `--background`, 1 px `--edge` border, `+`/`−`/`±` in Hanken Grotesk 12 px weight 500 in `--edge`; `--primary` border and glyph when the edge is selected (5.9) |
 | Edge | Sign colors on (phase 69) | line and arrowhead in `--sign-positive`, `--sign-negative` or `--foreground` by `signTone`; path marking, selection and hover win (5.11) |
-| Edge | Strength on (phase 69) | 1.5 / 3 / 4.5 px by strength, arrowhead `arrowSize(width)`; selected and hover use the larger of their width and this one |
+| Edge | Strength on (phase 69) | 1.5 / 3 / 4.5 px by strength, arrowhead `arrowSizePx(width)`; selected and hover use the larger of their width and this one |
 | Rim mark (phase 69) | Forms or Variable types on | 20 px circle on the rim at 45°, `--background`, 1 px `--edge` border; form glyph top right, type letter top left; the untyped dot moves to the top left when a form mark is shown |
 | Circle | latent, Dashed latent on (phase 69) | outline `2px dashed` in the role line colour |
 
 #### 5.7.8 Voice and copy
+
+**Edges, not arrows (phase 79).** The interface, the help text and the lessons say **edge** for the line between two variables. The tour (step 3) and the first step of *DAG basics* say that edges have a direction and are drawn as arrows; after that the text uses edge, and arrow only where it is clearly easier to follow. Exceptions kept on purpose: the two welcome slides that describe the picture ("every variable and every arrow", "Circles are variables, arrows are causes"), which come before any explanation. The lesson id `arrows` is unchanged, so finished lessons stay finished. Older sections of this spec still say arrow; they mean the same thing.
 
 GraphCreator speaks like a careful colleague reviewing your DAG: precise, neutral and calm, and modest about what a diagram can prove.
 
@@ -1836,19 +1881,19 @@ GraphCreator speaks like a careful colleague reviewing your DAG: precise, neutra
 | `FIELD_TIPS.varType` | "Variable type: how the variable is measured. Categorical and ordinal variables have levels; continuous and discrete variables can have a unit." |
 | `FIELD_TIPS.levels` | "Levels: the values a categorical or ordinal variable can take. For ordinal variables, list them from lowest to highest." |
 | `FIELD_TIPS.unit` | "Unit: the unit a continuous or discrete variable is measured in, such as g or years." |
-| `FIELD_TIPS.evidence` | "Evidence: references that support this arrow, such as PMID:123 or doi:10.1000/xyz. One reference per line." |
-| `FIELD_TIPS.note` | "Note: why you drew this arrow, or what is uncertain about it." |
+| `FIELD_TIPS.evidence` | "Evidence: references that support this edge, such as PMID:123 or doi:10.1000/xyz. One reference per line." |
+| `FIELD_TIPS.note` | "Note: why you drew this edge, or what is uncertain about it." |
 | `PANEL_HELP` | typed `{ title: string; rows: readonly { action: string; how: string }[] }`: the title "Nothing selected." (kept from v1; `e2e/smoke.spec.ts` and `e2e/canvas.spec.ts` check it) followed by four rows: "Add a node" / "Double-click the canvas or press N"; "Connect" / "Drag from the rim of a circle, or press C"; "Delete" / "Select, then press Delete"; "Select several" / "Shift-click"; from phase 21 a fifth row "Undo" / "Press Ctrl+Z" |
 
 Phase 49 adds the simulation texts of 5.9 "Copy".
 
 #### 5.7.9 Welcome slides (`WelcomeDialog.tsx`)
 
-A centred dialog, 480 px wide, `rounded-xl`, elevation 2, over a dimmed page. It is open while `useUiStore().welcomeOpen` is true and shows slide `welcomeSlide`.
+A centred dialog, 480 px wide, 2 px corners, the floating shadow, over a dimmed page. It is open while `useUiStore().welcomeOpen` is true and shows slide `welcomeSlide`.
 
-- **When it opens:** on the first visit (`hasBeenWelcomed()` from `src/lib/welcome.ts` returns false; `main.tsx` then calls `openWelcome()`), and from the **Help** button in the top bar (always at slide 1; called Lessons until phase 18).
+- **When it opens:** on the first visit (`hasBeenWelcomed()` from `src/lib/welcome.ts` returns false; `main.tsx` then calls `openWelcome()`), and, until phase 75, from the **Help** button in the top bar (always at slide 1; called Lessons until phase 18). Since phase 75 only the first visit opens them.
 - **Closing:** any way of closing (Escape, Skip, "Get started", "Take the tour") calls `markWelcomed()`. That writes `localStorage['graphcreator:welcomed'] = '1'`; all storage access is in try/catch, and a blocked storage means the slides show again on the next visit.
-- **Navigation:** a row of four dots (the current one is a 16 px teal pill) and "Skip" at the bottom of slides 1–3. Arrow keys and "Next" move between slides.
+- **Navigation:** a row of four 2 px bars (the current one is 16 px wide and teal) and "Skip" at the bottom of slides 1–3. Arrow keys and "Next" move between slides.
 
 | Slide | Picture | Title (display) | Body |
 |---|---|---|---|
@@ -1912,11 +1957,11 @@ export function stepDone(step: LessonStep, ctx: LessonContext): boolean   // (no
 |---|---|---|---|---|
 | 1 | Add a variable | "Each circle is a variable." | "Double-click the canvas, or press N and click." | `graph.nodes.length >= 1` |
 | 2 | Name it | "Give the variable a name in the panel on the right." | "Rename the node to Smoking." | some node's name is not `defaultNodeName`-style (`/^Node \d+$/` does not match) |
-| 3 | Draw a cause | "An arrow means: this variable affects that one." | "Add a second node, then drag from the rim of one circle to the other." | `graph.edges.length >= 1` |
+| 3 | Draw a cause | "An edge joins two variables. Edges have a direction and are drawn as arrows: this variable affects that one." | "Add a second node, then drag from the rim of one circle to the other." | `graph.edges.length >= 1` |
 | 4 | Give it a role | "A role says what the variable is in your question. The color shows it." | "Set the role of one node to Exposure." | some node has role `exposure` |
 | 5 | Done | "That is all you need to start. Your own graph comes back when you finish." | none | always true |
 
-**Lesson panel:** 300 px, `--background`, border on the right, 20 px padding. From top to bottom:
+**Lesson panel:** 300 px by default (resizable since phase 77, 5.1), `--background`, border on the right, 20 px padding. From top to bottom:
 - a header with the label "LESSON · STEP n OF m" (label style) and a close button (`aria-label="Close lesson"`, calls `exit()`);
 - the step title (title style) and the body, when there is one;
 - from phase 42, the **Key idea** box when the step has `keyIdea`: `rounded-lg`, 1 px `--border`, 12 px padding; a first line with a `Lightbulb` icon (16 px, `--primary`) and the label "Key idea" (label style), then the sentence;
@@ -1935,10 +1980,11 @@ On a Mac (`/Mac|iPhone|iPad/` in `navigator.userAgent`, as `ToolRail`) the panel
 
 #### 5.7.11 Help menu and Lessons dialog (phase 44)
 
-- **Help menu.** The top bar's Help button (same look and position, `CircleHelp` icon and the word Help) opens a dropdown menu with **Welcome** (`Sparkles` icon; calls `openWelcome()`, slide 1 as before) and **Lessons…** (`BookOpen` icon; calls `openLessons()`).
+- **Since phase 75** there is no Help button or menu. The sidebar has two buttons in its place (5.1): **Getting started** (`Sparkles` icon) calls `lessonStore.start('tour')` directly, and **Lessons** (`BookOpen` icon) calls `openLessons()`. The welcome slides open only on the first visit (5.7.9); nothing reopens them. Both buttons stay enabled during a lesson: starting a lesson ends the running one first.
+- **Help menu (phases 44–74).** The top bar's Help button (same look and position, `CircleHelp` icon and the word Help) opens a dropdown menu with **Welcome** (`Sparkles` icon; calls `openWelcome()`, slide 1 as before) and **Lessons…** (`BookOpen` icon; calls `openLessons()`).
 - **Lessons dialog** (`LessonsDialog.tsx`, mounted by `App`; open while `uiStore.lessonsOpen`): 560 px wide, at most 80 vh tall with the list scrolling. Title "Lessons". Description "Short interactive lessons on a practice graph. Your own graph is set aside and comes back when you finish."
   - Two groups, each a `<section>` with a heading (label style) and a `<ul>` with `aria-label` = the heading: "Using GraphCreator" (`track: 'app'`) and "Causal thinking" (`track: 'causal'`), lessons in `LESSONS` order.
-  - Each row: the lesson's number in the course (1–14, Plex Mono, muted), the title (500 weight) with the summary below it (muted, 13 px), and on the right a `CircleCheck` icon in `--primary` with the accessible name "Finished" when the id is in `done`, then a small outline button **Start** (`aria-label="Start <title>"`).
+  - Each row: the lesson's number in the course (1–14, JetBrains Mono, muted), the title (500 weight) with the summary below it (muted, 13 px), and on the right a `CircleCheck` icon in `--primary` with the accessible name "Finished" when the id is in `done`, then a small outline button **Start** (`aria-label="Start <title>"`).
   - Start closes the dialog and calls `useLessonStore.getState().start(id)`. Starting while a lesson runs exits that lesson first (4.8).
   - Below the groups a muted line: `<n> of 14 finished.` (`0 of 14 finished.` at first).
   - Close button and Escape close the dialog (`closeLessons()`).
@@ -1949,7 +1995,7 @@ On a Mac (`/Mac|iPhone|iPad/` in `navigator.userAgent`, as `ToolRail`) the panel
 While a lesson step has `pointer`, each entry whose node exists in the graph shows a label on the canvas.
 
 - `CircleNodeData` gains `pointer?: string`. `Canvas` sets it from the current step's `pointer` (names mapped to ids) while a lesson runs; otherwise it is undefined.
-- `CircleNode` draws the label centred above the circle with a 10 px gap: a pill in `--primary` with `--primary-foreground` text, 12 px weight 500, 2 px × 8 px padding, `rounded-full`, no wrapping, with a 6 px triangle pointing down at the circle. It has `data-lesson-pointer`, `pointer-events: none` and `aria-hidden="true"` (the lesson panel names the same variable in words).
+- `CircleNode` draws the label centred above the circle with a 10 px gap: a 2 px-cornered label in `--primary` with `--primary-foreground` text in `gc-label` style, 2 px × 8 px padding, no wrapping, with a 6 px triangle pointing down at the circle. It has `data-lesson-pointer`, `pointer-events: none` and `aria-hidden="true"` (the lesson panel names the same variable in words).
 - It pulses gently: the keyframes `gc-pointer-pulse` in `canvas.css` move it up 3 px and back and fade a 6 px `--primary` ring out around it, 1.6 s, `ease-in-out`, repeating. Under `prefers-reduced-motion: reduce` it does not move.
 - The label is part of the node, so it pans, zooms and is clipped with it; it is not part of image exports.
 - Phase 43 also records `lessonEvent({ kind: 'edge-refused', format: check.reason })` in `Canvas` wherever a connection is refused (the two places that toast `check.message`).
@@ -1958,7 +2004,7 @@ While a lesson step has `pointer`, each entry whose node exists in the graph sho
 
 **Tabs.** The side panel starts with a tab list (shadcn `tabs`, `aria-label="Side panel view"`) holding **Edit** and **Analysis**, bound to `uiStore.sidePanelTab`. Edit shows today's content (5.1, 5.3). Whenever the store's `selection` changes to a node or edge, the tab switches to Edit (`SidePanel` watches `selection`; this covers canvas clicks, new nodes, double-click rename and IssuesDialog). Clicking empty canvas leaves the tab as it is. The tab is not remembered across reloads.
 
-**Layout.** The Analysis tab is a column of five sections in the order of `ANALYSIS_KEYS`: Report, Adjustment sets, Paths, Instruments, Independencies. Each section header has the title (15 px, semibold, as the editor headings), an optional count in Plex Mono 13 px muted (`(3)`), and on the right a shadcn `switch` with `aria-label="Show <title, lower case>"` bound to `analysisOn`. A switched-off section shows only its header. Sections are separated by a 1 px `--border` line and 16 px of space.
+**Layout.** The Analysis tab is a column of five sections in the order of `ANALYSIS_KEYS`: Report, Adjustment sets, Paths, Instruments, Independencies. Each section header has the title (15 px, semibold, as the editor headings), an optional count in JetBrains Mono 13 px muted (`(3)`), and on the right a shadcn `switch` with `aria-label="Show <title, lower case>"` bound to `analysisOn`. A switched-off section shows only its header. Sections are separated by a 1 px `--border` line and 16 px of space.
 
 **Empty state.** With no exposure or no outcome (`status: 'no-exposure-or-outcome'`), a muted line at the top reads `Mark at least one exposure and one outcome to see the analysis.` Report, Adjustment sets, Paths and Instruments then show only their headers; Independencies still works.
 
@@ -1979,7 +2025,7 @@ While a lesson step has `pointer`, each entry whose node exists in the graph sho
 
 **Instruments:** count = number of instruments. One row per instrument: `<name>` or `<name> | <given names>`. With `'needs-single'`: `Instruments need exactly one exposure and one outcome.` With none: `No instruments, as implied by this DAG.`
 
-**Independencies:** count = number of independencies. One row per item in Plex Mono: `A ⫫ B` or `A ⫫ B | C, D` (U+2AEB). Intro line `Independencies implied by this DAG, which you can test in your data:`. With none: `This DAG implies no testable independencies.`
+**Independencies:** count = number of independencies. One row per item in JetBrains Mono: `A ⫫ B` or `A ⫫ B | C, D` (U+2AEB). Intro line `Independencies implied by this DAG, which you can test in your data:`. With none: `This DAG implies no testable independencies.`
 
 **Long lists.** Paths, Instruments and Independencies show the first 20 rows, then a link button `Show all <n>` that expands the list (local component state, reset when the tab is left).
 
@@ -2000,7 +2046,7 @@ The fields of 4.16 are edited in a **Simulation** section at the bottom of both 
 - It sits under the editor's last field, above the Delete button, after a 1 px `--border` line.
 - Its trigger is a full-width ghost button reading "Simulation", in the editor heading style (15 px, semibold), with a `ChevronRight` icon that turns 90° when open and `aria-expanded`. It carries the info tip `FIELD_TIPS.simulation`.
 - The open state is `uiStore.simulationOpen`, shared by both editors and kept across visits.
-- When the section is closed and `marked` is true (the editor passes `hasSimulationDetails(item)`), the trigger shows the muted text `set` in Plex Mono 13 px after the title, so hidden details are not forgotten.
+- When the section is closed and `marked` is true (the editor passes `hasSimulationDetails(item)`), the trigger shows the muted text `set` in JetBrains Mono 13 px after the title, so hidden details are not forgotten.
 
 **Node editor (phase 52).** The section holds these fields, in this order:
 - **Shares**, shown for a categorical or ordinal node with at least two levels.
@@ -2026,7 +2072,7 @@ The fields of 4.16 are edited in a **Simulation** section at the bottom of both 
 **`ListEditor` addition (phase 52).** `onCommit(items, origin)` gains a second argument: `origin[i]` is the index in the `items` prop of the row that became item `i`, or `null` for a row added since mount. Rows keep their origin through moves and edits. Existing callers ignore the argument.
 
 **Canvas (phase 54).** From phase 69 the badge shows only while the Signs display option is on (4.18, 5.11).
-- Each edge with a `signBadge` shows a badge at its midpoint: a 16 px circle with a `--background` fill and a 1 px `--edge` border, and the glyph `+`, `−` or `±` in Plex Sans 12 px, weight 500, `--edge`. It has `role="img"` and `aria-label` `Positive effect`, `Negative effect` or `Mixed effects per level`, and the `title` `Sign: positive` and so on.
+- Each edge with a `signBadge` shows a badge at its midpoint: a 16 px circle with a `--background` fill and a 1 px `--edge` border, and the glyph `+`, `−` or `±` in Hanken Grotesk 12 px, weight 500, `--edge`. It has `role="img"` and `aria-label` `Positive effect`, `Negative effect` or `Mixed effects per level`, and the `title` `Sign: positive` and so on.
 - When the edge also has an evidence chip, the badge and the chip sit side by side with a 4 px gap, centred together on the midpoint (badge first).
 - A click on the badge selects the edge, like the chip. A selected edge's badge has a `--primary` border and glyph.
 - `FloatingEdgeData` gains `sign?: 'positive' | 'negative' | 'mixed'` (phase 49), filled by `Canvas` from `signBadge(edge.sign)`.
@@ -2105,13 +2151,13 @@ The display options of 4.18 are switched in the side panel, so the canvas shows 
 
 **Canvas (phase 69).**
 - `Canvas` fills the 4.18 "Canvas data" fields from `uiStore.display`, and `FloatingEdgeData.sign` only while Signs is on.
-- **Edges** (`FloatingEdge.tsx`, `canvas.css`): the line and arrowhead carry `data-tone` when `tone` is set, coloured `--sign-positive`, `--sign-negative` or `--foreground`. A `width` sets the line's stroke width, and the arrowhead marker is `arrowSize(width)` long and wide (9 without a width). Precedence, from strongest:
+- **Edges** (`FloatingEdge.tsx`, `canvas.css`): the line and arrowhead carry `data-tone` when `tone` is set, coloured `--sign-positive`, `--sign-negative` or `--foreground`. A `width` sets the line's stroke width, and the arrowhead marker is `arrowSizePx(width)` long and wide (9 without a width). Precedence, from strongest:
   - on an open causal or biasing path (5.7.7): the path's colour, width and dash, as now, whatever the tone and width;
   - selected: `--primary`, width `max(2.5, width)`;
   - hover: `--edge-hover`, width `max(2, width)`;
   - otherwise the tone (or `--edge`) and the width (or 1.5).
 - **Sign badge:** with a tone, its border and glyph take the tone's colour (selected still `--primary`).
-- **Marks** (`CircleNode.tsx`): a form mark at the top right and a type mark at the top left, each a 20 px circle with a `--background` fill and a 1 px `--edge` border, centred on the rim at 45° like the untyped dot. The form mark holds an inline SVG of `FORM_GLYPHS[form]` in a 10 px square, stroked 1.5 px in `--edge`, round caps and joins; the type mark holds the letter in Plex Sans 11 px, weight 500, `--edge`. Each has `role="img"` with `MARK_LABELS` as `aria-label` and `title`. They are decorative to pointer events (`pointer-events: none`), so a click lands on the circle.
+- **Marks** (`CircleNode.tsx`): a form mark at the top right and a type mark at the top left, each a 20 px circle with a `--background` fill and a 1 px `--edge` border, centred on the rim at 45° like the untyped dot. The form mark holds an inline SVG of `FORM_GLYPHS[form]` in a 10 px square, stroked 1.5 px in `--edge`, round caps and joins; the type mark holds the letter in Hanken Grotesk 11 px, weight 500, `--edge`. Each has `role="img"` with `MARK_LABELS` as `aria-label` and `title`. They are decorative to pointer events (`pointer-events: none`), so a click lands on the circle.
 - **Untyped dot:** when a form mark is shown on an untyped node, the dot moves to the top left (an untyped node has no type mark), so the two never overlap.
 - **Dashed latent:** the circle carries `data-dashed`, and its outline becomes `2px dashed` in the role line colour; selected and drop-target looks are unchanged.
 - 5.7.7 gains the rows of 4.18 (tone colours, strength widths, the marks and the dashed outline).
@@ -2181,7 +2227,9 @@ The display options of 4.18 are switched in the side panel, so the canvas shows 
 | Brand colour | Teal `#0F766E`, medium amount (tinted canvas, logo, panel header, active tool, primary buttons) | Indigo; berry; navy and coral; subtle or bold amounts | User's choice. Teal stays clear of the role hues, so selection does not look like a role. |
 | Role colours | Soft pastels in the familiar hues (fill, line, text per role) | DAGitty-strength colours; colour only exposure and outcome | User's choice. The "Other" outline was darkened from the canvas's `#8996A8` to `#7D8A9C` to reach 3:1 against `--canvas`. |
 | Role cue on the canvas | Colour only; the side panel names the role | Letter badges (v1); ring styles; a legend; ring styles + legend | User's choice, made after the colour-blindness trade-off was raised. Replaces the v1 row "Role visuals". |
-| Fonts | IBM Plex Sans + IBM Plex Mono via `@fontsource` | Geist (v1); Inter; Plus Jakarta Sans; Geist Mono, JetBrains Mono | User's choice. |
+| Fonts | Hanken Grotesk + JetBrains Mono via `@fontsource` (phase 72) | IBM Plex Sans + Mono (phases 10–71); Geist (v1, and the closest match to the reference, but the default of many generated apps); Host Grotesk + DM Mono; Inter | User's choice, from specimens. |
+| Screen layout (phase 73) | Labelled, collapsible sidebar; header with the graph name above a bordered canvas sheet; undo, redo and zoom floating on the canvas; side panel of cards | Top bar plus icon rail (phases 1–72); header and cards with the rail kept; sidebar only; undo, redo and zoom in the sidebar | The top bar, icon rail and tabbed inspector are the skeleton most generated editors share. Costs about 150 px of canvas width with the sidebar open, which is why it collapses. |
+| Interface style (phase 72) | "Technical": 2 px corners, hairlines, uppercase mono labels, underline tabs, light large headings; reference [DataPilot](https://dribbble.com/shots/27984494-AI-Data-Engineering-Web-App-Design-DataPilot) | The stock shadcn look of phases 10–71 (rounded controls, segmented tabs, pill switches, shadows) | Feedback that the app looked generated and like many other apps. Palette and behaviour unchanged. |
 | Density and corners | Comfortable (14 px text, 32 px controls); soft corners (`--radius: 0.5rem`) | Compact; roomy; crisp or round corners | User's choice. |
 | Node shape | Circle with the name inside; the circle grows with the name | Box with badge (v1); pill; two-line card; ellipse; name below a fixed circle | User's choice. |
 | Edge drawing | Straight, from rim to rim along the line between centres | Bezier (v1); right angles; open arrowheads | User's choice ("from the point closest to the node they connect to"). |
@@ -2219,7 +2267,7 @@ The display options of 4.18 are switched in the side panel, so the canvas shows 
 | `renameNode` keeps the centre | The store shifts `pos` when the diameter changes | Grow from the top-left corner | Circles stay where the user put them; `pos` keeps its file meaning. |
 | Undo history (wave 12) | Snapshot stacks of immutable graphs in `graphStore` (4.10), 100 steps; `replaceGraph` clears them; not autosaved | A library such as zundo; command objects; undoing New and Open | Graphs are immutable, so snapshots are cheap and need no dependency. New and Open already ask first. |
 | Undo controls (wave 12) | Ctrl/⌘+Z, Ctrl/⌘+Shift+Z, Ctrl+Y and two buttons in the tool rail | Top bar buttons; shortcuts only | User's choice. |
-| Image export source (wave 12) | Drawn from the graph data with the canvas geometry, light palette, embedded IBM Plex Sans | Capturing the DOM (e.g. `html-to-image`); following the current theme | No dependency; the image is independent of zoom, selection and theme. |
+| Image export source (wave 12) | Drawn from the graph data with the canvas geometry, light palette, embedded Hanken Grotesk | Capturing the DOM (e.g. `html-to-image`); following the current theme | No dependency; the image is independent of zoom, selection and theme. |
 | Export dialog look (wave 12) | Built in the Calm teal style of the existing dialogs, no design rounds | Design rounds first | User's choice. |
 | Share behaviour (wave 12) | Share copies the link at once and toasts; no dialog | A dialog with the link and a Copy button | User's choice. |
 | Share link format (wave 12) | `#g=` + base64url of deflate-raw `toYaml` text, via the browser's `CompressionStream` | `lz-string`; uncompressed base64; a query parameter | No dependency; the fragment is never sent to a server. |
@@ -2274,6 +2322,7 @@ The display options of 4.18 are switched in the side panel, so the canvas shows 
 | Understanding checks | Picks answered on the canvas by selecting a node, checked against the analysis engine | Multiple choice in the panel; both; none | Recommended option. |
 | Lesson text | Written in full during design, in `docs/LESSONS.md`, binding for the lesson files | Outlines only, text by the phase agents; text reviewed lesson by lesson | Recommended option; LESSONS.md keeps SPEC.md readable. |
 | Lesson accuracy | Every causal claim in a lesson is a unit test against `src/model/analysis/` | Only the pick answers; no tests | Recommended option. |
+| Getting started (phase 75) | Two sidebar buttons, Getting started (starts the tour) and Lessons, replace the Help menu; the welcome slides show on the first visit only | Keep the Help menu; Getting started reopens the slides | User's choice: one click to the tour, one to the list. |
 | Lessons list | Help becomes a menu (Welcome, Lessons…); Lessons… opens a dialog with the two tracks | The last welcome slide; a Lessons button in the top bar; a book icon in the tool rail | Recommended option, picked from four drawn options. |
 | Key idea and pointer look | A Key idea box in the panel and a pulsing teal label on the canvas above the named nodes | The hover rim only; a bold lead sentence; dimming the rest of the canvas | User's choice, picked from four drawn options. |
 | Wrong picks | The node's own explanation, and a Show answer link after two wrong picks | Explanation only; a generic "Try again"; silent | User's choice. |
@@ -2364,7 +2413,7 @@ General rules for every phase:
 | 28 | Instrumental variables | 24 | 14 | `src/model/analysis/instruments.ts`, `instruments.test.ts` |
 | 29 | Analysis tab | 24 | 14 | `src/components/SidePanel.tsx`, `src/components/AnalysisPanel.tsx` |
 | 30 | Analysis integration and end-to-end tests | 25, 26, 27, 28, 29 | 15 | `e2e/analysis.spec.ts`, fixes in any file of phases 24–29, this spec's Status line and Open issues, `docs/IDEAS.md` |
-| 31 | Export contracts | 30 | 16 | `src/model/exchange.ts` (+ test), `src/model/palette.ts` (+ test), `src/model/fileFormat.ts` (+ test), stubs `src/model/{gml,dot,networkx,bnlearn,tetrad,mermaid}.ts`, `src/model/dagitty.ts` (the `opts` parameter only), `src/lib/imageExport.ts` (+ test; signatures and the palette move only), `src/lib/imageScene.ts` (types, `LEGEND`, stub), `src/lib/pdfExport.ts` (`toPdf` real, `sceneToPdf` stub), `src/store/uiStore.ts` (+ test), `src/components/CodeDialog.tsx` (the `COPY` table only), `src/components/ui/checkbox.tsx` |
+| 31 | Export contracts | 30 | 16 | `src/model/exchange.ts` (+ test), `src/model/palette.ts` (+ test), `src/model/fileFormat.ts` (+ test), stubs `src/model/{gml,dot,networkx,bnlearn,tetrad,mermaid}.ts`, `src/model/dagitty.ts` (the `opts` parameter only), `src/lib/imageExport.ts` (+ test; signatures and the palette move only), `src/lib/imageScene.ts` (types, `LEGEND_PX`, stub), `src/lib/pdfExport.ts` (`toPdf` real, `sceneToPdf` stub), `src/store/uiStore.ts` (+ test), `src/components/CodeDialog.tsx` (the `COPY` table only), `src/components/ui/checkbox.tsx` |
 | 32 | dagitty details | 31 | 17 | `src/model/dagitty.ts`, `dagitty.test.ts` |
 | 33 | GML | 31 | 17 | `src/model/gml.ts`, `gml.test.ts` |
 | 34 | DOT | 31 | 17 | `src/model/dot.ts`, `dot.test.ts` |
@@ -2405,6 +2454,14 @@ General rules for every phase:
 | 69 | Canvas display | 67 | 32 | `src/components/Canvas.tsx`, `canvas/FloatingEdge.tsx`, `canvas/CircleNode.tsx`, `canvas/canvas.css`, `e2e/simulation.spec.ts` |
 | 70 | Images with display options | 67 | 32 | `src/lib/imageScene.ts` (+ test), `src/lib/imageExport.ts` (+ test), `src/lib/pdfExport.ts` (+ test), `src/lib/__snapshots__/imageExport/*` |
 | 71 | Display integration and end-to-end tests | 68, 69, 70 | 33 | `e2e/display.spec.ts` (new), fixes in any file of phases 67–70, this spec's Status line and Open issues, `docs/IDEAS.md` |
+| 72 | Technical restyle | 71 | 34 | `src/index.css`, `src/components/ui/*`, `src/components/*.tsx`, `src/components/canvas/canvas.css`, `src/lib/imageScene.ts` (+ test), `src/lib/imageExport.ts` (+ test), `src/lib/__snapshots__/imageExport/*`, `package.json`, this spec, `docs/IDEAS.md` |
+| 73 | Sidebar layout | 72 | 35 | `src/App.tsx`, `src/components/Sidebar.tsx`, `GraphHeader.tsx`, `CanvasControls.tsx`, `FileActions.tsx`, `fileActionsContext.ts` (all new), `SavedIndicator.tsx`, `SidePanel.tsx`, `AnalysisPanel.tsx`, `src/store/uiStore.ts`, `src/lib/copy.ts`, `src/lessons/files.ts`, `docs/LESSONS.md`, `e2e/fixtures.ts`, `e2e/smoke.spec.ts`, `e2e/lesson.spec.ts`; `TopBar.tsx` and `ToolRail.tsx` are deleted |
+| 75 | Getting started and Lessons buttons | 74 | 35 | `src/components/Sidebar.tsx`, `e2e/lesson.spec.ts`, `lessons.spec.ts`, `share.spec.ts`, `smoke.spec.ts`, `welcome.spec.ts` |
+| 79 | Edges, not arrows | 78 | 35 | `src/components/GraphHeader.tsx`, `src/lib/copy.ts`, `src/lessons/*.ts`, `docs/LESSONS.md`, `e2e/editing.spec.ts`, `e2e/lessons.spec.ts` |
+| 78 | Free panel widths, side panel snaps shut | 77 | 35 | `src/components/ResizeHandle.tsx`, `SidePanel.tsx`, `Sidebar.tsx`, `LessonPanel.tsx`, `src/App.tsx`, `src/lib/panelSize.ts`, `panelSize.test.ts`, `src/store/uiStore.ts`, `e2e/smoke.spec.ts`, `e2e/lesson.spec.ts` |
+| 77 | Resizable lesson panel | 76 | 35 | `src/components/LessonPanel.tsx`, `src/lib/panelSize.ts`, `src/store/uiStore.ts`, `e2e/lesson.spec.ts` |
+| 76 | Sidebar resizing during a lesson | 75 | 35 | `src/components/Sidebar.tsx`, `e2e/lesson.spec.ts` |
+| 74 | Resizable panels | 73 | 35 | `src/components/ResizeHandle.tsx`, `src/lib/panelSize.ts`, `src/lib/panelSize.test.ts` (all new), `Sidebar.tsx`, `SidePanel.tsx`, `SavedIndicator.tsx`, `GraphHeader.tsx`, `src/App.tsx`, `src/store/uiStore.ts`, `e2e/smoke.spec.ts`, `e2e/lesson.spec.ts` |
 
 Wave 12 has one exception to disjoint ownership: phases 22 and 23 each add one button to `TopBar.tsx`. Phase 22 places Export… directly after the Save split button and phase 23 places Share directly after Export… (or after the Save split button when Export… is not there yet); neither changes anything else in the file. The small conflict is resolved when the second of them lands.
 
@@ -2495,7 +2552,7 @@ Phases: 3. Parallel: single phase. Integration check after the wave: all checks.
 - **Work:**
   - `layout.ts`: implement 4.5 fully.
   - `yaml.ts`: export `parseYaml(text: string): Result<Graph>`, `toYaml(graph: Graph): string` and `fileSlug(name?: string): string` with JSDoc from 4.1; bodies `throw new Error('Not implemented yet (spec phase 4).')`.
-  - `dagitty.ts`: export `DAGITTY_SCALE = 100`, `parseDagitty(text: string): Result<Graph>`, `toDagitty(graph: Graph): string`, `toDagittyIds(nodes: GNode[]): Map<string, string>` with JSDoc from 4.2; bodies throw `Not implemented yet (spec phase 5).`
+  - `dagitty.ts`: export `DAGITTY_PX_PER_UNIT = 100`, `parseDagitty(text: string): Result<Graph>`, `toDagitty(graph: Graph): string`, `toDagittyIds(nodes: GNode[]): Map<string, string>` with JSDoc from 4.2; bodies throw `Not implemented yet (spec phase 5).`
   - `result.ts`: add `nodeId?: string` to `Issue` (3.3). `validate.ts`: set `nodeId` on every node-specific warning (no type, too few levels, duplicate levels); extend `validate.test.ts` to check it.
   - `graphStore.ts`: implement 4.6.
 - **Tests:** `layout.test.ts` and `graphStore.test.ts` (section 9); the `nodeId` checks in `validate.test.ts`.
@@ -2948,7 +3005,7 @@ Phases: 31. Parallel: single phase. Check after the wave: all checks. The app ru
   - **`exchange.ts`:** `ExchangeNode`, `ExchangeEdge`, `buildGraph`, `encodeList`, `decodeList` and `ignoredAttribute`, for real (4.15 "Shared parts").
   - **`palette.ts`:** `ImageTheme`, `ExportPalette` and `EXPORT_PALETTES` with both themes (4.11).
   - **`imageExport.ts`:** imports the palette from `palette.ts`, re-exports `EXPORT_PALETTES` and `ImageTheme`, and drops `EXPORT_PALETTE`; its users use `EXPORT_PALETTES.light`. Add `ImageOptions`, `'pdf'` in `ImageFormat` and `.pdf` in `imageFileName`. The new options are accepted and ignored. The palette test moves to `palette.test.ts`.
-  - **`imageScene.ts`:** the types and `LEGEND` of 4.11, with `imageScene` as a stub.
+  - **`imageScene.ts`:** the types and `LEGEND_PX` of 4.11, with `imageScene` as a stub.
   - **`pdfExport.ts`:** `toPdf` for real (`sceneToPdf(imageScene(graph, opts))`), with `sceneToPdf` as a stub.
   - **`fileFormat.ts`:** `GraphFormat`, `ExportFormat`, `EXPORT_FORMATS`, `EXPORT_FILES`, `exportText`, `exportFileName`, the new detection order and dispatch (4.15).
   - **Format modules:** the six format modules as stubs with their 4.15 signatures.
@@ -3485,7 +3542,7 @@ Phases: 57. Parallel: single phase. Check after the wave: all checks. In the app
 - **Contracts used:** `Graph` (3.2), the YAML rules (4.1), the store and history (4.6, 4.10), the UI store pattern (4.7), `replaceGraph` and the lesson store (4.8).
 - **Work:**
   - **`nodeSize.ts`:** 5.7.6 for real, with the starting values. Remove the old exports.
-  - **Callers:** replace `nodeDiameter(…)` with `NODE_DIAMETER` and `wrapLabel` with `nodeLabel` everywhere (4.17 "Size"). In the UI and image files this is mechanical, with one exception: `CircleNode` already sets the label's `font-size` and `line-height` (1.25 × size) inline from `nodeLabel`, so the canvas never overflows. Image text keeps its fixed 13 px until phase 61. Regenerate the image snapshots (`npx vitest -u`) and look at a few to check the circles.
+  - **Callers:** replace `nodeDiameter(…)` with `NODE_DIAMETER_PX` and `wrapLabel` with `nodeLabel` everywhere (4.17 "Size"). In the UI and image files this is mechanical, with one exception: `CircleNode` already sets the label's `font-size` and `line-height` (1.25 × size) inline from `nodeLabel`, so the canvas never overflows. Image text keeps its fixed 13 px until phase 61. Regenerate the image snapshots (`npx vitest -u`) and look at a few to check the circles.
   - **`graphStore.ts`:** remove the rename shift; add `setLocked` and the guards (4.17 "Store").
   - **`graph.ts`, `schema.ts`, `yaml.ts`:** `Graph.locked` and the file key (4.17 "File"). Add the fixture `locked.dag.yaml`.
   - **`uiStore.ts`:** `namePreview`.
@@ -3496,7 +3553,7 @@ Phases: 57. Parallel: single phase. Check after the wave: all checks. In the app
 - **Out of scope:** the font size in images, the preview, the toggle and the locked editor.
 - **Details fixed in phase 57:**
   - `nodeLabel` keeps words whole while it looks for a font size, and breaks one only in the fallback (5.7.6 step 3). A broken word is not truncation: `truncated` is true only when text is dropped for an ellipsis, which takes a name of about 70 characters.
-  - `lineHeight(fontSize)` is exported for the canvas and the images. `CircleNode` sets only `font-size` inline, because `canvas.css` gives `.gc-circle` a unitless `line-height: 1.25`.
+  - `lineHeightPx(fontSize)` is exported for the canvas and the images. `CircleNode` sets only `font-size` inline, because `canvas.css` gives `.gc-circle` a unitless `line-height: 1.25`.
   - The store guards `addNodeAt`, `renameNode`, `connect` and `removeSelection`, which do not go through `commit` or need their own answer; the other actions are stopped by the `commit` backstop.
   - `setLocked` bypasses `commit` (which would refuse it) and records through `record` directly.
   - `EdgeCheck.reason` gained `'locked'` (4.17), so `connect` can report it.
@@ -3516,7 +3573,7 @@ Phases: 58, 59, 60, 61. Parallel: all four, one sub agent each in its own worktr
 - **Owns files:** see the task graph row.
 - **Work:**
   - `syncFlow` takes `namePreview` in its overlay. A node's data carries the shown name (the preview's trimmed draft when it is non-empty, otherwise the stored name). The reuse check compares the shown name.
-  - Nodes are `NODE_DIAMETER` wide and high. `measured` is kept across renames, since the size no longer changes.
+  - Nodes are `NODE_DIAMETER_PX` wide and high. `measured` is kept across renames, since the size no longer changes.
   - `CircleNode` renders `nodeLabel` of the shown name (phase 57 set up the inline font size), with `title` when truncated. The accessible name uses the shown name.
   - **Lock:** with `graph.locked`, `<ReactFlow>` gets `nodesDraggable={false}`, `nodesConnectable={false}` and `deleteKeyCode={null}`, and `onDoubleClick`, the Add-tool `onPaneClick` and `onDelete` return early (5.10). The store guards stay the backstop.
 - **Tests:** the Canvas unit tests (if any) and existing e2e tests keep passing; the new end-to-end coverage is phase 62's.
@@ -3552,9 +3609,9 @@ Phases: 58, 59, 60, 61. Parallel: all four, one sub agent each in its own worktr
 - **Depends on:** phase 57.
 - **Owns files:** see the task graph row.
 - **Work:**
-  - `imageScene`: each node's text takes `nodeLabel(name).fontSize`, with a line pitch of 1.25 × the size and the baseline rule of 4.11 scaled from 13 px.
+  - `imageScene`: each node's text takes `nodeLabel(name).fontSizePx`, with a line pitch of 1.25 × the size and the baseline rule of 4.11 scaled from 13 px.
   - `toSvg` and `sceneToPdf` write the per-node size. In TikZ, each node gets `font=\sffamily\fontsize{<0.75·s>}{<0.75·1.25·s>}\selectfont`.
-  - Tune `NODE_DIAMETER`, `LABEL_FONT_MIN`, `LABEL_FONT_MAX` and the inset by looking at exported SVGs (with the embedded Plex font) of the fixtures and of long names such as `Antihypertensive medication use`. Text must not touch the outline at any size, and the circles should not look empty for short names. Update the constants, the 5.7.6 example table and its unit tests together.
+  - Tune `NODE_DIAMETER_PX`, `LABEL_FONT_MIN_PX`, `LABEL_FONT_MAX_PX` and the inset by looking at exported SVGs (with the embedded Plex font) of the fixtures and of long names such as `Antihypertensive medication use`. Text must not touch the outline at any size, and the circles should not look empty for short names. Update the constants, the 5.7.6 example table and its unit tests together.
   - Regenerate the snapshots and review them.
 - **Done when:** all checks pass, and the exported SVG of `smoking.dag.yaml` matches the canvas.
 
@@ -3714,6 +3771,84 @@ Phases: 71. Parallel: single phase. Check after the wave: all checks.
 - **Tests:** section 9's phase 71 bullet, and the whole suite.
 - **Done when:** all checks pass, and `simulation.dag.yaml` with every option on looks the same on the canvas and in an exported SVG, PNG and PDF, in light and dark.
 
+### Wave 34: Technical restyle [x]
+
+Phases: 72. Parallel: single phase. Check after the wave: all checks.
+
+#### Phase 72: Technical restyle [x]
+
+- **Goal:** the interface no longer has the stock shadcn look; it follows 5.7.3 and 5.7.4. Palette, layout and behaviour do not change.
+- **Depends on:** phase 71.
+- **Owns files:** see the task graph row.
+- **Work:**
+  - `npm install @fontsource/hanken-grotesk @fontsource/jetbrains-mono` and uninstall the two IBM Plex packages; fonts, the collapsed radius scale, `--float-shadow` and the utilities `gc-label` and `gc-title` in `src/index.css`; the unused `--sidebar-*` and `--chart-*` variables are removed.
+  - The primitives in `src/components/ui/` restyled in place (5.7.4 Controls); `tabs.tsx` loses its variants.
+  - Top bar, rail, side panel, dialogs, lesson panel and saved indicator use the new type roles. Uppercase comes from CSS only.
+  - `BASELINE` 0.34 and the legend's `CHAR_WIDTH` 0.55 in `imageScene.ts`; the font family and embedded font in `imageExport.ts` and `ExportDialog.tsx`; `nodeSize.ts` is unchanged (5.7.6).
+- **Tests:** updated metric expectations in `imageScene.test.ts` and `imageExport.test.ts`, and the image snapshots.
+- **Done when:** all checks pass, and the app in light and dark shows 2 px corners, underline tabs and mono labels, with circles and exports as before apart from the font.
+
+### Wave 35: Sidebar layout [x]
+
+Phases: 73, 74, 75, 76, 77, 78, 79. Parallel: no, each follows the one before. Check after the wave: all checks.
+
+#### Phase 73: Sidebar layout [x]
+
+- **Goal:** the screen follows 5.1 as it reads since phase 73. No control is added or removed, and none changes its name, shortcut or behaviour.
+- **Depends on:** phase 72.
+- **Owns files:** see the task graph row.
+- **Work:** the components of 5.1; `uiStore.sidebarCollapsed` with its `localStorage` key; the lock note and the Undo lesson step name the new places; the end-to-end fixtures `topBar` and `rail` both become the whole shell (`[data-shell]`, which leaves out dialogs and menus), and the saved indicator is looked up in the sidebar.
+- **Tests:** the existing suites, with the fixture changes above.
+- **Done when:** all checks pass, in light and dark, expanded and collapsed, and during a lesson.
+
+#### Phase 74: Resizable panels [x]
+
+- **Goal:** the panel borders are dragged instead of a collapse button being clicked (5.1, Resizing); the header has no label above the graph name; the saved indicator floats on the canvas.
+- **Depends on:** phase 73.
+- **Owns files:** see the task graph row.
+- **Tests:** `panelSize.test.ts` (clamp, snap, stored widths); `smoke.spec.ts` drags both borders, checks the snap to 56 px, that it survives a reload, and that a key opens it again.
+- **Done when:** all checks pass.
+
+#### Phase 75: Getting started and Lessons buttons [x]
+
+- **Goal:** 5.7.11 as it reads since phase 75.
+- **Depends on:** phase 74.
+- **Owns files:** see the task graph row.
+- **Tests:** `welcome.spec.ts`: Getting started opens the lesson panel and no slides; the other suites start the tour and open the Lessons dialog with the new buttons.
+- **Done when:** all checks pass.
+
+#### Phase 76: Sidebar resizing during a lesson [x]
+
+- **Goal:** the sidebar border can be dragged during a lesson (5.1, Icons-only sidebar). Fixes the handle being left out while a lesson ran.
+- **Depends on:** phase 75.
+- **Owns files:** see the task graph row.
+- **Tests:** `lesson.spec.ts`: the tour starts at 56 px, a drag widens the sidebar, a drag to the edge snaps it back, a key opens it, and closing the lesson restores 208 px.
+- **Done when:** all checks pass.
+
+#### Phase 77: Resizable lesson panel [x]
+
+- **Goal:** the lesson panel's border can be dragged (5.1, Resizing).
+- **Depends on:** phase 76.
+- **Owns files:** see the task graph row.
+- **Tests:** `lesson.spec.ts`: a drag widens the panel, it stops at 240 px (and, until phase 78, at 480 px), an arrow key adds 16 px, and the width is kept for the next lesson.
+- **Done when:** all checks pass.
+
+#### Phase 78: Free panel widths, side panel snaps shut [x]
+
+- **Goal:** 5.1, Resizing: "Widest" and "Side panel snap".
+- **Depends on:** phase 77.
+- **Owns files:** see the task graph row.
+- **Tests:** `panelSize.test.ts` (`snapSidePanel`, `widestPx`); `smoke.spec.ts`: the side panel and the sidebar each widen until the centre column is 240 px, the side panel snaps to the 28 px strip, stays shut after a reload, and the button opens it; `lesson.spec.ts`: the lesson panel widens until the centre column is 240 px.
+- **Done when:** all checks pass.
+
+#### Phase 79: Edges, not arrows [x]
+
+- **Goal:** the wording rule of 5.7.8, "Edges, not arrows", in the header count, the tips of `copy.ts` and every lesson.
+- **Depends on:** phase 78.
+- **Owns files:** see the task graph row.
+- **Tests:** the lesson text tests against `docs/LESSONS.md`, and the end-to-end tests that quote the tips and lesson titles.
+- **Done when:** all checks pass.
+
 ## 9. Tests
 
 - `src/model/graph.test.ts`: `newId` and `defaultNodeName` pick the smallest unused value; `addNode` returns a new graph and leaves the input unchanged; `renameNode` trims, refuses empty and duplicate names (case-sensitive: `Age` vs `age` allowed) and keeps edges; `updateNode` clears `levels`/`unit` when the type changes; `removeNodes` removes incident edges; `canAddEdge` returns `self`, `duplicate` and `cycle` with the exact messages, including the cycle path text; `addEdge` creates an edge with `evidence: []`.
@@ -3733,8 +3868,8 @@ Phases: 71. Parallel: single phase. Check after the wave: all checks.
 Redesign (phases 10–16):
 
 - `src/lib/theme.test.ts` (phase 10): every token pair in 5.7.2 meets its ratio in both `:root` and `.dark`.
-- `src/model/nodeSize.test.ts` (phase 10; rewritten in phase 57): the examples in 5.7.6; a short name gets `LABEL_FONT_MAX`; the font size never goes below `LABEL_FONT_MIN` and moves in 0.5 px steps; every line of every result fits its chord (the fit test of 5.7.6, checked independently in the test); at equal font size, fewer lines win; a single word too wide at the minimum size is hard-split; a name that cannot fit is truncated with "…" and `truncated: true`; leading and trailing spaces are ignored.
-- `src/model/layout.test.ts` (phase 10 addition; phase 57): node boxes are `NODE_DIAMETER` square and positions are the top-left of the square.
+- `src/model/nodeSize.test.ts` (phase 10; rewritten in phase 57): the examples in 5.7.6; a short name gets `LABEL_FONT_MAX_PX`; the font size never goes below `LABEL_FONT_MIN_PX` and moves in 0.5 px steps; every line of every result fits its chord (the fit test of 5.7.6, checked independently in the test); at equal font size, fewer lines win; a single word too wide at the minimum size is hard-split; a name that cannot fit is truncated with "…" and `truncated: true`; leading and trailing spaces are ignored.
+- `src/model/layout.test.ts` (phase 10 addition; phase 57): node boxes are `NODE_DIAMETER_PX` square and positions are the top-left of the square.
 - `src/store/graphStore.test.ts` (phase 10 addition): renaming `Age` to `Maternal smoking during pregnancy` keeps the circle's centre (pos shifts by −34 on both axes); a failed rename leaves `pos` unchanged.
 - `src/store/uiStore.test.ts` (phase 10): `setTool` clears `connectFrom`; `openWelcome` resets the slide to 0; `setWelcomeSlide` clamps to 0..3.
 - `src/store/lessonStore.test.ts` (phase 10): `start('tour')` sets the user's graph aside and loads an empty graph; `next` does nothing until the step is done; `back` stops at 0; `exit` and finishing restore the user's graph exactly; starting an unknown lesson throws; starting while a lesson runs exits the old one first.
@@ -3783,7 +3918,7 @@ Import and export (phases 31–40):
   - turns a number into text and a single text into a one-item list;
   - merges duplicate edges keeping the first's evidence;
   - gives the missing-node edge error;
-  - converts centres to top-left positions with `NODE_DIAMETER` (`nodeDiameter` until phase 57);
+  - converts centres to top-left positions with `NODE_DIAMETER_PX` (`nodeDiameter` until phase 57);
   - lays out and warns when a centre is missing;
   - passes cycles, self-edges and `levels` on a continuous node through `validateGraph`;
   - keeps the parser's warnings first.
@@ -3960,7 +4095,7 @@ Import and export (phases 31–40):
   - `renameNode` no longer moves the node.
 - `src/store/uiStore.test.ts` (phase 57 additions): `namePreview` starts as `null` and `setNamePreview` sets and clears it.
 - `src/lib/copy.test.ts` (phase 57 additions): `GRAPH_LOCK.tip` follows the tooltip rules.
-- `src/lib/imageScene.test.ts`, `imageExport.test.ts` and `pdfExport.test.ts` (phase 61 additions): every circle has diameter `NODE_DIAMETER`; a long name's text has its `nodeLabel` font size and line pitch; TikZ writes the per-node `\fontsize`.
+- `src/lib/imageScene.test.ts`, `imageExport.test.ts` and `pdfExport.test.ts` (phase 61 additions): every circle has diameter `NODE_DIAMETER_PX`; a long name's text has its `nodeLabel` font size and line pitch; TikZ writes the per-node `\fontsize`.
 - `e2e/graph-lock.spec.ts` (phase 62), six tests:
   - the rail toggle is off for a new graph, toggles `aria-pressed` and reaches the autosaved file;
   - while locked: Add node, Connect and Auto-layout are disabled, and N, a pane click with the Add tool and a double-click add nothing; Delete removes neither a selected node nor a selected edge;
@@ -3976,7 +4111,7 @@ Import and export (phases 31–40):
 - `src/model/yaml.test.ts` (phase 63 addition): the amended `simulation.dag.yaml` round-trips canonically, with the parent's first level written first in the map.
 - `e2e/simulation.spec.ts` (phase 66): every level of a three-level cause can be signed, the first included, and the saved file holds all three keys; the same signs on every level raise no issue; a two-level cause shows one row per level, not a single control; opening `simulation.dag.yaml` shows `yes` signed on the `Diabetes → SSI` edge with a `+` badge and saves the file back unchanged. The earlier sign tests are adjusted to the new shapes: the `Clear sign` case needs an end that gives a real mismatch, such as a continuous cause.
 
-- `src/lib/display.test.ts` (phase 67): `signTone` for each sign, a mixed map, an all-negative map and `undefined`; `edgeWidth` for each strength and none; `arrowSize(1.5)` is 9; `TYPE_LETTERS` and `FORM_GLYPHS` cover every type and form, and every glyph point lies in the 12 × 12 box; `placeGlyph` maps the box onto the square; `glyphPathData` rounds to two decimals; `markCentre` for both corners.
+- `src/lib/display.test.ts` (phase 67): `signTone` for each sign, a mixed map, an all-negative map and `undefined`; `edgeWidthPx` for each strength and none; `arrowSizePx(1.5)` is 9; `TYPE_LETTERS` and `FORM_GLYPHS` cover every type and form, and every glyph point lies in the 12 × 12 box; `placeGlyph` maps the box onto the square; `glyphPathData` rounds to two decimals; `markCentre` for both corners.
 - `src/store/uiStore.test.ts` (phase 67 additions): `display` starts as `DISPLAY_DEFAULTS`; `setDisplay` changes one key and writes all six; `readDisplay` takes stored booleans, ignores other values and falls back on null storage, a throwing storage and bad JSON.
 - `src/model/palette.test.ts` and `src/lib/theme.test.ts` (phase 67 additions): `positive` and `negative` match `--sign-positive` and `--sign-negative`; both have 3:1 or more against `--canvas` in both themes.
 - `src/lib/copy.test.ts` (phase 67 additions): every `DISPLAY_TIPS` text follows the tooltip rules.
@@ -4003,7 +4138,7 @@ Import and export (phases 31–40):
 - **Analysis reference:** `reference.json` was made with one dagitty-R version (recorded in the file). If a later dagitty-R gives different answers, decide case by case which is right before regenerating it.
 - **Analysis on large graphs:** the analysis runs on every change in the main thread. If large graphs feel slow, compute it lazily per switched-on section or in a Web Worker.
 - **PDF text:** the PDF uses the standard Helvetica font without embedding it, so characters outside WinAnsi (Greek letters, for example) appear as `?`, and the text looks slightly different from the canvas's IBM Plex Sans. Embedding a TrueType subset of IBM Plex Sans would fix both, at the cost of a font file in the bundle.
-- **Legend label weight:** the legend asks for weight 400, but only IBM Plex Sans 500 is embedded, so with the embedded font the labels render at 500. Embedding the 400 face (about 30 kB more) would fix it.
+- **Legend label weight:** the legend asks for weight 400, but only Hanken Grotesk 500 is embedded, so with the embedded font the labels render at 500. Embedding the 400 face (about 30 kB more) would fix it.
 - **Formats without positions or roles:** Mermaid lays the graph out itself, and bnlearn and Tetrad keep only the structure, Tetrad dropping the latent role as well. The dialog notes say so.
 - **Real-tool reference:** `src/model/__fixtures__/formats/reference.json` was made with the tool versions recorded in it. If a later networkx, pydot, causal-learn, bnlearn or dagitty reads the samples differently, decide case by case before regenerating.
 - **Simulation details (4.16):**

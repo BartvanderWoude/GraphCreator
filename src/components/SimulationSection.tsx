@@ -12,15 +12,10 @@ import { FIELD_TIPS } from '@/lib/copy'
 import { useUiStore } from '@/store/uiStore'
 
 export interface SimulationSectionProps {
-  /** The item has simulation details (`hasSimulationDetails`): a closed section shows `set`. */
   marked: boolean
   children?: ReactNode
 }
 
-/**
- * The collapsible Simulation section at the bottom of the node and edge editors (spec 5.9). Its
- * open state is `uiStore.simulationOpen`, shared by both editors and kept across visits.
- */
 export function SimulationSection({
   marked,
   children,
@@ -39,7 +34,7 @@ export function SimulationSection({
           <Button
             type="button"
             variant="ghost"
-            className="-ml-2 h-8 min-w-0 flex-1 justify-start gap-1.5 rounded-md px-2 text-[15px] leading-[1.4] font-semibold aria-expanded:bg-transparent aria-expanded:hover:bg-muted"
+            className="-ml-2 h-8 min-w-0 flex-1 justify-start gap-1.5 rounded-sm px-2 aria-expanded:bg-transparent aria-expanded:hover:bg-muted"
           >
             <ChevronRightIcon
               aria-hidden

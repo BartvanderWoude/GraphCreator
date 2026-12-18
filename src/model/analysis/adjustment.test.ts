@@ -14,7 +14,6 @@ import {
 } from './adjustment'
 import { MAX_SETS, rolesOf, type NodeSet, type Roles } from './types'
 
-/** A graph whose node ids equal their names, from edges written as 'A->B'; roles as 'E:exposure'. */
 function dag(
   nodes: string,
   edges: string[],
@@ -37,15 +36,10 @@ function dag(
 const sorted = (set: Iterable<string>) => [...set].sort()
 const edgeList = (g: Graph) => g.edges.map((e) => `${e.source}->${e.target}`)
 
-/** Sets as an order-free, comparable list of keys. */
 function keys(sets: string[][]): string[] {
   return sets.map((s) => [...s].sort().join(',')).sort()
 }
 
-/**
- * Brute force: every subset W of R = observed \ (Forb ∪ Y ∪ S) that satisfies `isAdjustmentSet`
- * and has no proper subset that does.
- */
 function bruteForce(graph: Graph, roles: Roles): NodeSet[] {
   const { x, y, s } = roles
   const out = new Set([...forbidden(graph, x, y), ...y, ...s])
@@ -61,7 +55,6 @@ function bruteForce(graph: Graph, roles: Roles): NodeSet[] {
   for (let mask = 0; mask < total; mask++) {
     if (!ok[mask]) continue
     let minimal = true
-    // Every proper submask, down to the empty set.
     for (let sub = (mask - 1) & mask; ; sub = (sub - 1) & mask) {
       if (sub !== mask && ok[sub]) {
         minimal = false
@@ -74,7 +67,6 @@ function bruteForce(graph: Graph, roles: Roles): NodeSet[] {
   return result
 }
 
-/** Checks the sort order of 4.13: by size, then by the graph order of the members. */
 function expectSorted(graph: Graph, sets: NodeSet[]) {
   const order = new Map(graph.nodes.map((n, i) => [n.id, i]))
   for (const set of sets) {
@@ -95,7 +87,6 @@ function expectSorted(graph: Graph, sets: NodeSet[]) {
 }
 
 describe('proper causal paths on mediation', () => {
-  // E -> M -> D, E -> D, C -> M, C -> D
   const g = dag('E M D C', ['E->M', 'M->D', 'E->D', 'C->M', 'C->D'])
 
   it('properCausalNodes is PCP(X, Y) without X', () => {
@@ -115,7 +106,6 @@ describe('proper causal paths on mediation', () => {
   })
 
   it('keeps edges out of X that start no proper causal path', () => {
-    // E -> K with K not an ancestor of D; E -> E2 -> D with E2 also an exposure.
     const h = dag('E E2 K D', ['E->K', 'E->E2', 'E2->D'])
     expect(sorted(properCausalNodes(h, ['E', 'E2'], ['D']))).toEqual(['D'])
     expect(edgeList(properBackdoorGraph(h, ['E', 'E2'], ['D']))).toEqual([
@@ -151,22 +141,18 @@ describe('isAdjustmentSet: textbook cases', () => {
   })
 
   it('selection: (b) needs Z ∪ S, (c) and (d) do not depend on Z', () => {
-    // selection-recoverable: A -> E, A -> S, C -> E, C -> D, E -> D
     const g = dag('A C E D S', ['E->D', 'A->E', 'A->S', 'C->E', 'C->D'])
     expect(isAdjustmentSet(g, ['E'], ['D'], ['C'], ['S'])).toBe(true)
     expect(isAdjustmentSet(g, ['E'], ['D'], [], ['S'])).toBe(false)
-    // selection-bias: E -> S <- C -> D; S d-connected to D given E in G_{X̄}: (c) fails.
     const h = dag('E D S C', ['E->D', 'E->S', 'C->S', 'C->D'])
     expect(isAdjustmentSet(h, ['E'], ['D'], ['C'])).toBe(true)
     expect(isAdjustmentSet(h, ['E'], ['D'], ['C'], ['S'])).toBe(false)
   })
 
   it('selection condition (d): an exposure that causes S must not reach Y outside X', () => {
-    // E causes S; (c) holds, but E <- C -> D keeps E and D d-connected in G_{X̲}: (d) fails.
     const g = dag('C E D S', ['C->E', 'C->D', 'E->D', 'E->S'])
     expect(isAdjustmentSet(g, ['E'], ['D'], ['C'])).toBe(true)
     expect(isAdjustmentSet(g, ['E'], ['D'], ['C'], ['S'])).toBe(false)
-    // Without the confounder, E -> S is harmless.
     const h = dag('E D S', ['E->D', 'E->S'])
     expect(isAdjustmentSet(h, ['E'], ['D'], [], ['S'])).toBe(true)
   })
@@ -174,7 +160,6 @@ describe('isAdjustmentSet: textbook cases', () => {
 
 describe('minimalAdjustmentSets and adjustment', () => {
   it('lists the sets by size, then graph order', () => {
-    // confounding: A -> E, A -> Z, B -> D, B -> Z, E -> D, Z -> D, Z -> E
     const g = dag(
       'A B D E Z',
       ['A->E', 'A->Z', 'B->D', 'B->Z', 'E->D', 'Z->D', 'Z->E'],
@@ -229,7 +214,6 @@ describe('minimalAdjustmentSets and adjustment', () => {
   })
 
   it('stops at MAX_SETS and sets truncated', () => {
-    // E -> D plus k back-door paths E <- A_i <- B_i -> D: 2^k minimal sets.
     const make = (k: number) => {
       const names = ['E', 'D']
       const edges = ['E->D']
@@ -260,7 +244,6 @@ describe('minimalAdjustmentSets and adjustment', () => {
 
 describe('findMinSep', () => {
   it('finds a minimal separator inside R, or null', () => {
-    // A - B - C - D chain: separators of A and D.
     const g = dag('A B C D', ['A->B', 'B->C', 'C->D'])
     expect(findMinSep(g, ['A'], ['D'], [], ['B', 'C'])).toHaveLength(1)
     expect(findMinSep(g, ['A'], ['D'], [], ['C'])).toEqual(['C'])
@@ -268,7 +251,6 @@ describe('findMinSep', () => {
   })
 
   it('returns the included nodes too and handles separators outside An(X ∪ Y)', () => {
-    // X -> W -> I <- Y with I always conditioned on: {W, I} is the only separator.
     const g = dag('X W I Y', ['X->W', 'W->I', 'Y->I'])
     expect(findMinSep(g, ['X'], ['Y'], [], ['W', 'I'])).toEqual([])
     expect(findMinSep(g, ['X'], ['Y'], ['I'], ['W'])).toEqual(['W', 'I'])
@@ -276,13 +258,10 @@ describe('findMinSep', () => {
   })
 
   it('drops redundant candidates', () => {
-    // A <- C -> B, C <- K: {C} suffices, K is not needed.
     const g = dag('K C A B', ['K->C', 'C->A', 'C->B'])
     expect(findMinSep(g, ['A'], ['B'], [], ['K', 'C'])).toEqual(['C'])
   })
 })
-
-// --- dagitty-R reference and brute force (spec 4.13, section 9) ---
 
 interface ReferenceGraph {
   exposures: string[]
@@ -313,7 +292,6 @@ const galleryFiles = Object.entries(gallery).map(
   ([path, text]) => [path.split('/').pop() as string, text] as const,
 )
 
-/** Parses dagitty text and returns the graph with id ↔ name lookups. */
 function load(text: string): {
   graph: Graph
   id: (name: string) => string
@@ -335,7 +313,6 @@ function load(text: string): {
   }
 }
 
-/** Every structural check on one graph: brute force, sort order, S never listed, findMinSep. */
 function checkAgainstBruteForce(graph: Graph, roles: Roles) {
   const result = minimalAdjustmentSets(graph, roles)
   expect(result.truncated).toBe(false)
@@ -344,7 +321,6 @@ function checkAgainstBruteForce(graph: Graph, roles: Roles) {
   const s = new Set(roles.s)
   for (const set of result.sets) expect(set.some((v) => s.has(v))).toBe(false)
 
-  // findMinSep on G^pbd with I = S returns one of the listed sets (plus S), or null with none.
   const { x, y } = roles
   const out = new Set([...forbidden(graph, x, y), ...y, ...roles.s])
   const r = roles.observed.filter((v) => !out.has(v))
@@ -427,9 +403,6 @@ describe('random section of the reference', () => {
   )
 })
 
-// --- Seeded random DAGs ---
-
-/** mulberry32: a small deterministic PRNG returning numbers in [0, 1). */
 function prng(seed: number): () => number {
   let a = seed >>> 0
   return () => {
@@ -441,10 +414,6 @@ function prng(seed: number): () => number {
   }
 }
 
-/**
- * A random DAG with 4–10 nodes: edges follow a random order, one or two exposures and outcomes,
- * some latent and adjusted nodes, and a selected node in about half of the graphs.
- */
 function randomDag(seed: number): Graph {
   const rand = prng(seed)
   const int = (n: number) => Math.floor(rand() * n)

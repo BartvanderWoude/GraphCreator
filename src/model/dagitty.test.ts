@@ -7,12 +7,19 @@ import noPositions from './__fixtures__/no-positions.dagitty.txt?raw'
 import pdag from './__fixtures__/pdag.dagitty.txt?raw'
 import quotedNames from './__fixtures__/quoted-names.dagitty.txt?raw'
 import twoRoles from './__fixtures__/two-roles.dagitty.txt?raw'
-import { DAGITTY_SCALE, parseDagitty, toDagitty, toDagittyIds } from './dagitty'
+import {
+  DAGITTY_PX_PER_UNIT,
+  OVERLAP_WARNING,
+  parseDagitty,
+  SPREAD_TO_PX,
+  SPREAD_WARNING,
+  toDagitty,
+  toDagittyIds,
+} from './dagitty'
 import type { GNode, Graph } from './graph'
 import type { Issue, Result } from './result'
 import { parseYaml, toYaml } from './yaml'
 
-/** Every fixture that opens without errors, YAML and dagitty, including the analysis gallery. */
 const validFixtures: Record<string, string> = import.meta.glob(
   [
     './__fixtures__/smoking.dag.yaml',
@@ -43,7 +50,6 @@ function errors(result: Result<Graph>): Issue[] {
 
 const messages = (issues: Issue[]) => issues.map((i) => i.message)
 
-/** Edges as "source name -> target name", in graph order. */
 function edgeNames(graph: Graph): string[] {
   const name = (id: string) => graph.nodes.find((n) => n.id === id)!.name
   return graph.edges.map((e) => `${name(e.source)} -> ${name(e.target)}`)
@@ -72,7 +78,6 @@ describe('parseDagitty fixtures', () => {
       'Z -> D',
       'Z -> E',
     ])
-    // Imported nodes are untyped.
     expect(messages(warnings)).toEqual(
       ['A', 'B', 'D', 'E', 'Z'].map((n) => `Node "${n}" has no variable type.`),
     )
@@ -116,7 +121,6 @@ describe('parseDagitty fixtures', () => {
       'Socio-economic status -> Birth weight',
       'say "hi" -> Birth weight',
     ])
-    // The dagitty graph name is not used.
     expect(graph.name).toBeUndefined()
     expect(
       warnings.every((w) => w.message.endsWith('has no variable type.')),
@@ -167,7 +171,6 @@ describe('parseDagitty fixtures', () => {
       'Node "Z" has no variable type.',
     ])
     const pos = Object.fromEntries(graph.nodes.map((n) => [n.name, n.pos]))
-    // rankdir LR: parents are left of children.
     expect(pos.Z.x).toBeLessThan(pos.X.x)
     expect(pos.X.x).toBeLessThan(pos.Y.x)
     for (const n of graph.nodes) {
@@ -467,7 +470,6 @@ describe('toDagittyIds', () => {
   })
 })
 
-/** The 4.1 example graph. */
 function smokingGraph(): Graph {
   return {
     name: 'Smoking and birth weight',
@@ -600,7 +602,7 @@ describe('round trip', () => {
         id: `n${i + 1}`,
         name: names[i] || 'x  y',
         role,
-        pos: { x: i * 33.333, y: -i * 17.77 },
+        pos: { x: i * 133.333, y: -i * 17.77 },
       })),
       edges: [
         { id: 'e1', source: 'n1', target: 'n2', evidence: [] },
@@ -618,8 +620,39 @@ describe('round trip', () => {
     }
   })
 
+  it('spreads out circles that overlap', () => {
+    const result = parseDagitty(
+      'dag {\nA [pos="0.1,0.1"]\nB [pos="0.7,0.1"]\nC [pos="0.1,0.9"]\nA -> B\n}',
+    )
+    if (!result.ok) throw new Error('expected the dagitty text to parse')
+    const [a, b, c] = result.value.nodes
+    expect(b.pos.x - a.pos.x).toBeCloseTo(SPREAD_TO_PX, 3)
+    expect(b.pos.y).toBeCloseTo(a.pos.y, 3)
+    expect(c.pos.y - a.pos.y).toBeCloseTo((SPREAD_TO_PX * 0.8) / 0.6, 2)
+    expect(result.warnings.map((w) => w.message)).toContain(SPREAD_WARNING)
+  })
+
+  it('lays the graph out when two nodes share a position', () => {
+    const result = parseDagitty(
+      'dag {\nA [pos="1,1"]\nB [pos="1,1"]\nA -> B\n}',
+    )
+    if (!result.ok) throw new Error('expected the dagitty text to parse')
+    const [a, b] = result.value.nodes
+    expect(a.pos).not.toEqual(b.pos)
+    expect(result.warnings.map((w) => w.message)).toContain(OVERLAP_WARNING)
+  })
+
+  it('keeps positions that do not overlap', () => {
+    const result = parseDagitty('dag {\nA [pos="0,0"]\nB [pos="1,0"]\n}')
+    if (!result.ok) throw new Error('expected the dagitty text to parse')
+    expect(result.value.nodes.map((n) => n.pos)).toEqual([
+      { x: 0, y: 0 },
+      { x: 100, y: 0 },
+    ])
+  })
+
   it('uses a scale of 100', () => {
-    expect(DAGITTY_SCALE).toBe(100)
+    expect(DAGITTY_PX_PER_UNIT).toBe(100)
   })
 })
 
@@ -636,7 +669,6 @@ Genetic_factors -> Birth_weight
 }
 `
 
-  /** The graph without its name, which dagitty does not carry (spec 4.2). */
   const unnamed = (g: Graph): Graph => ({ nodes: g.nodes, edges: g.edges })
 
   it('writes the 4.2 details example for the 4.1 graph', () => {
@@ -653,7 +685,6 @@ Genetic_factors -> Birth_weight
   it('reads the details back from the 4.2 example without warnings about them', () => {
     const { graph, warnings } = ok(parseDagitty(smokingDetails))
     expect(graph).toEqual(unnamed(smokingGraph()))
-    // Only validateGraph's warning for the untyped latent node.
     expect(messages(warnings)).toEqual([
       'Node "Genetic factors" has no variable type.',
     ])
@@ -691,7 +722,6 @@ Genetic_factors -> Birth_weight
       ],
     }
     const text = toDagitty(g, { details: true })
-    // encodeList first (`\` → `\\`, `;` → `\;`), then dagitty escaping (`\` → `\\`, `"` → `\"`).
     expect(text).toContain(
       String.raw`gc.levels="a\\;b;back\\\\slash;say \"hi\";end\\\\;\\\\\\;"`,
     )

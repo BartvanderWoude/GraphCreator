@@ -142,7 +142,6 @@ describe('validateGraph', () => {
 })
 
 describe('validateGraph: simulation details (spec 4.16)', () => {
-  // The 4.16 file example as an in-memory graph.
   const example: Graph = {
     name: 'Surgical site infection',
     nodes: [
@@ -252,7 +251,6 @@ describe('validateGraph: simulation details (spec 4.16)', () => {
         'Node "B" has a negative share.',
         'Node "C" has a negative share.',
       ])
-      // The total of non-finite shares is not reported.
       expect(result.warnings).toEqual([])
     })
 
@@ -402,7 +400,6 @@ describe('validateGraph: simulation details (spec 4.16)', () => {
   })
 
   describe('edge warnings', () => {
-    // A and B are nominal (categorical with three levels); Y and Z are binary; O is ordinal.
     const nodes = [
       node('A', cat('a1', 'a2', 'a3')),
       node('B', cat('O', 'b2', 'b3')),
@@ -461,7 +458,6 @@ describe('validateGraph: simulation details (spec 4.16)', () => {
           edge('O', 'Y', 'e2', {
             sign: { low: 'negative', nope: 'positive' },
           }),
-          // One sign is what these edges want.
           edge('O', 'Z', 'e3', { sign: 'positive' }),
         ),
       ).toEqual([
@@ -481,11 +477,9 @@ describe('validateGraph: simulation details (spec 4.16)', () => {
     it('accepts one sign and a sign per level on a two-level cause', () => {
       expect(
         warningsFor(
-          // The shorthand of 4.16: the word signs "yes".
           edge('Y', 'Z', 'e1', { sign: 'positive' }),
           edge('Y', 'O', 'e2', { sign: 'negative' }),
           edge('Z', 'Y', 'e3', { sign: { no: 'negative', yes: 'positive' } }),
-          // Every level of a cause may carry the same sign (4.16).
           edge('Y', 'Z', 'e4', { sign: { no: 'positive', yes: 'positive' } }),
         ),
       ).toEqual([])
@@ -524,7 +518,6 @@ describe('validateGraph: simulation details (spec 4.16)', () => {
           edge('B', 'Y', 'e1', {
             sign: { O: 'positive', b2: 'negative', nope: 'positive' },
           }),
-          // On a child-levels edge the first level was always an ordinary level.
           edge('Z', 'B', 'e2', { sign: { O: 'positive', b2: 'negative' } }),
         ),
       ).toEqual([
@@ -550,12 +543,10 @@ describe('validateGraph: simulation details (spec 4.16)', () => {
               extra: 'positive',
             },
           }),
-          // Not every level, or not one sign: no warning.
           edge('O', 'A', 'e3', { sign: { a1: 'positive', a2: 'positive' } }),
           edge('Y', 'B', 'e4', {
             sign: { O: 'positive', b2: 'positive', b3: 'negative' },
           }),
-          // Every level of a cause with the same sign is fine (4.16).
           edge('A', 'Z', 'e5', {
             sign: { a1: 'positive', a2: 'positive', a3: 'positive' },
           }),

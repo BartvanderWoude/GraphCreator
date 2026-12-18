@@ -1,22 +1,3 @@
-"""Writes the exchange-format reference (spec 4.15, phase 40) with the real tools.
-
-Development-time only; CI never runs it. For every sample in
-src/model/__fixtures__/formats/samples (written by GraphCreator's own writers, see
-src/model/formats.reference.test.ts) it records what each tool reads:
-
-- networkx_gml: networkx.parse_gml(<sample>.gml, label="label"), as DoWhy reads GML;
-- networkx_json: networkx.node_link_graph(<sample>.json, edges="edges");
-- pydot: pydot.graph_from_dot_data(<sample>.dot), quotes and escapes removed;
-- causallearn: causallearn's txt2generalgraph(<sample>.tetrad.txt), directed edges as [tail, head];
-- bnlearn and dagitty: from scripts/check-formats.R (run here with Rscript).
-
-Install once, outside the repository (uv, because Ubuntu's python3 has no ensurepip):
-  uv venv ~/.venvs/graphcreator-formats --python 3.12
-  uv pip install --python ~/.venvs/graphcreator-formats networkx pydot causal-learn
-and the R packages listed in scripts/check-formats.R. Run from the repository root:
-  ~/.venvs/graphcreator-formats/bin/python scripts/check-formats.py
-"""
-
 import json
 import platform
 import subprocess
@@ -34,15 +15,12 @@ SAMPLES = ROOT / "samples"
 if not SAMPLES.is_dir():
     sys.exit("Run this script from the repository root.")
 
-
 def plain(value):
-    """A JSON-safe copy of a networkx attribute value."""
     if isinstance(value, dict):
         return {str(k): plain(v) for k, v in value.items()}
     if isinstance(value, (list, tuple)):
         return [plain(v) for v in value]
     return value
-
 
 def nx_graph(g):
     return {
@@ -50,9 +28,7 @@ def nx_graph(g):
         "edges": [[str(s), str(t), plain(a)] for s, t, a in g.edges(data=True)],
     }
 
-
 def unquote(text):
-    """A DOT id or value as written, without its quotes and backslash escapes."""
     if len(text) >= 2 and text[0] == '"' and text[-1] == '"':
         out, i, body = [], 0, text[1:-1]
         while i < len(body):
@@ -65,13 +41,12 @@ def unquote(text):
         return "".join(out)
     return text
 
-
 def dot_graph(text):
     (g,) = pydot.graph_from_dot_data(text)
     nodes = {}
     for n in g.get_nodes():
         if n.get_name() in ("node", "edge", "graph"):
-            continue  # default attribute statements
+            continue
         nodes[unquote(n.get_name())] = {k: unquote(v) for k, v in n.get_attributes().items()}
     edges = [
         [
@@ -82,7 +57,6 @@ def dot_graph(text):
         for e in g.get_edges()
     ]
     return {"nodes": nodes, "edges": edges}
-
 
 def tetrad_graph(path):
     g = txt2generalgraph(str(path))
@@ -97,7 +71,6 @@ def tetrad_graph(path):
         else:
             edges.append([a, b, str(e1), str(e2)])
     return {"nodes": [n.get_name() for n in g.get_nodes()], "edges": edges}
-
 
 def main():
     r = json.loads(
@@ -132,7 +105,6 @@ def main():
     out = ROOT / "reference.json"
     out.write_text(json.dumps(reference, indent=2, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"Wrote {out} ({len(samples)} samples).")
-
 
 if __name__ == "__main__":
     main()

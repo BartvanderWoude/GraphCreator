@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { parseDagitty } from './dagitty'
 import { parseGml, toGml } from './gml'
 import type { Graph } from './graph'
-import { NODE_DIAMETER } from './nodeSize'
+import { NODE_DIAMETER_PX } from './nodeSize'
 import type { Issue, Result } from './result'
 import { parseYaml, toYaml } from './yaml'
 
@@ -110,7 +110,6 @@ const SMOKING_GML = `graph [
 ]
 `
 
-/** `toYaml` without the `pos` lines, and the positions on their own. */
 function splitPositions(graph: Graph) {
   return {
     yaml: toYaml(graph).replace(/^ {4}pos: .*\n/gm, ''),
@@ -173,7 +172,7 @@ describe('toGml', () => {
 
   it('writes at most two decimals, never -0, and skips dangling edges', () => {
     const graph = graphOf(['A', 'B'], [[0, 1]])
-    const r = NODE_DIAMETER / 2
+    const r = NODE_DIAMETER_PX / 2
     graph.nodes[0].pos = { x: -r - 0.001, y: 1.23456 - r }
     graph.edges.push({ id: 'e9', source: 'n1', target: 'nX', evidence: [] })
     const text = toGml(graph)
@@ -191,9 +190,7 @@ describe('toGml', () => {
 describe('parseGml round trip', () => {
   const graphs: [string, Graph][] = []
   for (const [path, text] of Object.entries(yamlFixtures)) {
-    // GML leaves the simulation details out (spec 4.16).
     if (path.endsWith('/simulation.dag.yaml')) continue
-    // The lock is a GraphCreator setting; no exchange format carries it (spec 4.17).
     if (path.endsWith('/locked.dag.yaml')) continue
     const result = parseYaml(text)
     if (result.ok) graphs.push([path, result.value])
@@ -204,7 +201,6 @@ describe('parseGml round trip', () => {
   }
 
   it('covers the valid fixtures', () => {
-    // 2 YAML (smoking, minimal) + 5 dagitty + the analysis gallery.
     expect(graphs.length).toBeGreaterThanOrEqual(15)
   })
 
@@ -244,7 +240,6 @@ describe('parseGml', () => {
   it('reads the 4.15 example back into the 4.1 graph', () => {
     const { graph, warnings } = ok(parseGml(SMOKING_GML))
     expect(toYaml(graph)).toBe(toYaml(smoking))
-    // No ignored keys and no layout: only validateGraph's warnings.
     expect(warnings).toEqual(ok(parseYaml(toYaml(smoking))).warnings)
   })
 
@@ -312,7 +307,7 @@ describe('parseGml', () => {
         'graph [ directed 1 node [ id 0 name "A" graphics [ x 100.5 y -20 ] ] ]',
       ),
     )
-    const r = NODE_DIAMETER / 2
+    const r = NODE_DIAMETER_PX / 2
     expect(graph.nodes[0].pos).toEqual({ x: 100.5 - r, y: -20 - r })
   })
 
@@ -402,7 +397,7 @@ graph [ # the graph
 ]`),
     )
     expect(graph.nodes[0].name).toBe('A # not a comment')
-    const r = NODE_DIAMETER / 2
+    const r = NODE_DIAMETER_PX / 2
     expect(graph.nodes[0].pos).toEqual({ x: 150 - r, y: -0.5 - r })
   })
 

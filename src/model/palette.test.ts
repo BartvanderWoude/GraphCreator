@@ -2,15 +2,12 @@ import { describe, expect, it } from 'vitest'
 import { EXPORT_PALETTES } from './palette'
 import { ROLES } from './schema'
 
-// `node:fs` is loaded dynamically and typed by hand, as in theme.test.ts: the app tsconfig has
-// no Node types, and Vitest turns CSS imports (even `?raw`) into empty strings.
 const fsModule: string = 'node:fs'
 const { readFileSync } = (await import(/* @vite-ignore */ fsModule)) as {
   readFileSync(path: URL, encoding: 'utf8'): string
 }
 const css = readFileSync(new URL('../index.css', import.meta.url), 'utf8')
 
-/** Hex custom properties of the top-level block whose selector is `selector` (as theme.test.ts). */
 function tokens(selector: string): Map<string, string> {
   const result = new Map<string, string>()
   const blocks = /(^|\n)([^{}\n]+)\{([^{}]*)\}/g

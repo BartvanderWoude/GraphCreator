@@ -27,7 +27,6 @@ const setRow = (page: Page, text: string) =>
   section(page, 'Adjustment sets')
     .getByRole('listitem')
     .filter({ hasText: new RegExp(`^${text}`) })
-/** The edges whose line (and arrowhead) carry `data-path="<kind>"`. */
 const pathEdges = (page: Page, kind: 'causal' | 'biasing') =>
   edges(page).filter({ has: page.locator(`path[data-path="${kind}"]`) })
 
@@ -36,7 +35,6 @@ const NOT_SUFFICIENT =
 const SES_SUFFICIENT =
   'Your adjusted set (SES) is sufficient, as implied by this DAG.'
 
-/** Clicks Open…, pastes `text` and presses Open (the graph is empty, so nothing asks first). */
 async function pasteAndOpen(page: Page, text: string) {
   await topBar(page).getByRole('button', { name: 'Open…', exact: true }).click()
   const dialog = page.getByRole('dialog', { name: 'Open a graph' })
@@ -108,7 +106,6 @@ test.describe('with the smoking graph', () => {
     await expect(list.filter({ hasText: 'biasing · open' })).toContainText(
       'Maternal smoking ← SES → Birth weight',
     )
-    // The direct edge is causal; both edges out of SES are biasing (5.7.7).
     await expect(pathEdges(page, 'causal')).toHaveCount(1)
     await expect(pathEdges(page, 'biasing')).toHaveCount(2)
 
@@ -142,12 +139,10 @@ test.describe('with the smoking graph', () => {
     await toggle(page, 'Report').click()
     await toggle(page, 'Independencies').click()
     await expect(report).not.toContainText('Total effect')
-    // SES, smoking and birth weight are all adjacent and Genetic factors is latent.
     await expect(section(page, 'Independencies')).toContainText(
       'This DAG implies no testable independencies.',
     )
 
-    // Autosave writes at most every 500 ms; wait for the graph before reloading.
     await expect.poll(() => stored(page)).toContain('Maternal smoking')
     await page.reload()
     await expect(nodes(page)).toHaveCount(4)
@@ -191,7 +186,6 @@ test('without an exposure the tab shows the empty-state line and only the header
   await expect(panel(page)).toContainText(
     'Mark at least one exposure and one outcome to see the analysis.',
   )
-  // Report is on by default, but shows only its header (5.8 "Empty state").
   await expect(toggle(page, 'Report')).toBeChecked()
   await expect(section(page, 'Report')).not.toContainText('Total effect')
   await expect(section(page, 'Adjustment sets')).not.toContainText(

@@ -1,8 +1,3 @@
-/**
- * Share links (spec 4.12): the whole graph travels in the URL fragment as
- * base64url(deflate-raw(UTF-8 `toYaml(graph)`)), so no server is involved. Browsers never send
- * the part after `#`, and the app has no backend (spec section 1).
- */
 import { toast } from 'sonner'
 import type { Graph } from '@/model/graph'
 import type { Result } from '@/model/result'
@@ -10,22 +5,21 @@ import { parseYaml, toYaml } from '@/model/yaml'
 
 export const SHARE_PREFIX = '#g='
 
-/** Characters; a longer link gets a warning in the Share toast (spec 5.4). */
-export const SHARE_LONG = 8000
+export const SHARE_LONG_CHARS = 8000
 
-/** The error of a payload that is not valid base64url or does not decompress. */
 export const SHARE_DAMAGED_MESSAGE = 'This share link is damaged or incomplete.'
 
 export const SHARE_COPIED_MESSAGE =
   'Link copied. The graph is stored in the link itself, not on a server.'
 export const SHARE_LONG_MESSAGE =
   'The link is long and may not work in every app. Save as GraphCreator to share a file instead.'
+export const SHARE_IN_LESSON_MESSAGE =
+  'Exit the lesson first, then open the share link again.'
 export const SHARE_COPY_FAILED_MESSAGE =
   'Could not copy the link to the clipboard.'
 
 const BASE64URL = /^[A-Za-z0-9_-]*$/
 
-/** Runs `bytes` through a compression or decompression stream. Rejects when the stream fails. */
 async function pipe(
   bytes: Uint8Array<ArrayBuffer>,
   stream: CompressionStream | DecompressionStream,
@@ -43,7 +37,6 @@ function toBase64Url(bytes: Uint8Array): string {
   return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
 }
 
-/** The bytes of an unpadded base64url string, or null when it is not one. */
 function fromBase64Url(text: string): Uint8Array<ArrayBuffer> | null {
   if (!BASE64URL.test(text) || text.length % 4 === 1) return null
   const base64 = text.replace(/-/g, '+').replace(/_/g, '/')
@@ -58,23 +51,16 @@ function fromBase64Url(text: string): Uint8Array<ArrayBuffer> | null {
   return bytes
 }
 
-/** The share payload of `graph`: base64url(deflate-raw(UTF-8 `toYaml(graph)`)), no padding. */
 export async function encodeShare(graph: Graph): Promise<string> {
   const text = new TextEncoder().encode(toYaml(graph))
   return toBase64Url(await pipe(text, new CompressionStream('deflate-raw')))
 }
 
-/** `base + SHARE_PREFIX + payload`; `base` defaults to the page address without query or fragment. */
 export async function shareUrl(graph: Graph, base?: string): Promise<string> {
   const start = base ?? location.origin + location.pathname
   return start + SHARE_PREFIX + (await encodeShare(graph))
 }
 
-/**
- * Reads the graph out of a location hash. Null when `hash` does not start with `SHARE_PREFIX`.
- * A payload that is not base64url, does not decompress or is not UTF-8 gives the error
- * `SHARE_DAMAGED_MESSAGE`; one that decompresses but does not parse gives `parseYaml`'s errors.
- */
 export async function decodeShare(hash: string): Promise<Result<Graph> | null> {
   if (!hash.startsWith(SHARE_PREFIX)) return null
   const damaged: Result<Graph> = {
@@ -93,11 +79,6 @@ export async function decodeShare(hash: string): Promise<Result<Graph> | null> {
   return parseYaml(text)
 }
 
-/**
- * The top bar's Share (spec 5.4): copies `shareUrl(graph)` to the clipboard and toasts, with a
- * warning when the link is longer than `SHARE_LONG`. Any failure shows the clipboard error toast.
- * Resolves to true after a successful clipboard write, false otherwise.
- */
 export async function copyShareLink(graph: Graph): Promise<boolean> {
   let url: string
   try {
@@ -108,7 +89,7 @@ export async function copyShareLink(graph: Graph): Promise<boolean> {
     return false
   }
   toast(SHARE_COPIED_MESSAGE, {
-    description: url.length > SHARE_LONG ? SHARE_LONG_MESSAGE : undefined,
+    description: url.length > SHARE_LONG_CHARS ? SHARE_LONG_MESSAGE : undefined,
   })
   return true
 }

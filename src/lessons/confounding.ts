@@ -1,7 +1,6 @@
 import { practiceGraph, roleIs } from './helpers'
 import type { Lesson } from './types'
 
-/** The practice graph of lesson 6, as in docs/LESSONS.md. */
 const PRACTICE = `schema: graphcreator/0.1
 name: Confounding by SES
 nodes:
@@ -14,7 +13,6 @@ edges:
   - { from: Maternal smoking, to: Birth weight }
 `
 
-/** Lesson 6 (docs/LESSONS.md). */
 export const confoundingLesson: Lesson = {
   id: 'confounding',
   title: 'Confounding',
@@ -29,7 +27,7 @@ export const confoundingLesson: Lesson = {
     },
     {
       title: 'A back-door path',
-      body: 'The path Maternal smoking ← SES → Birth weight starts with an arrow into the exposure. It is called a back-door path, and the association it carries is not an effect of smoking.',
+      body: 'The path Maternal smoking ← SES → Birth weight starts with an edge into the exposure. It is called a back-door path, and the association it carries is not an effect of smoking.',
       task: 'Open the Analysis tab and switch on Paths.',
       check: (ctx) => ctx.sidePanelTab === 'analysis' && ctx.analysisOn.paths,
     },

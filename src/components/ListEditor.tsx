@@ -4,46 +4,24 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { cn } from 'cn'
 
-/** The quiet look of a read-only field while the graph is locked (spec 5.10). */
 const READ_ONLY = 'cursor-default bg-input/50 dark:bg-input/80'
 
 interface Row {
   key: number
   value: string
-  /** Index of this row's item in the last committed list, or `null` for a row added since. */
   origin: number | null
 }
 
 export interface ListEditorProps {
-  /** Committed items. Read once on mount; key the editor to reset it. */
   items: string[]
-  /**
-   * Called with the non-empty items whenever the list is committed and changed. `origin[i]` is
-   * the index in `items` of the row that became item `i`, or `null` for a row added since (spec
-   * 5.9). Rows keep their origin through moves and edits. After each commit the origins count
-   * from the committed list, which the caller is expected to pass back as `items`.
-   */
   onCommit(items: string[], origin: (number | null)[]): void
-  /** Accessible name of the list, also used for item and button labels (e.g. "Level"). */
   itemLabel: string
-  /** Text of the add button, e.g. "Add level". */
   addLabel: string
-  /** Placeholder for each item input. */
   placeholder?: string
-  /** Show items in Plex Mono, for text that is an identifier (evidence, spec 5.7.3). */
   mono?: boolean
-  /**
-   * Locked graph (spec 5.10): the inputs are read-only, so their text can still be selected and
-   * copied, and every button is disabled.
-   */
   disabled?: boolean
 }
 
-/**
- * Editable list of strings (spec 5.3): one input per item with add, remove, move up and move
- * down buttons. Text commits on blur and Enter; Enter in the last input adds a new item. Empty
- * items are dropped on commit.
- */
 export function ListEditor({
   items,
   onCommit,
@@ -74,8 +52,6 @@ export function ListEditor({
     }
     committed.current = values
     onCommit(values, origin)
-    // The committed list is the new reference: kept rows point at their new index, and rows
-    // dropped as empty count as new from here on.
     const index = new Map(kept.map((r, i) => [r.key, i]))
     setRows(next.map((r) => ({ ...r, origin: index.get(r.key) ?? null })))
   }
@@ -88,7 +64,6 @@ export function ListEditor({
   const add = () => {
     const row: Row = { key: nextKey.current++, value: '', origin: null }
     focusKey.current = row.key
-    // Functional update: Enter commits (which rebases the origins) right before adding.
     setRows((current) => [...current, row])
   }
 

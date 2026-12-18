@@ -21,7 +21,6 @@ import {
 } from './lessonTestKit'
 import { selectionLesson as lesson } from './selection'
 
-/** Clicks the edge from `from` to `to` and deletes it. */
 const deleteEdge =
   (from: string, to: string): Task =>
   (c) => ({
@@ -99,7 +98,7 @@ describe('selection lesson', () => {
       ])
     })
 
-    it('without the arrow from Birth weight, selection leaves no bias', () => {
+    it('without the edge from Birth weight, selection leaves no bias', () => {
       const edge = edgeNamed(selectedGraph, 'Birth weight', 'NICU admission')!
       const result = analyze(removeEdges(selectedGraph, [edge.id])).adjustment!
       expect(result.selectionBias).toBe(false)

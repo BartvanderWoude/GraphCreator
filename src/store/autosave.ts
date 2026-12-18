@@ -4,34 +4,19 @@ import { useGraphStore } from '@/store/graphStore'
 import { useLessonStore } from '@/store/lessonStore'
 import { useUiStore, type AutosaveStatus } from '@/store/uiStore'
 
-/** localStorage key holding the current graph as YAML text (spec 5.5). */
 export const AUTOSAVE_KEY = 'graphcreator:current'
 
-/** Delay between the last change and the write (spec 5.5). */
 export const AUTOSAVE_DELAY_MS = 500
 
 export const RESTORE_FAILED_MESSAGE = 'Could not restore the previous graph.'
+
+export const OTHER_TAB_MESSAGE =
+  'This graph was changed in another tab. Your next change here will overwrite it.'
 
 type AutosaveStorage = Pick<Storage, 'getItem' | 'setItem'>
 
 const inLesson = () => useLessonStore.getState().active !== null
 
-/**
- * Restores the graph saved in `storage`, then keeps writing the store's graph back to it as
- * `toYaml` text, debounced by 500 ms (spec 5.5). If the stored text cannot be parsed, the app
- * keeps the empty graph and shows a toast; the stored text is only overwritten after the next
- * change. Every storage access is guarded, so a blocked or full storage only disables autosave.
- *
- * While a lesson runs, the practice graph is never written: a write that comes due is skipped,
- * and a pending write of the user's graph is made at once when the lesson starts (the lesson
- * store sets `active` before it loads the practice graph). The user's graph, restored when the
- * lesson ends, is written again by the usual debounce.
- *
- * Keeps `useUiStore().autosave` up to date: `paused` during a lesson, otherwise `blocked` when
- * `storage` is null or the last write threw, otherwise `on`. `storage === null` disables saving.
- *
- * Returns a function that stops autosaving and cancels a pending write.
- */
 export function startAutosave(storage: AutosaveStorage | null): () => void {
   let writeFailed = false
   let timer: ReturnType<typeof setTimeout> | null = null
@@ -52,7 +37,6 @@ export function startAutosave(storage: AutosaveStorage | null): () => void {
     timer = null
   }
 
-  /** Writes the store's graph now, whatever is running. */
   const writeNow = () => {
     cancelTimer()
     if (storage === null) return
@@ -60,13 +44,11 @@ export function startAutosave(storage: AutosaveStorage | null): () => void {
       storage.setItem(AUTOSAVE_KEY, toYaml(useGraphStore.getState().graph))
       writeFailed = false
     } catch {
-      // Storage full or blocked: this write is skipped, and the indicator says so.
       writeFailed = true
     }
     updateStatus()
   }
 
-  /** The debounced write: skipped while a lesson runs, so the practice graph is never stored. */
   const writeDue = () => {
     timer = null
     if (!inLesson()) writeNow()
@@ -83,19 +65,42 @@ export function startAutosave(storage: AutosaveStorage | null): () => void {
 
   const unsubscribeLesson = useLessonStore.subscribe((state, prev) => {
     const started = state.active !== null && prev.active === null
-    // Still the user's graph: the practice graph is loaded after `active` is set.
     if (started && timer !== null) writeNow()
     updateStatus()
   })
+
+  const writePending = () => {
+    if (timer !== null && !inLesson()) writeNow()
+  }
+  const onVisibilityChange = () => {
+    if (document.visibilityState === 'hidden') writePending()
+  }
+  const onStorage = (event: StorageEvent) => {
+    if (event.key !== AUTOSAVE_KEY || event.newValue === null || inLesson()) {
+      return
+    }
+    if (event.newValue === toYaml(useGraphStore.getState().graph)) return
+    toast(OTHER_TAB_MESSAGE, { id: 'autosave-other-tab' })
+  }
+  const inBrowser = storage !== null && typeof window !== 'undefined'
+  if (inBrowser) {
+    window.addEventListener('pagehide', writePending)
+    document.addEventListener('visibilitychange', onVisibilityChange)
+    window.addEventListener('storage', onStorage)
+  }
 
   return () => {
     unsubscribeGraph()
     unsubscribeLesson()
     cancelTimer()
+    if (inBrowser) {
+      window.removeEventListener('pagehide', writePending)
+      document.removeEventListener('visibilitychange', onVisibilityChange)
+      window.removeEventListener('storage', onStorage)
+    }
   }
 }
 
-/** Loads the stored graph into the store; toasts when stored text cannot be parsed. */
 function restore(storage: AutosaveStorage): void {
   let text: string | null
   try {
@@ -112,8 +117,6 @@ function restore(storage: AutosaveStorage): void {
       useGraphStore.getState().replaceGraph(result.value)
       restored = true
     }
-  } catch {
-    // Treated like unparseable text below.
-  }
+  } catch {}
   if (!restored) toast(RESTORE_FAILED_MESSAGE)
 }

@@ -9,12 +9,9 @@ import type { Result } from './result'
 import { toTetrad } from './tetrad'
 import { fileSlug, parseYaml, toYaml } from './yaml'
 
-/** The text formats GraphCreator opens (spec 4.1, 4.2, 4.15). */
 export type GraphFormat = 'yaml' | 'dagitty' | 'gml' | 'dot' | 'networkx'
-/** The text formats Save as… writes (spec 4.15). */
 export type ExportFormat = GraphFormat | 'bnlearn' | 'tetrad' | 'mermaid'
 
-/** Save as… menu order. */
 export const EXPORT_FORMATS: readonly ExportFormat[] = [
   'yaml',
   'dagitty',
@@ -26,7 +23,6 @@ export const EXPORT_FORMATS: readonly ExportFormat[] = [
   'mermaid',
 ]
 
-/** Display label, file extension and MIME type of each format (spec 4.15). */
 export const EXPORT_FILES: Record<
   ExportFormat,
   { label: string; extension: string; mime: string }
@@ -49,7 +45,6 @@ export const EXPORT_FILES: Record<
   mermaid: { label: 'Mermaid', extension: '.mmd', mime: 'text/plain' },
 }
 
-/** The graph as text in `format`. `details` applies to dagitty only (spec 4.2). */
 export function exportText(
   graph: Graph,
   format: ExportFormat,
@@ -75,7 +70,6 @@ export function exportText(
   }
 }
 
-/** The download's file name: `<slug><extension>`, e.g. `smoking-and-birth-weight.gml`. */
 export function exportFileName(
   graphName: string | undefined,
   format: ExportFormat,
@@ -83,10 +77,8 @@ export function exportFileName(
   return `${fileSlug(graphName)}${EXPORT_FILES[format].extension}`
 }
 
-/** A top-level key of a GraphCreator file at the start of a line, e.g. `schema: …`. */
 const YAML_KEY = /^(schema|name|nodes|edges)\s*:/m
 
-/** True for text that parses as a JSON object with a `nodes` array. */
 function isNetworkxJson(text: string): boolean {
   if (!text.trimStart().startsWith('{')) return false
   try {
@@ -101,12 +93,10 @@ function isNetworkxJson(text: string): boolean {
   }
 }
 
-/** The text after leading blank lines and `#` comment lines. */
 function withoutHashComments(text: string): string {
   return text.replace(/^(?:[ \t]*(?:#[^\n]*)?(?:\r?\n|$))*/, '')
 }
 
-/** The text after leading whitespace and `//`, `/* … *\/` and `#` comments (DOT's). */
 function withoutDotComments(text: string): string {
   let rest = text
   for (;;) {
@@ -120,12 +110,6 @@ function withoutDotComments(text: string): string {
   }
 }
 
-/**
- * Recognises the format of a graph's text (spec 4.15 "Detection"): the file name first
- * (`.yaml`/`.yml`, `.gml`, `.dot`/`.gv`, `.json`), then networkx JSON, GML (`graph [`), DOT
- * (`digraph`), GraphCreator YAML (a top-level key at the start of a line), and otherwise dagitty,
- * whose `dag { … }` header is optional and so cannot be required.
- */
 export function detectFormat(text: string, fileName?: string): GraphFormat {
   if (fileName !== undefined) {
     if (/\.ya?ml$/i.test(fileName)) return 'yaml'
@@ -139,7 +123,6 @@ export function detectFormat(text: string, fileName?: string): GraphFormat {
   return YAML_KEY.test(text) ? 'yaml' : 'dagitty'
 }
 
-/** Parses the text with the parser for whichever format `detectFormat` recognises. */
 export function parseGraphText(text: string, fileName?: string): Result<Graph> {
   switch (detectFormat(text, fileName)) {
     case 'yaml':

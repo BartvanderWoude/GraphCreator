@@ -18,14 +18,12 @@ import {
 } from './lessonTestKit'
 import type { LessonContext } from './types'
 
-/** The edge from `from` to `to`; throws when there is none. */
 function edge(graph: Graph, from: string, to: string): GEdge {
   const found = edgeNamed(graph, from, to)
   if (!found) throw new Error(`no edge ${from} → ${to}`)
   return found
 }
 
-/** `c` with the edge from `from` to `to` patched. */
 function patchEdge(
   c: LessonContext,
   from: string,
@@ -47,26 +45,24 @@ const selectEdge = (
   selection: { kind: 'edge', id: edge(c.graph, from, to).id },
 })
 
-/** Each checked step's scripted task, by step number. */
 const TASKS: Tasks = {
   1: (c) => selectEdge(c, 'SES', 'Maternal smoking'),
   2: (c) => patchEdge(c, 'SES', 'Maternal smoking', { evidence: ['PMID:123'] }),
   3: (c) =>
     patchEdge(c, 'SES', 'Maternal smoking', { note: 'Well established' }),
-  // What the canvas records when it refuses Birth weight → SES.
   5: event('edge-refused', 'cycle'),
 }
 
 const startOf = (n: number) => stepStart(lesson, TASKS, n)
 const done = (n: number, c: LessonContext) => stepDone(lesson.steps[n - 1], c)
 
-describe('arrows lesson', () => {
+describe('edges lesson', () => {
   it('is registered with its metadata', () => {
     expect(LESSONS[2]).toBe(lesson)
     expect(findLesson('arrows')).toBe(lesson)
-    expect(lesson.title).toBe('Documenting your arrows')
+    expect(lesson.title).toBe('Documenting your edges')
     expect(lesson.summary).toBe(
-      'Evidence and notes, and why missing arrows matter.',
+      'Evidence and notes, and why missing edges matter.',
     )
     expect(lesson.track).toBe('app')
   })
@@ -164,7 +160,7 @@ describe('arrows lesson', () => {
       ).toBe(true)
     })
 
-    it('step 5: the arrow Birth weight → SES is refused because of a cycle', () => {
+    it('step 5: the edge Birth weight → SES is refused because of a cycle', () => {
       const result = canAddEdge(graph, id('Birth weight'), id('SES'))
       expect(result.ok).toBe(false)
       if (!result.ok) expect(result.reason).toBe('cycle')

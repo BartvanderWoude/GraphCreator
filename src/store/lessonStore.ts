@@ -13,40 +13,20 @@ import {
 } from './lessonEvents'
 import { useUiStore } from './uiStore'
 
-/** The running lesson (spec 4.8, 5.7.10). */
 export interface LessonState {
   active: { lessonId: string; step: number } | null
-  /** Names of the wrongly picked nodes in the current step, oldest first. */
   wrongPicks: string[]
-  /** Show answer was used in the current step. */
   revealed: boolean
-  /** Ids of finished lessons; initial value `readLessonsDone(safeLocalStorage())`. */
   done: ReadonlySet<string>
-  /**
-   * Sets `active` first, then sets the user's graph aside and loads `lesson.sample()` via
-   * `replaceGraph`; step 0. Exits a running lesson first. Throws on an unknown id.
-   */
   start(lessonId: string): void
-  /**
-   * Step + 1 when the current step is done; on the last step, marks the lesson done and calls
-   * `exit()`.
-   */
   next(): void
-  /** Step - 1, at least 0. */
   back(): void
-  /** Restores the set-aside graph via `replaceGraph`, then `active = null`. */
   exit(): void
-  /** Selects the node named `pick.answers[0]` and sets `revealed`. */
   revealAnswer(): void
 }
 
-/**
- * The user's graph while a lesson runs. Held here, outside the store's state, so autosave never
- * sees it.
- */
 let setAside: Graph | null = null
 
-/** Stops watching the selection for picks; set while a lesson runs. */
 let unwatchPicks: (() => void) | null = null
 
 function lessonOf(lessonId: string): Lesson {
@@ -55,16 +35,11 @@ function lessonOf(lessonId: string): Lesson {
   return lesson
 }
 
-/** The current step of the running lesson, if any. */
 function currentStep() {
   const { active } = useLessonStore.getState()
   return active ? findLesson(active.lessonId)?.steps[active.step] : undefined
 }
 
-/**
- * Records wrong picks (spec 4.8 "Picks"): a change of selection to a node whose name is not among
- * the current step's answers, unless the step was already done before the change.
- */
 function watchPicks(): () => void {
   return useGraphStore.subscribe((state, prev) => {
     const { selection } = state
@@ -86,12 +61,6 @@ function watchPicks(): () => void {
   })
 }
 
-/**
- * Clears the selection when the step being left or the step entered has a pick, so a node picked
- * in one step is not still selected in the next (clicking it would then neither switch the side
- * panel to Edit nor count as a pick). Other steps keep the selection, e.g. a selected edge whose
- * evidence the next step asks for.
- */
 function clearSelectionAroundPicks(lessonId: string, from: number, to: number) {
   const steps = lessonOf(lessonId).steps
   if (steps[from]?.pick || steps[to]?.pick)
@@ -166,7 +135,6 @@ export const useLessonStore = create<LessonState>()((set, get) => ({
   },
 }))
 
-/** What a step's check sees (spec 4.8), built from the stores at call time. */
 export function lessonContext(): LessonContext {
   const { graph, selection } = useGraphStore.getState()
   const { sidePanelTab, analysisOn } = useUiStore.getState()
@@ -179,7 +147,6 @@ export function lessonContext(): LessonContext {
   }
 }
 
-/** `stepDone` for the current step on `lessonContext()`; true when no lesson runs. */
 export function isStepDone(): boolean {
   const step = currentStep()
   return step ? stepDone(step, lessonContext()) : true

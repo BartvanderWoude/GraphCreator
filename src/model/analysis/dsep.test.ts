@@ -12,7 +12,6 @@ import {
   withoutEdges,
 } from './dsep'
 
-/** A graph whose node ids equal their names, from edges written as 'A->B'. */
 function dag(nodes: string, ...edges: string[]): Graph {
   return {
     nodes: nodes.split(' ').map((id) => ({
@@ -86,7 +85,6 @@ describe('dConnected', () => {
   })
 
   it('an opened collider is blocked again on a conditioned non-collider', () => {
-    // A -> K <- M <- B with K conditioned (open) and M conditioned (blocks).
     const g = dag('A K M B', 'A->K', 'M->K', 'B->M')
     expect(dConnected(g, ['A'], ['B'], ['K'])).toBe(true)
     expect(dConnected(g, ['A'], ['B'], ['K', 'M'])).toBe(false)
@@ -147,8 +145,6 @@ describe('withoutEdges', () => {
   })
 })
 
-// --- Agreement with the dagitty-R reference answers (spec 4.13) ---
-
 interface ReferenceGraph {
   exposures: string[]
   outcomes: string[]
@@ -178,7 +174,6 @@ const galleryFiles = Object.entries(gallery).map(
   ([path, text]) => [path.split('/').pop() as string, text] as const,
 )
 
-/** Parses a gallery file and returns it with a name → id lookup. */
 function load(text: string): { graph: Graph; id: (name: string) => string } {
   const result = parseDagitty(text)
   if (!result.ok) throw new Error(result.errors.map((e) => e.message).join(' '))

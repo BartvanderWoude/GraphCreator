@@ -7,7 +7,6 @@ import { dConnected } from './dsep'
 import { impliedIndependencies } from './independencies'
 import { rolesOf, type Independence } from './types'
 
-/** A graph whose node ids equal their names; `nodes` maps each id to its role. */
 function dag(nodes: Record<string, Role>, ...edges: string[]): Graph {
   return {
     nodes: Object.entries(nodes).map(([id, role]) => ({
@@ -26,7 +25,6 @@ function dag(nodes: Record<string, Role>, ...edges: string[]): Graph {
 const independencies = (graph: Graph) =>
   impliedIndependencies(graph, rolesOf(graph))
 
-/** Every subset of `items`, as arrays keeping the order of `items`. */
 function subsets<T>(items: T[]): T[][] {
   const out: T[][] = [[]]
   for (const item of items) {
@@ -35,11 +33,6 @@ function subsets<T>(items: T[]): T[][] {
   return out
 }
 
-/**
- * Checks the properties every result must have: a before b in graph order, both observed and not
- * selected, not adjacent; `given` in graph order, observed, not selected, without a and b; `given`
- * plus S d-separates the pair and no proper subset of `given` (plus S) does.
- */
 function checkResult(graph: Graph, result: Independence[]) {
   const roles = rolesOf(graph)
   const order = new Map(graph.nodes.map((n, i) => [n.id, i]))
@@ -76,16 +69,11 @@ function checkResult(graph: Graph, result: Independence[]) {
       ).toBe(true)
     }
   }
-  // Pairs come in graph order: a's index, then b's.
   const keys = result.map(({ a, b }) => [order.get(a)!, order.get(b)!])
   const sortedKeys = keys.slice().sort((p, q) => p[0] - q[0] || p[1] - q[1])
   expect(keys).toEqual(sortedKeys)
 }
 
-/**
- * The pairs that have some separating set inside the observed, non-selected nodes (always with S),
- * by brute force over every subset.
- */
 function bruteForcePairs(graph: Graph): string[] {
   const roles = rolesOf(graph)
   const allowed = roles.observed.filter((id) => !roles.s.includes(id))
@@ -140,8 +128,6 @@ describe('impliedIndependencies', () => {
   })
 
   it('gives a minimal set, not every blocking node', () => {
-    // A -> M1 -> B and A -> M2 -> B need M1 and M2; M1 is a collider on A -> M1 <- C -> B, so
-    // conditioning on it opens that path, which C then blocks.
     const g = dag(
       { A: 'other', M1: 'other', M2: 'other', C: 'other', B: 'other' },
       'A->M1',
@@ -168,7 +154,6 @@ describe('impliedIndependencies', () => {
   })
 
   it('never uses a latent node in a set and routes around it', () => {
-    // A <- U -> M -> B, U latent: M separates A and B.
     const g = dag(
       { A: 'other', U: 'latent', M: 'other', B: 'other' },
       'U->A',
@@ -179,17 +164,14 @@ describe('impliedIndependencies', () => {
   })
 
   it('always conditions on S and leaves it out of pairs and sets', () => {
-    // A -> S <- B with S selected: A and B are dependent in the selected data.
     const collider = dag(
       { A: 'other', S: 'selected', B: 'other' },
       'A->S',
       'B->S',
     )
     expect(independencies(collider)).toEqual([])
-    // A -> S -> B: S already separates, so the set is empty.
     const chain = dag({ A: 'other', S: 'selected', B: 'other' }, 'A->S', 'S->B')
     expect(independencies(chain)).toEqual([{ a: 'A', b: 'B', given: [] }])
-    // A -> K <- B, K -> S: selecting on a collider's descendant opens the collider.
     const descendant = dag(
       { A: 'other', K: 'other', B: 'other', S: 'selected' },
       'A->K',
@@ -213,8 +195,6 @@ describe('impliedIndependencies', () => {
     expect(independencies(dag({ A: 'other' }))).toEqual([])
   })
 })
-
-// --- Gallery and dagitty-R reference ---
 
 interface ReferenceGraph {
   latent: string[]
@@ -245,7 +225,6 @@ function parse(file: string): { graph: Graph } {
   return { graph: load(entry[1]) }
 }
 
-/** Results written as `A ⫫ B | C, D` with names. */
 function named(graph: Graph, result: Independence[]): string[] {
   const name = new Map(graph.nodes.map((n) => [n.id, n.name]))
   return result.map(
@@ -257,7 +236,6 @@ function named(graph: Graph, result: Independence[]): string[] {
   )
 }
 
-/** Unordered name pairs as sorted "A|B" keys, without duplicates. */
 function pairKeys(pairs: { a: string; b: string }[]): string[] {
   return [...new Set(pairs.map(({ a, b }) => [a, b].sort().join('|')))].sort()
 }
@@ -339,9 +317,6 @@ describe('gallery', () => {
   )
 })
 
-// --- Seeded random DAGs against brute force ---
-
-/** mulberry32: a small seeded generator in [0, 1). */
 function random(seed: number): () => number {
   let s = seed >>> 0
   return () => {
@@ -353,12 +328,10 @@ function random(seed: number): () => number {
   }
 }
 
-/** A random DAG with 4–9 nodes, some latent and some selected, edges in a shuffled order. */
 function randomDag(seed: number): Graph {
   const rand = random(seed)
   const n = 4 + Math.floor(rand() * 6)
   const ids = Array.from({ length: n }, (_, i) => `N${i}`)
-  // Causal order differs from graph order, so graph order is really exercised.
   const causal = ids.slice()
   for (let i = causal.length - 1; i > 0; i--) {
     const j = Math.floor(rand() * (i + 1))
@@ -396,7 +369,6 @@ describe('random DAGs', () => {
       if (graph.nodes.some((n) => n.role === 'latent')) withLatent++
       listed += result.length
     }
-    // The generator really covers the interesting cases.
     expect(withSelected).toBeGreaterThan(50)
     expect(withLatent).toBeGreaterThan(50)
     expect(listed).toBeGreaterThan(200)

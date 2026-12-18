@@ -1,18 +1,10 @@
 import type { GEdge, Graph } from '../graph'
 import type { NodeSet } from './types'
 
-/**
- * Graph walks and d-separation (spec 4.13). d-separation uses Bayes-Ball reachability (Shachter
- * 1998; Koller & Friedman 2009, Algorithm 3.1), written here from those descriptions. Edges whose
- * end points are not nodes of the graph are ignored.
- */
-
-/** Ids of `graph`'s nodes in graph order, filtered by `keep`. */
 function inGraphOrder(graph: Graph, keep: Set<string>): NodeSet {
   return graph.nodes.filter((n) => keep.has(n.id)).map((n) => n.id)
 }
 
-/** Parent and child lists of every node, built once per walk. */
 function adjacency(graph: Graph): {
   parentsOf: Map<string, string[]>
   childrenOf: Map<string, string[]>
@@ -33,7 +25,6 @@ function adjacency(graph: Graph): {
   return { parentsOf, childrenOf }
 }
 
-/** Every node reachable from `ids` along `next`, including `ids` themselves (when in the graph). */
 function closure(
   ids: Iterable<string>,
   next: Map<string, string[]>,
@@ -58,7 +49,6 @@ function closure(
   return seen
 }
 
-/** The parents of `id`, in graph order. */
 export function parents(graph: Graph, id: string): NodeSet {
   const set = new Set(
     graph.edges.filter((e) => e.target === id).map((e) => e.source),
@@ -66,7 +56,6 @@ export function parents(graph: Graph, id: string): NodeSet {
   return inGraphOrder(graph, set)
 }
 
-/** The children of `id`, in graph order. */
 export function children(graph: Graph, id: string): NodeSet {
   const set = new Set(
     graph.edges.filter((e) => e.source === id).map((e) => e.target),
@@ -74,20 +63,14 @@ export function children(graph: Graph, id: string): NodeSet {
   return inGraphOrder(graph, set)
 }
 
-/** The ancestors of `ids`, including `ids` themselves. */
 export function ancestors(graph: Graph, ids: Iterable<string>): Set<string> {
   return closure(ids, adjacency(graph).parentsOf)
 }
 
-/** The descendants of `ids`, including `ids` themselves. */
 export function descendants(graph: Graph, ids: Iterable<string>): Set<string> {
   return closure(ids, adjacency(graph).childrenOf)
 }
 
-/**
- * Every node d-connected to some node of `from` given `given` (Bayes-Ball), not counting nodes in
- * `given`. Start nodes that are not in `given` are included. Linear in the size of the graph.
- */
 export function reachable(
   graph: Graph,
   from: Iterable<string>,
@@ -96,7 +79,6 @@ export function reachable(
   const { parentsOf, childrenOf } = adjacency(graph)
   const conditioned = new Set(given)
   const ancestorsOfGiven = closure(conditioned, parentsOf)
-  // Visited (node, direction) pairs: 'up' = reached from a child, 'down' = reached from a parent.
   const visitedUp = new Set<string>()
   const visitedDown = new Set<string>()
   const stack: [string, 'up' | 'down'][] = []
@@ -131,7 +113,6 @@ export function reachable(
   return result
 }
 
-/** Whether some node of `xs` is d-connected to some node of `ys` given `given`. */
 export function dConnected(
   graph: Graph,
   xs: Iterable<string>,
@@ -147,7 +128,6 @@ export function dConnected(
   return targets.some((y) => reached.has(y))
 }
 
-/** `graph` without the edges for which `pred` is true (for derived graphs such as `G^pbd`). */
 export function withoutEdges(graph: Graph, pred: (e: GEdge) => boolean): Graph {
   return { ...graph, edges: graph.edges.filter((e) => !pred(e)) }
 }

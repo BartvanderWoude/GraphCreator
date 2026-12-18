@@ -24,7 +24,6 @@ export type {
 } from './types'
 export { tourLesson } from './tour'
 
-/** The 14 lessons, in the order of docs/LESSONS.md (spec 5.7.10). */
 export const LESSONS: Lesson[] = [
   tourLesson,
   variablesLesson,

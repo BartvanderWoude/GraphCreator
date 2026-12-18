@@ -1,10 +1,9 @@
 import { useEffect, useMemo } from 'react'
 import { useReactFlow, useStoreApi } from '@xyflow/react'
-import { NODE_DIAMETER } from '@/model/nodeSize'
+import { NODE_DIAMETER_PX } from '@/model/nodeSize'
 import { useGraphStore } from '@/store/graphStore'
 import { useUiStore } from '@/store/uiStore'
 
-/** Fit view and auto-layout animate for 300 ms, or not at all with reduced motion (5.7.5). */
 const FIT_DURATION = 300
 
 function fitDuration(): number {
@@ -17,29 +16,18 @@ function fitDuration(): number {
   }
 }
 
-/** View actions shared by the top bar, the tool rail and the shortcuts (spec 5.1, 5.2, 5.4). */
 export interface CanvasActions {
-  /** Fits the view once React Flow has rendered the store's current graph. */
   fitView(): void
   zoomIn(): void
   zoomOut(): void
-  /** `layout()`, then fit the view. */
   autoLayout(): void
-  /** Adds a node centred on the centre of the visible canvas. */
   addNodeAtCentre(): void
+  deleteSelected(): void
 }
 
-/**
- * The actions of the most recently mounted `useCanvasActions` user. `useToolShortcuts` runs
- * these, so that it works without a React Flow provider above it: App calls it in its own body,
- * outside the `<ReactFlowProvider>` it renders (redesign contracts, spec section 8).
- */
 let registered: CanvasActions | null = null
 
-/**
- * The view actions of the surrounding `<ReactFlowProvider>`. Must be called inside it. While the
- * caller is mounted, the actions are also what the L, F, + and − shortcuts run.
- */
+/** Needs a surrounding provider: https://reactflow.dev/api-reference/react-flow-provider */
 export function useCanvasActions(): CanvasActions {
   const flow = useReactFlow()
   const flowStore = useStoreApi()
@@ -55,7 +43,6 @@ export function useCanvasActions(): CanvasActions {
       zoomIn: () => void flow.zoomIn(),
       zoomOut: () => void flow.zoomOut(),
       autoLayout() {
-        // A locked graph is never laid out, and the view does not jump (spec 5.10).
         if (useGraphStore.getState().graph.locked) return
         useGraphStore.getState().layout()
         fitView()
@@ -68,8 +55,17 @@ export function useCanvasActions(): CanvasActions {
           : { x: window.innerWidth / 2, y: window.innerHeight / 2 }
         const pos = flow.screenToFlowPosition(centre)
         const { addNodeAt } = useGraphStore.getState()
-        const half = NODE_DIAMETER / 2
+        const half = NODE_DIAMETER_PX / 2
         addNodeAt({ x: Math.round(pos.x - half), y: Math.round(pos.y - half) })
+      },
+      deleteSelected() {
+        if (useGraphStore.getState().graph.locked) return
+        const selectedIds = (items: { id: string; selected?: boolean }[]) =>
+          items.filter((item) => item.selected).map((item) => item.id)
+        const nodeIds = selectedIds(flow.getNodes())
+        const edgeIds = selectedIds(flow.getEdges())
+        if (nodeIds.length + edgeIds.length === 0) return
+        useGraphStore.getState().removeSelection(nodeIds, edgeIds)
       },
     }
   }, [flow, flowStore])
@@ -84,7 +80,6 @@ export function useCanvasActions(): CanvasActions {
   return actions
 }
 
-/** Elements whose keys belong to them: text fields, selects and open pop-up lists. */
 const KEY_OWNERS =
   'input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="listbox"], [role="menu"]'
 
@@ -94,10 +89,11 @@ function ownsKeys(target: EventTarget | null): boolean {
   return target.closest(KEY_OWNERS) !== null
 }
 
-/**
- * The history action of an undo or redo key (spec 5.2): Ctrl+Z or ⌘+Z undoes; Ctrl+Shift+Z,
- * ⌘+Shift+Z and Ctrl+Y redo. Null for any other key, or with Alt held.
- */
+function onCanvas(target: EventTarget | null): boolean {
+  if (target === document.body) return true
+  return target instanceof Element && target.closest('.react-flow') !== null
+}
+
 function historyKey(e: KeyboardEvent): 'undo' | 'redo' | null {
   if (e.altKey || !(e.ctrlKey || e.metaKey)) return null
   const key = e.key.toLowerCase()
@@ -106,14 +102,6 @@ function historyKey(e: KeyboardEvent): 'undo' | 'redo' | null {
   return null
 }
 
-/**
- * Canvas tool shortcuts (spec 5.2): V, N and C set the tool; L runs auto-layout and fits the
- * view; F fits the view; + and − zoom; Escape returns to Select and clears the picked source;
- * Ctrl/⌘+Z undoes, Ctrl/⌘+Shift+Z and Ctrl+Y redo. The tool keys are ignored with Ctrl, Meta or
- * Alt held. All are ignored while focus is in a text field, select or contenteditable (so Ctrl+Z
- * there is the browser's own text undo), and while a dialog is open. One `keydown` listener on
- * `window`.
- */
 export function useToolShortcuts(): void {
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
@@ -131,7 +119,6 @@ export function useToolShortcuts(): void {
 
       const { setTool } = useUiStore.getState()
       const view = registered
-      // While the graph is locked, N, C and L do nothing (spec 5.10). V, F, + and − still work.
       const locked = useGraphStore.getState().graph.locked === true
       switch (e.key) {
         case 'v':
@@ -170,6 +157,11 @@ export function useToolShortcuts(): void {
         case '−':
           if (!view) return
           view.zoomOut()
+          break
+        case 'Delete':
+        case 'Backspace':
+          if (locked || !view || !onCanvas(e.target)) return
+          view.deleteSelected()
           break
         default:
           return

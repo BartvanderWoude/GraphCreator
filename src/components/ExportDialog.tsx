@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { toast } from 'sonner'
-import plexSans500 from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-500-normal.woff2?inline'
+import hankenGrotesk500 from '@fontsource/hanken-grotesk/files/hanken-grotesk-latin-500-normal.woff2?inline'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import {
@@ -54,13 +54,8 @@ const THEMES: { value: ImageTheme; label: string }[] = [
 const SCALES = [1, 2, 3] as const
 type Scale = (typeof SCALES)[number]
 
-/** CSS pixels to PDF points (96 to 72 per inch, spec 4.11 "PDF"). */
 const POINTS_PER_PIXEL = 0.75
 
-/**
- * What the dialog shows for the graph and display options read when it opened, and the current
- * Theme and Legend.
- */
 interface Picture {
   svg: string
   tikz: string
@@ -76,14 +71,18 @@ function picture(
 ): Picture {
   const { width, height } = svgSize(graph, { ...display, theme, legend })
   return {
-    svg: toSvg(graph, { ...display, theme, legend, fontDataUrl: plexSans500 }),
+    svg: toSvg(graph, {
+      ...display,
+      theme,
+      legend,
+      fontDataUrl: hankenGrotesk500,
+    }),
     tikz: toTikz(graph, { ...display, legend }),
     width,
     height,
   }
 }
 
-/** The graph and the display options, both read when the dialog opens (spec 5.11). */
 interface Snapshot {
   graph: Graph
   display: DisplayOptions
@@ -93,15 +92,6 @@ function errorMessage(e: unknown): string {
   return e instanceof Error ? e.message : String(e)
 }
 
-/**
- * Exports the graph as an SVG, PNG, PDF or TikZ image (spec 4.11, 5.4 "Export…", 5.11). The
- * picture is drawn from the graph data in the chosen theme (TikZ is always light), with the
- * Display options of the Edit panel (`uiStore.display`, 4.18), optionally a legend, and the IBM
- * Plex Sans font embedded in SVG and PNG. The graph and the display options are read when the
- * dialog opens, not on every change while it is open. Format, Theme, Scale and Legend keep their
- * choice while the page is open. While a lesson runs, a successful Copy or Download records
- * `export-copied` or `export-downloaded` with the format (spec 4.8).
- */
 export function ExportDialog({
   open,
   onOpenChange,
@@ -116,8 +106,6 @@ export function ExportDialog({
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null)
   const [wasOpen, setWasOpen] = useState(false)
 
-  // Read the graph and the display options each time the dialog opens, not on every change
-  // while it is open.
   if (open !== wasOpen) {
     setWasOpen(open)
     if (open)
@@ -273,7 +261,12 @@ export function ExportDialog({
               checked={legend}
               onCheckedChange={(checked) => setLegend(checked === true)}
             />
-            <Label htmlFor="export-legend">Legend</Label>
+            <Label
+              htmlFor="export-legend"
+              className="font-sans text-sm font-normal tracking-normal text-foreground normal-case"
+            >
+              Legend
+            </Label>
           </div>
           {data && format === 'png' && (
             <p className="pb-1.5 text-[13px] text-muted-foreground">
@@ -302,7 +295,6 @@ export function ExportDialog({
             onFocus={(e) => e.currentTarget.select()}
           />
         ) : (
-          // The area takes the image's own background, so a dark image has no white frame.
           <div
             className="flex max-h-96 items-center justify-center overflow-hidden rounded-md border p-4"
             style={{ backgroundColor: EXPORT_PALETTES[theme].background }}

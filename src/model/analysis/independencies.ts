@@ -2,11 +2,6 @@ import type { Graph } from '../graph'
 import { findMinSep } from './adjustment'
 import type { Independence, Roles } from './types'
 
-/**
- * Conditional independencies implied by the graph (spec 4.13, phase 27). For every unordered pair
- * of observed, non-selected, non-adjacent nodes, one minimal separating set found with FindMinSep
- * (van der Zander, Liśkiewicz & Textor 2019), always conditioning on the selected nodes S.
- */
 export function impliedIndependencies(
   graph: Graph,
   roles: Roles,

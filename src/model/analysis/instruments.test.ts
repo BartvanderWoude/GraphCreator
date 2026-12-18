@@ -7,7 +7,6 @@ import { ancestors, dConnected, descendants, withoutEdges } from './dsep'
 import { instrumentalVariables } from './instruments'
 import { rolesOf, type Instrument, type Roles } from './types'
 
-/** A graph whose node ids equal their names; `nodes` maps each id to its role. */
 function dag(nodes: Record<string, Role>, ...edges: string[]): Graph {
   return {
     nodes: Object.entries(nodes).map(([id, role]) => ({
@@ -29,7 +28,6 @@ function ivs(graph: Graph): Instrument[] {
   return result
 }
 
-/** PCP({x}, {y}) written out from its definition in spec 4.13. */
 function pcpOf(graph: Graph, x: string, y: string): Set<string> {
   const down = descendants(
     withoutEdges(graph, (e) => e.target === x),
@@ -42,7 +40,6 @@ function pcpOf(graph: Graph, x: string, y: string): Set<string> {
   return new Set([...down].filter((v) => v !== x && up.has(v)))
 }
 
-/** Whether i is a conditional instrument given w by the definition in spec 4.13. */
 function isInstrument(
   graph: Graph,
   roles: Roles,
@@ -67,7 +64,6 @@ function isInstrument(
   )
 }
 
-/** Every subset of `items`. */
 function subsets<T>(items: T[]): T[][] {
   let result: T[][] = [[]]
   for (const item of items)
@@ -108,7 +104,6 @@ describe('instrumentalVariables', () => {
   })
 
   it('finds a conditional instrument with the right conditioning set (paper, Fig. 1B)', () => {
-    // Z is confounded with Y through W; given W it is an instrument. W itself is not one.
     const g = dag(
       { W: 'other', Z: 'other', X: 'exposure', Y: 'outcome', U: 'latent' },
       'W->Z',
@@ -122,7 +117,6 @@ describe('instrumentalVariables', () => {
   })
 
   it('conditions on the nearest separator, not on a farther one', () => {
-    // Both {A} and {B} separate Z from Y; the nearest one to Y is {A}.
     const g = dag(
       {
         B: 'other',
@@ -145,7 +139,6 @@ describe('instrumentalVariables', () => {
   })
 
   it('never conditions on a mediator; the separator goes around it', () => {
-    // I <- B -> M -> Y: M is nearer to Y but lies on the causal path, so B is used.
     const g = dag(
       {
         B: 'other',
@@ -168,7 +161,6 @@ describe('instrumentalVariables', () => {
   })
 
   it('lists no instrument when the only separator is a descendant of a mediator', () => {
-    // Z <- U2 -> M -> Y with U2 latent: only M could block, and M is on the causal path.
     const g = dag(
       {
         Z: 'other',
@@ -190,7 +182,6 @@ describe('instrumentalVariables', () => {
   })
 
   it('never conditions on a descendant of the outcome, even without a causal path', () => {
-    // X is not an ancestor of Y, so PCP is empty; V3 (a child of Y) would separate V4 from Y.
     const g = dag(
       { X: 'exposure', Y: 'outcome', V3: 'other', V4: 'other' },
       'X->V4',
@@ -201,7 +192,6 @@ describe('instrumentalVariables', () => {
   })
 
   it('conditions on selected nodes without listing them', () => {
-    // Selecting on S opens Z -> S <- C -> Y; C closes it again.
     const g = dag(
       {
         Z: 'other',
@@ -246,8 +236,6 @@ describe('instrumentalVariables', () => {
   })
 })
 
-// --- Agreement with the dagitty-R reference answers (spec 4.13) ---
-
 interface ReferenceGraph {
   instruments: { instrument: string; given: string[] }[] | null
 }
@@ -269,7 +257,6 @@ function load(text: string): Graph {
   return result.value
 }
 
-/** Instruments as `name | given names` strings, order-free. */
 function named(graph: Graph, list: Instrument[]): string[] {
   const name = new Map(graph.nodes.map((n) => [n.id, n.name]))
   return list
@@ -280,12 +267,6 @@ function named(graph: Graph, list: Instrument[]): string[] {
     .sort()
 }
 
-/**
- * Recorded differences from dagitty-R (spec 4.13, "Where GraphCreator differs from dagitty-R on
- * purpose"): dagitty-R 0.3.4 does not condition on selected nodes, which GraphCreator always
- * does. In `selection-confounder` (A -> E, A -> S <- C -> D, S selected) selecting on S opens a path from
- * A to D that C closes: the spec gives A | C, dagitty-R gives A unconditionally.
- */
 const SPEC_DIFFERS: Record<string, string[]> = {
   'selection-confounder.dagitty.txt': ['A | C'],
 }
@@ -332,9 +313,6 @@ describe('dagitty-R reference', () => {
   )
 })
 
-// --- Seeded random DAGs: validity and completeness against brute force ---
-
-/** mulberry32: a small seeded generator, so the random graphs are the same on every run. */
 function random(seed: number): () => number {
   let a = seed >>> 0
   return () => {
@@ -346,7 +324,6 @@ function random(seed: number): () => number {
   }
 }
 
-/** A random DAG with 4–8 nodes, one exposure, one outcome, some latent and maybe a selected node. */
 function randomDag(rand: () => number): Graph {
   const n = 4 + Math.floor(rand() * 5)
   const ids = Array.from({ length: n }, (_, k) => `V${k + 1}`)
@@ -382,8 +359,6 @@ describe('random DAGs', () => {
   })
 
   it('lists every node that some set of ancestors of the outcome, it or S instrumentalizes', () => {
-    // The paper's Theorem 4.3: the nearest separator finds an ancestral instrument whenever one
-    // exists. Brute force over every allowed W inside the ancestors in G^pbd.
     let conditional = 0
     for (const graph of graphs) {
       const roles = rolesOf(graph)

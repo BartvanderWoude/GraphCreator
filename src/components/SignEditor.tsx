@@ -13,7 +13,6 @@ import {
 } from '@/model/simulation'
 import { useGraphStore } from '@/store/graphStore'
 
-/** The three choices of a sign control, in order: none, positive, negative. */
 const OPTIONS: readonly {
   value: Sign | undefined
   name: string
@@ -26,7 +25,6 @@ const OPTIONS: readonly {
 
 const HINT = 'text-[13px] leading-[1.4] text-muted-foreground'
 
-/** The map's sign for `level`; own keys only, so a level such as `constructor` reads safely. */
 function mapSign(
   map: Record<string, Sign> | undefined,
   level: string,
@@ -35,7 +33,6 @@ function mapSign(
   return Object.hasOwn(map, level) ? map[level] : undefined
 }
 
-/** The map with `level` set to `value`, or removed for `undefined`. Other keys keep their order. */
 function withMapSign(
   map: Record<string, Sign> | undefined,
   level: string,
@@ -49,30 +46,19 @@ function withMapSign(
   return Object.fromEntries(next)
 }
 
-/**
- * The Sign field of the edge editor's Simulation section (spec 5.9). What it shows depends on
- * `signShape`: one control, one control per level of the end whose levels key the map, or a line
- * saying no sign is available. A stored sign that does not fit the shape can only be cleared.
- */
 export function SignEditor({
   edge,
   disabled = false,
 }: {
   edge: GEdge
-  /** Locked graph (spec 5.10): the sign is shown but cannot be changed or cleared. */
   disabled?: boolean
 }) {
   const id = useId()
   const updateEdge = useGraphStore((s) => s.updateEdge)
-  // Read from the live graph, so a type or level change on an end (or an undo) shows at once. The
-  // whole graph, not a selector per helper: `signLevelMap` builds a fresh object for the two-level
-  // shorthand, which a Zustand selector would see as a new value on every render.
   const graph = useGraphStore((s) => s.graph)
   const shape = signShape(graph, edge)
   const levelsNode = signLevelsNode(graph, edge)
   const fits = signFits(graph, edge)
-  // A word on a two-level cause reads as a sign on its second level (spec 4.16), so editing one
-  // row of such an edge keeps it.
   const levelMap = signLevelMap(graph, edge)
   const sign = edge.sign
   const labelId = `${id}-sign`
@@ -153,7 +139,10 @@ export function SignEditor({
       className="flex flex-col gap-2"
     >
       <div className="flex items-center gap-1">
-        <span id={labelId} className="text-sm leading-none font-medium">
+        <span
+          id={labelId}
+          className="font-mono text-[11px] leading-none font-medium tracking-[0.06em] text-muted-foreground uppercase"
+        >
           Sign
         </span>
         <InfoTip label="Sign" text={FIELD_TIPS.sign} />
@@ -163,10 +152,6 @@ export function SignEditor({
   )
 }
 
-/**
- * A segmented radio group of three toggle buttons: `—`, `+ Positive` and `− Negative`. Arrow keys
- * move between them and choose, as in any radio group; only the chosen one is in the tab order.
- */
 function SignControl({
   label,
   labelledBy,
@@ -174,12 +159,9 @@ function SignControl({
   disabled,
   onChange,
 }: {
-  /** The group's accessible name, when no visible label names it. */
   label?: string
-  /** Id of the visible label that names the group. */
   labelledBy?: string
   value: Sign | undefined
-  /** Locked graph (spec 5.10): the buttons are disabled and the arrow keys do nothing. */
   disabled: boolean
   onChange(value: Sign | undefined): void
 }) {
@@ -228,7 +210,6 @@ function SignControl({
             }}
             className={cn(
               'inline-flex h-7 items-center gap-1 rounded-sm px-2 text-sm font-medium whitespace-nowrap transition-colors duration-120 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background motion-reduce:transition-none',
-              // A chosen sign is teal; a chosen "no sign" stays quiet, so unset rows recede.
               !checked
                 ? cn('text-foreground', !disabled && 'hover:bg-muted')
                 : option.value === undefined
@@ -237,7 +218,6 @@ function SignControl({
                       'bg-primary text-primary-foreground',
                       !disabled && 'hover:bg-primary-hover',
                     ),
-              // Locked: the sign stays readable, so it is dimmed only a little.
               disabled && 'cursor-default opacity-80',
             )}
           >

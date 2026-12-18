@@ -18,7 +18,6 @@ function text(
   return { x, y, text: value, size: 13, weight: 500, color: '#24563a', anchor }
 }
 
-/** Two nodes, one edge, and a legend with one row. */
 function scene(over: Partial<Scene> = {}): Scene {
   return {
     title: 'Smoking & birth weight',
@@ -76,7 +75,6 @@ function scene(over: Partial<Scene> = {}): Scene {
   }
 }
 
-/** The file as text, one character per byte. */
 function latin1(bytes: Uint8Array): string {
   return String.fromCharCode(...bytes)
 }
@@ -155,7 +153,6 @@ describe('sceneToPdf', () => {
 
   it('draws a circle with four Béziers, κ = 0.5523', () => {
     const body = stream(latin1(sceneToPdf(scene())))
-    // r = 29, k = 16.0167
     expect(body).toContain('89 60 m\n89 76.02 76.02 89 60 89 c\n')
     expect(body).toContain('0.89 0.945 0.91 rg 0.29 0.58 0.416 RG 2 w')
   })
@@ -188,10 +185,8 @@ describe('sceneToPdf', () => {
         ),
       ),
     )
-    // Two badge circles and two node circles, filled and stroked.
     expect(count(body, /^h B$/gm)).toBe(4)
     expect(body).toContain('1 1 1 rg 0.392 0.455 0.545 RG 1 w\n157.5 60 m\n')
-    // `+` is 584 units wide: 584 × 12 / 1000 / 2 = 3.504; the en dash is 556 units.
     expect(body).toContain('BT /F1 12 Tf 1 0 0 -1 146.5 64.5 Tm (+) Tj ET')
     expect(body).toContain('BT /F1 12 Tf 1 0 0 -1 146.66 64.5 Tm (\x96) Tj ET')
     const edge = body.indexOf(' l h f')
@@ -203,7 +198,6 @@ describe('sceneToPdf', () => {
 
   it('starts a centred line at the AFM-measured offset', () => {
     const body = stream(latin1(sceneToPdf(scene())))
-    // A and V are 667 units each: 2 × 667 × 13 / 1000 = 17.342, half is 8.671.
     expect(body).toContain('BT /F1 13 Tf 1 0 0 -1 51.33 64.88 Tm (AV) Tj ET')
   })
 
@@ -279,8 +273,8 @@ describe('toPdf', () => {
       ],
       edges: [],
     }
-    const short = nodeLabel('Age').fontSize
-    const long = nodeLabel('Maternal smoking during pregnancy').fontSize
+    const short = nodeLabel('Age').fontSizePx
+    const long = nodeLabel('Maternal smoking during pregnancy').fontSizePx
     expect(long).toBeLessThan(short)
     const body = stream(latin1(toPdf(graph)))
     expect(body).toContain(`BT /F1 ${short} Tf`)
@@ -298,7 +292,6 @@ describe('display options', () => {
     dashedLatent: true,
   }
 
-  /** A (latent, categorical, linear) → B (smooth) positive and large, B → Cough unsigned. */
   function display(): Graph {
     return {
       name: 'Display',
@@ -361,7 +354,6 @@ describe('display options', () => {
     expect(off).toBeGreaterThan(on)
     expect(body.slice(on, off)).toContain('89 60 m')
     expect(body.slice(on, off)).toMatch(/h B\n$/)
-    // The second circle is solid.
     expect(body.slice(off)).toContain('269 60 m')
     expect(count(body, /\] 0 d/g)).toBe(2)
   })
@@ -397,21 +389,17 @@ describe('display options', () => {
       '0.392 0.455 0.545 RG 1.5 w 1 J 1 j\n75 45 m 80 45 80 35 85 35 c 86 35 l S\n0 J 0 j\n',
     )
     expect(body).toMatch(/BT \/F1 11 Tf 1 0 0 -1 [\d.]+ 44.13 Tm \(C\) Tj ET/)
-    // After the names, before the legend.
     expect(body.indexOf('89.5 40 m')).toBeGreaterThan(body.indexOf('(AV) Tj'))
     expect(body.indexOf('1 J 1 j')).toBeLessThan(body.indexOf('(Exposure) Tj'))
   })
 
   it('draws the marks, dashed latent nodes, tones and legend rows of a graph', () => {
     const body = stream(latin1(toPdf(display(), { ...ALL, legend: true })))
-    // One dashed node, one dashed Latent swatch.
     expect(count(body, /\[5 3\] 0 d/g)).toBe(1)
     expect(count(body, /\[2 1.5\] 0 d/g)).toBe(1)
     expect(count(body, /\[\] 0 d/g)).toBe(2)
-    // Two form marks on the nodes and two in the legend; a letter on A and in the legend.
     expect(count(body, /1 J 1 j/g)).toBe(4)
     expect(count(body, /\(C\) Tj/g)).toBe(2)
-    // The positive edge in green at 4.5 px; the unsigned one in the foreground colour.
     expect(body).toContain('0.082 0.502 0.239 RG 4.5 w')
     expect(body).toContain('0.059 0.09 0.165 RG 1.5 w')
     for (const label of [
@@ -425,7 +413,6 @@ describe('display options', () => {
     ]) {
       expect(body).toContain(`(${label}) Tj`)
     }
-    // The badges' minus sign is not used here; the + is drawn in the edge's green.
     expect(body).toMatch(
       /0.082 0.502 0.239 rg\nBT \/F1 12 Tf [^\n]*\(\+\) Tj ET/,
     )
