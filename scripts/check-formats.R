@@ -1,19 +1,3 @@
-# The R half of the exchange-format reference (spec 4.15, phase 40); run by
-# scripts/check-formats.py, which merges its output into
-# src/model/__fixtures__/formats/reference.json. Prints JSON on stdout.
-#
-# Development-time only; CI never runs it. For every sample in src/model/__fixtures__/formats/samples:
-# - bnlearn: the nodes and arcs that model2network() reads from <sample>.bnlearn.txt;
-# - dagitty: the exposures, outcomes, latents and edges dagitty() reads from
-#   <sample>.details.dagitty.txt, whether they equal those of <sample>.plain.dagitty.txt, and
-#   whether every gc.* attribute of the details file is still in as.character() of the graph.
-#
-# Install once (R 4.3 needs an archived bnlearn: 5.x requires R >= 4.4; building it needs the
-# LAPACK, BLAS and Fortran development files):
-#   sudo apt install liblapack-dev libblas-dev gfortran
-#   Rscript -e 'install.packages("https://cran.r-project.org/src/contrib/Archive/bnlearn/bnlearn_4.9.4.tar.gz", repos = NULL, type = "source")'
-# dagitty: see scripts/dagitty-reference.R.
-
 suppressMessages(library(bnlearn))
 suppressMessages(library(dagitty))
 suppressMessages(library(jsonlite))

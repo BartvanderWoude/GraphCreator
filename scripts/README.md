@@ -1,0 +1,65 @@
+# Reference scripts
+
+Development-time only. CI never runs these scripts; their output is committed. They use outside tools as oracles for the tests, and none of that code enters the app. Run each from the repository root.
+
+## `dagitty-reference.R`
+
+Writes the causal-analysis reference answers (spec 4.13, "Reference fixtures") to `src/model/__fixtures__/analysis/reference.json` with dagitty-R.
+
+Install dagitty once. The R package curl needs the `libcurl4-openssl-dev` headers; without libv8 or libnode, V8 can fetch its own static libv8:
+
+```bash
+DOWNLOAD_STATIC_LIBV8=1 Rscript -e 'install.packages("dagitty", lib = Sys.getenv("R_LIBS_USER"))'
+```
+
+```bash
+Rscript scripts/dagitty-reference.R
+```
+
+`graphs` holds, for every gallery file and by node name (dagitty ids; the gallery uses no labels):
+
+- the roles dagitty read. Selected nodes are read from the file, because dagitty-R has no accessor for them.
+- `adjustmentSets(g0, type = "minimal", effect = "total")`, where `g0` is `g` with the adjusted roles cleared. dagitty-R otherwise lists only sets containing every adjusted node, while GraphCreator lists them regardless of the adjusted set.
+- `isAdjustmentSet(g, adjustedNodes(g))`.
+- `impliedConditionalIndependencies(g, type = "missing.edge")`, duplicates kept.
+- `instrumentalVariables(g)` when there is exactly one exposure and one outcome, else null.
+- `paths(g, Z = c(adjusted, selected))` with their open flags. In dagitty 0.3.4 `paths()` returns empty path texts when there are several exposures or outcomes, so paths are listed per exposure-outcome pair, keeping only those whose inner nodes are neither exposures nor outcomes.
+
+`random` holds 100 seeded random DAGs with their minimal sets, for the selection criterion. Each has 5 to 8 nodes in a random topological order, every forward edge with probability 0.4, one exposure before one outcome in that order, and one other node selected.
+
+## `check-formats.py` and `check-formats.R`
+
+Write the exchange-format reference (spec 4.15, phase 40) to `src/model/__fixtures__/formats/reference.json`. The Python script runs the R script with `Rscript` and merges its JSON output.
+
+For every sample in `src/model/__fixtures__/formats/samples` (written by GraphCreator's own writers, see `src/model/formats.reference.test.ts`) the reference records what each tool reads:
+
+- `networkx_gml`: `networkx.parse_gml(<sample>.gml, label="label")`, as DoWhy reads GML.
+- `networkx_json`: `networkx.node_link_graph(<sample>.json, edges="edges")`.
+- `pydot`: `pydot.graph_from_dot_data(<sample>.dot)`, quotes and escapes removed. pydot's default attribute statements (`node`, `edge`, `graph`) are skipped.
+- `causallearn`: `txt2generalgraph(<sample>.tetrad.txt)`, directed edges as `[tail, head]`.
+- `bnlearn`: the nodes and arcs that `model2network()` reads from `<sample>.bnlearn.txt`.
+- `dagitty`: the exposures, outcomes, latents and edges `dagitty()` reads from `<sample>.details.dagitty.txt`, whether they equal those of `<sample>.plain.dagitty.txt`, and whether every `gc.*` attribute of the details file is still in `as.character()` of the graph.
+
+Install the Python tools once, outside the repository. This uses uv, because Ubuntu's python3 has no ensurepip:
+
+```bash
+uv venv ~/.venvs/graphcreator-formats --python 3.12
+```
+
+```bash
+uv pip install --python ~/.venvs/graphcreator-formats networkx pydot causal-learn
+```
+
+Install the R packages once. R 4.3 needs an archived bnlearn, because 5.x requires R 4.4 or later, and building it needs the LAPACK, BLAS and Fortran development files. dagitty is installed as above.
+
+```bash
+sudo apt install liblapack-dev libblas-dev gfortran
+```
+
+```bash
+Rscript -e 'install.packages("https://cran.r-project.org/src/contrib/Archive/bnlearn/bnlearn_4.9.4.tar.gz", repos = NULL, type = "source")'
+```
+
+```bash
+~/.venvs/graphcreator-formats/bin/python scripts/check-formats.py
+```

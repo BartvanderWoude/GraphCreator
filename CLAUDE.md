@@ -18,7 +18,7 @@
 - `npm run build`: typecheck and production build into `dist/`.
 - `npm run preview`: serve the production build.
 - `npm run typecheck`: `tsc -b` (also run by the Stop hook in `.claude/settings.json`).
-- `npm run lint`: oxlint, then `lint/no-css-comments.js`. Comments fail the lint (rule `graphcreator/no-comments` in `lint/no-comments.js`).
+- `npm run lint`: oxlint, then `lint/no-css-comments.js` and `lint/no-script-comments.js` (Python and R in `scripts/`). Comments fail the lint (rule `graphcreator/no-comments` in `lint/no-comments.js`).
 - `npm test`: Vitest unit tests (`src/**/*.test.ts`), once. `npm run test:watch` for watch mode.
 - `npm run test:e2e`: Playwright tests in `e2e/` (Chromium; builds and serves on port 4173). First run needs `npx playwright install chromium`.
 - `npm run format`: Prettier on the whole repo.
