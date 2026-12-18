@@ -306,12 +306,15 @@
   display: block;
   margin-bottom: 6px;
   padding: 2px 8px;
-  border-radius: 9999px;
+  border-radius: var(--radius);
   background: var(--primary);
   color: var(--primary-foreground);
-  font-size: 12px;
+  font-family: var(--font-mono);
+  font-size: 11px;
   font-weight: 500;
-  line-height: 1.5;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1.6;
   white-space: nowrap;
   animation: gc-pointer-pulse 1.6s ease-in-out infinite;
 }

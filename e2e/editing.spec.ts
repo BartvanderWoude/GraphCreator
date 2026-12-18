@@ -40,8 +40,8 @@ const FIELD_TIPS = {
     'Levels: the values a categorical or ordinal variable can take. For ordinal variables, list them from lowest to highest.',
   unit: 'Unit: the unit a continuous or discrete variable is measured in, such as g or years.',
   evidence:
-    'Evidence: references that support this arrow, such as PMID:123 or doi:10.1000/xyz. One reference per line.',
-  note: 'Note: why you drew this arrow, or what is uncertain about it.',
+    'Evidence: references that support this edge, such as PMID:123 or doi:10.1000/xyz. One reference per line.',
+  note: 'Note: why you drew this edge, or what is uncertain about it.',
 }
 
 async function expectTip(

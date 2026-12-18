@@ -28,13 +28,7 @@ const autosaveWrites = (page: Page) =>
   )
 
 async function startTour(page: Page) {
-  await topBar(page).getByRole('button', { name: 'Help' }).click()
-  await page.getByRole('menuitem', { name: 'Welcome' }).click()
-  const slides = page.getByRole('dialog')
-  for (let i = 0; i < 3; i++) {
-    await slides.getByRole('button', { name: 'Next' }).click()
-  }
-  await slides.getByRole('button', { name: 'Take the tour' }).click()
+  await topBar(page).getByRole('button', { name: 'Getting started' }).click()
   await expect(lessonPanel(page)).toBeVisible()
 }
 
@@ -185,4 +179,68 @@ test('New and Open… are disabled during the lesson; Save and Save as… work',
   await lessonPanel(page).getByRole('button', { name: 'Close lesson' }).click()
   await expect(button('New')).toBeEnabled()
   await expect(button('Open…')).toBeEnabled()
+})
+
+test('the sidebar starts as icons in a lesson, can be dragged wider, and returns to its own width afterwards', async ({
+  page,
+}) => {
+  const sidebar = page.getByRole('navigation', { name: 'Sidebar' })
+  const handle = page.getByRole('separator', { name: 'Resize sidebar' })
+  const width = async () => (await sidebar.boundingBox())!.width
+  const dragTo = async (x: number) => {
+    const box = (await handle.boundingBox())!
+    await page.mouse.move(box.x + box.width / 2, 300)
+    await page.mouse.down()
+    await page.mouse.move(x, 300, { steps: 5 })
+    await page.mouse.up()
+  }
+
+  expect(await width()).toBe(208)
+  await startTour(page)
+  expect(await width()).toBe(56)
+
+  await dragTo(240)
+  expect(await width()).toBe(240)
+  await expect(sidebar.getByText('Getting started')).toBeVisible()
+  await dragTo(60)
+  expect(await width()).toBe(56)
+  await handle.focus()
+  await page.keyboard.press('ArrowRight')
+  expect(await width()).toBe(176)
+
+  await lessonPanel(page).getByRole('button', { name: 'Close lesson' }).click()
+  await expect(lessonPanel(page)).toHaveCount(0)
+  expect(await width()).toBe(208)
+})
+
+test('the lesson panel border can be dragged until the canvas column is at its minimum, and the width is kept', async ({
+  page,
+}) => {
+  const handle = page.getByRole('separator', { name: 'Resize lesson panel' })
+  const width = async () => (await lessonPanel(page).boundingBox())!.width
+  const dragBy = async (dx: number) => {
+    const box = (await handle.boundingBox())!
+    const x = box.x + box.width / 2
+    await page.mouse.move(x, 300)
+    await page.mouse.down()
+    await page.mouse.move(x + dx, 300, { steps: 5 })
+    await page.mouse.up()
+  }
+
+  await startTour(page)
+  expect(await width()).toBe(300)
+  await dragBy(80)
+  expect(await width()).toBe(380)
+  await dragBy(2000)
+  expect((await page.locator('[data-centre]').boundingBox())!.width).toBe(240)
+  expect(await width()).toBeGreaterThan(480)
+  await dragBy(-600)
+  expect(await width()).toBe(240)
+  await handle.focus()
+  await page.keyboard.press('ArrowRight')
+  expect(await width()).toBe(256)
+
+  await lessonPanel(page).getByRole('button', { name: 'Close lesson' }).click()
+  await startTour(page)
+  expect(await width()).toBe(256)
 })

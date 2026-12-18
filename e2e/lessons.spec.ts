@@ -23,7 +23,7 @@ test.use({ permissions: ['clipboard-read', 'clipboard-write'] })
 const TITLES = [
   'Drawing your first DAG',
   'Describing your variables',
-  'Documenting your arrows',
+  'Documenting your edges',
   'Saving, sharing and exporting',
   'What a DAG says',
   'Confounding',
@@ -57,8 +57,7 @@ const analysisTab = (page: Page) =>
   panel(page).getByRole('tab', { name: 'Analysis', exact: true })
 
 async function openLessons(page: Page) {
-  await topBar(page).getByRole('button', { name: 'Help' }).click()
-  await page.getByRole('menuitem', { name: 'Lessons…' }).click()
+  await topBar(page).getByRole('button', { name: 'Lessons' }).click()
   await expect(lessonsDialog(page)).toBeVisible()
 }
 
@@ -129,7 +128,7 @@ test.beforeEach(async ({ page }) => {
   await expect.poll(() => stored(page)).toContain('name: Age')
 })
 
-test('Help → Lessons… lists the two groups and the finished count', async ({
+test('Lessons lists the two groups and the finished count', async ({
   page,
 }) => {
   await openLessons(page)
@@ -236,9 +235,9 @@ test('lesson 6 runs from start to finish, and stays finished after a reload', as
 test('lesson 3: drawing Birth weight → SES is refused, which completes step 5', async ({
   page,
 }) => {
-  await startLesson(page, 'Documenting your arrows')
+  await startLesson(page, 'Documenting your edges')
 
-  await expectStep(page, 1, 6, 'What an arrow claims')
+  await expectStep(page, 1, 6, 'What an edge claims')
   await expect(pointer(page, 'SES')).toHaveText('From here')
   await expect(pointer(page, 'Maternal smoking')).toHaveText('To here')
   await clickEdgeBetween(page, 'SES', 'Maternal smoking')
@@ -259,7 +258,7 @@ test('lesson 3: drawing Birth weight → SES is refused, which completes step 5'
   await page.keyboard.press('Tab')
   await expectDoneAndNext(page)
 
-  await expectStep(page, 4, 6, 'Missing arrows are claims too')
+  await expectStep(page, 4, 6, 'Missing edges are claims too')
   await nextButton(page).click()
 
   await expectStep(page, 5, 6, 'No cycles')

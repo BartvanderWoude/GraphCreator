@@ -38,8 +38,8 @@ export const FIELD_TIPS = {
     'Levels: the values a categorical or ordinal variable can take. For ordinal variables, list them from lowest to highest.',
   unit: 'Unit: the unit a continuous or discrete variable is measured in, such as g or years.',
   evidence:
-    'Evidence: references that support this arrow, such as PMID:123 or doi:10.1000/xyz. One reference per line.',
-  note: 'Note: why you drew this arrow, or what is uncertain about it.',
+    'Evidence: references that support this edge, such as PMID:123 or doi:10.1000/xyz. One reference per line.',
+  note: 'Note: why you drew this edge, or what is uncertain about it.',
   simulation:
     'Simulation: optional details for generating synthetic data from this DAG. Other tools read them from the GraphCreator file.',
   shares:
@@ -164,8 +164,8 @@ export const ANALYSIS_TEXT = {
 
 export const GRAPH_LOCK = {
   label: 'Lock graph',
-  tip: 'Lock graph: nothing in the graph can be changed. Variables, arrows and their positions stay as they are.',
-  note: 'This graph is locked. Unlock it in the tool rail to make changes.',
+  tip: 'Lock graph: nothing in the graph can be changed. Variables, edges and their positions stay as they are.',
+  note: 'This graph is locked. Unlock it in the sidebar to make changes.',
   reason: 'Not available while the graph is locked.',
 } as const
 
@@ -182,11 +182,11 @@ export const DISPLAY_LABELS: Record<DisplayKey, string> = {
 
 export const DISPLAY_TIPS: Record<'title' | DisplayKey, string> = {
   title:
-    'Display: what the canvas and exported images show besides names, roles and arrows. These settings are kept in this browser, not in the graph.',
-  signs: 'Signs: a +, − or ± badge in the middle of each arrow with a sign.',
+    'Display: what the canvas and exported images show besides names, roles and edges. These settings are kept in this browser, not in the graph.',
+  signs: 'Signs: a +, − or ± badge in the middle of each edge with a sign.',
   signColors:
-    'Sign colors: arrows with a positive sign turn green, negative ones red, and mixed or unsigned ones black.',
-  strength: 'Strength: arrows with a medium or large effect are drawn thicker.',
+    'Sign colors: edges with a positive sign turn green, negative ones red, and mixed or unsigned ones black.',
+  strength: 'Strength: edges with a medium or large effect are drawn thicker.',
   forms:
     'Forms: a small badge on each variable with a functional form: a line for linear, a curve for smooth, a step for threshold.',
   types:

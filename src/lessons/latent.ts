@@ -67,7 +67,7 @@ export const latentLesson: Lesson = {
     {
       title: 'When nothing works',
       body: 'Now suppose SES also affects birth weight directly, not only through diet.',
-      task: 'Draw an arrow from SES to Birth weight.',
+      task: 'Draw an edge from SES to Birth weight.',
       check: (ctx) => hasEdge(ctx, 'SES', 'Birth weight'),
     },
     {

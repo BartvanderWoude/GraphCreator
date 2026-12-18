@@ -25,9 +25,9 @@ export const collidersLesson: Lesson = {
   sample: () => practiceGraph(PRACTICE),
   steps: [
     {
-      title: 'Two arrows meeting',
+      title: 'Two edges meeting',
       body: 'Health awareness and Clinic access both affect the number of prenatal visits. On a path, a variable where two arrowheads meet is called a collider.',
-      pointer: [{ node: 'Prenatal visits', label: 'Arrows meet' }],
+      pointer: [{ node: 'Prenatal visits', label: 'Edges meet' }],
     },
     {
       title: 'Colliders block paths',
@@ -44,16 +44,16 @@ export const collidersLesson: Lesson = {
         answers: ['Prenatal visits'],
         hints: {
           'Health awareness':
-            'Not quite. Both arrows leave Health awareness, so it is not a collider.',
+            'Not quite. Both edges leave Health awareness, so it is not a collider.',
           'Clinic access':
-            'Not quite. Both arrows leave Clinic access, so it is not a collider.',
+            'Not quite. Both edges leave Clinic access, so it is not a collider.',
           'Maternal smoking':
             'That is the exposure. Pick a variable on the path where two arrowheads meet.',
           'Birth weight':
             'That is the outcome. Pick a variable on the path where two arrowheads meet.',
         },
         reveal:
-          'Prenatal visits: the arrows from Health awareness and Clinic access both point into it.',
+          'Prenatal visits: the edges from Health awareness and Clinic access both point into it.',
       },
     },
     {

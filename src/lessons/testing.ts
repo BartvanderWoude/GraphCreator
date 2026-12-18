@@ -11,7 +11,7 @@ export const testingLesson: Lesson = {
   steps: [
     {
       title: 'A DAG makes predictions',
-      body: 'Every missing arrow predicts that some variables are unrelated, sometimes only after adjusting for others. You can test these predictions in your data.',
+      body: 'Every missing edge predicts that some variables are unrelated, sometimes only after adjusting for others. You can test these predictions in your data.',
     },
     {
       title: 'Implied independencies',
@@ -37,21 +37,21 @@ export const testingLesson: Lesson = {
       pick: {
         answers: ['Maternal smoking', 'Birth weight'],
         hints: {
-          Diet: 'Not quite. On the path through Diet, the arrows pass through it, so it is not a collider.',
+          Diet: 'Not quite. On the path through Diet, the edges pass through it, so it is not a collider.',
           'Gestational age':
-            'Not quite. On the path through Gestational age, one arrow goes in and one comes out, so it is not a collider.',
+            'Not quite. On the path through Gestational age, one edge goes in and one comes out, so it is not a collider.',
           SES: 'That is one of the pair. Pick a variable on a path between them.',
           'Maternal age':
             'That is one of the pair. Pick a variable on a path between them.',
         },
         reveal:
-          'Maternal smoking: the arrows from SES and Maternal age both point into it. Birth weight is a collider on the other paths.',
+          'Maternal smoking: the edges from SES and Maternal age both point into it. Birth weight is a collider on the other paths.',
       },
     },
     {
       title: 'When a test fails',
-      body: 'Suppose your data show that SES and Maternal age are associated. Then the DAG is missing something, such as an arrow between them.',
-      task: 'Draw an arrow from SES to Maternal age.',
+      body: 'Suppose your data show that SES and Maternal age are associated. Then the DAG is missing something, such as an edge between them.',
+      task: 'Draw an edge from SES to Maternal age.',
       check: (ctx) => edgeNamed(ctx.graph, 'SES', 'Maternal age') !== undefined,
     },
     {

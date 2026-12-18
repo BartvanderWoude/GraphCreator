@@ -96,7 +96,7 @@ describe('toSvg', () => {
     expect(count(svg, /<path /g)).toBe(4)
     expect(svg).toContain('>Maternal</text>')
     expect(svg).toContain(
-      'font-family="\'IBM Plex Sans\', system-ui, sans-serif"',
+      'font-family="\'Hanken Grotesk\', system-ui, sans-serif"',
     )
     expect(svg).not.toContain('@font-face')
     expect(balanced(svg)).toBe(true)
@@ -128,7 +128,7 @@ describe('toSvg', () => {
     const size = nodeLabel('A').fontSizePx
     expect(svg).toContain(`font-size="${size}" font-weight="500"`)
     expect(svg).toContain(
-      `<text x="72" y="${72 + 0.375 * size}" fill="#0f172a">A</text>`,
+      `<text x="72" y="${72 + 0.34 * size}" fill="#0f172a">A</text>`,
     )
   })
 

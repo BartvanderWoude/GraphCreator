@@ -208,7 +208,7 @@ describe('display texts (spec 4.18)', () => {
 
   it('has the 4.18 texts', () => {
     expect(DISPLAY_TIPS.signs).toBe(
-      'Signs: a +, \u2212 or \u00b1 badge in the middle of each arrow with a sign.',
+      'Signs: a +, \u2212 or \u00b1 badge in the middle of each edge with a sign.',
     )
     expect(EXPORT_DESCRIPTION).toBe(
       'The image shows the graph as on the canvas, with the Display options of the Edit panel, and an optional legend.',

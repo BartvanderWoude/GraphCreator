@@ -56,13 +56,13 @@ const TASKS: Tasks = {
 const startOf = (n: number) => stepStart(lesson, TASKS, n)
 const done = (n: number, c: LessonContext) => stepDone(lesson.steps[n - 1], c)
 
-describe('arrows lesson', () => {
+describe('edges lesson', () => {
   it('is registered with its metadata', () => {
     expect(LESSONS[2]).toBe(lesson)
     expect(findLesson('arrows')).toBe(lesson)
-    expect(lesson.title).toBe('Documenting your arrows')
+    expect(lesson.title).toBe('Documenting your edges')
     expect(lesson.summary).toBe(
-      'Evidence and notes, and why missing arrows matter.',
+      'Evidence and notes, and why missing edges matter.',
     )
     expect(lesson.track).toBe('app')
   })
@@ -160,7 +160,7 @@ describe('arrows lesson', () => {
       ).toBe(true)
     })
 
-    it('step 5: the arrow Birth weight → SES is refused because of a cycle', () => {
+    it('step 5: the edge Birth weight → SES is refused because of a cycle', () => {
       const result = canAddEdge(graph, id('Birth weight'), id('SES'))
       expect(result.ok).toBe(false)
       if (!result.ok) expect(result.reason).toBe('cycle')

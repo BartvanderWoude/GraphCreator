@@ -8,11 +8,11 @@ Two tracks, in this order in the Lessons dialog (SPEC.md 5.7.11):
 
 | Track | # | id | Title | Summary (shown in the dialog) |
 |---|---|---|---|---|
-| Using GraphCreator | 1 | `tour` | Drawing your first DAG | Add variables, draw arrows and set a role. |
+| Using GraphCreator | 1 | `tour` | Drawing your first DAG | Add variables, draw edges and set a role. |
 | Using GraphCreator | 2 | `variables` | Describing your variables | Roles, variable types, levels, units and descriptions. |
-| Using GraphCreator | 3 | `arrows` | Documenting your arrows | Evidence and notes, and why missing arrows matter. |
+| Using GraphCreator | 3 | `arrows` | Documenting your edges | Evidence and notes, and why missing edges matter. |
 | Using GraphCreator | 4 | `files` | Saving, sharing and exporting | Files for other tools, images, links and undo. |
-| Causal thinking | 5 | `dag-basics` | What a DAG says | Arrows, paths, ancestors and descendants. |
+| Causal thinking | 5 | `dag-basics` | What a DAG says | Edges, paths, ancestors and descendants. |
 | Causal thinking | 6 | `confounding` | Confounding | Common causes, back-door paths and adjustment. |
 | Causal thinking | 7 | `mediators` | Mediators | Why you do not adjust for a step on the causal path. |
 | Causal thinking | 8 | `colliders` | Colliders | How adjusting for a common effect creates bias. |
@@ -95,7 +95,7 @@ Claims: none about the analysis. The test checks each step's check on the graph 
 
 ---
 
-## 3. Documenting your arrows (`arrows`)
+## 3. Documenting your edges (`arrows`)
 
 Practice graph: the running example with roles and types, but no evidence or notes.
 
@@ -116,11 +116,11 @@ edges:
 
 | # | Title | Body | Key idea | Task | Check | Pointer |
 |---|---|---|---|---|---|---|
-| 1 | What an arrow claims | An arrow says that one variable directly affects another. It is a claim about the world, so it needs a reason. | | Click the arrow from SES to Maternal smoking. | `selected edge(SES, Maternal smoking)` | SES: "From here"; Maternal smoking: "To here" |
-| 2 | Evidence | Evidence lists the references that support an arrow, one per line. A small chip on the arrow shows how many there are. | | Add a reference to this arrow, such as PMID:123. | `evidence(SES, Maternal smoking) ≥ 1` | |
-| 3 | Notes | A note says why you drew the arrow, or what is uncertain about it. | | Add a note to the arrow, such as Well established. | `note(SES, Maternal smoking)` | |
-| 4 | Missing arrows are claims too | There is no arrow from Genetic factors to Maternal smoking. That says genes do not affect smoking at all, which is a strong claim. | Draw an arrow whenever an effect is plausible; leave it out only when you are confident there is none. | | | Genetic factors: "No arrow out" |
-| 5 | No cycles | A DAG has no cycles: following the arrows never leads back to where you started. GraphCreator refuses an arrow that would close a cycle and says why. | | Try to draw an arrow from Birth weight to SES. | `event(edge-refused, cycle)` | Birth weight: "Start here" |
+| 1 | What an edge claims | An edge says that one variable directly affects another. It is a claim about the world, so it needs a reason. | | Click the edge from SES to Maternal smoking. | `selected edge(SES, Maternal smoking)` | SES: "From here"; Maternal smoking: "To here" |
+| 2 | Evidence | Evidence lists the references that support an edge, one per line. A small chip on the edge shows how many there are. | | Add a reference to this edge, such as PMID:123. | `evidence(SES, Maternal smoking) ≥ 1` | |
+| 3 | Notes | A note says why you drew the edge, or what is uncertain about it. | | Add a note to the edge, such as Well established. | `note(SES, Maternal smoking)` | |
+| 4 | Missing edges are claims too | There is no edge from Genetic factors to Maternal smoking. That says genes do not affect smoking at all, which is a strong claim. | Draw an edge whenever an effect is plausible; leave it out only when you are confident there is none. | | | Genetic factors: "No edge out" |
+| 5 | No cycles | A DAG has no cycles: following the edges never leads back to where you started. GraphCreator refuses an edge that would close a cycle and says why. | | Try to draw an edge from Birth weight to SES. | `event(edge-refused, cycle)` | Birth weight: "Start here" |
 | 6 | Done | Evidence and notes are kept in the GraphCreator file, and in GML, DOT and networkx JSON. A dagitty file keeps them only when you include GraphCreator details. | | | | |
 
 Claims: step 4 is true of the practice graph: there is `no edge(Genetic factors, Maternal smoking)`. Step 5 is true too: `canAddEdge(Birth weight, SES)` returns reason `cycle`.
@@ -138,10 +138,10 @@ Practice graph: `src/model/__fixtures__/smoking.dag.yaml`, copied into the lesso
 | 3 | Files for other tools | Save as… writes formats that other tools read: dagitty, GML for DoWhy and networkx, DOT, bnlearn, Tetrad and Mermaid. Each dialog says what its format keeps. | Names become safe ids such as Maternal_smoking, so they can match the column names in your data. | Open Save as… → dagitty… and copy or download the code. | `event(code-copied, dagitty) ∨ event(code-downloaded, dagitty)` | |
 | 4 | Export a picture | Export… draws the graph as SVG, PNG, PDF or TikZ, in a light or dark theme. A legend can explain the role colors. | | Export the graph as a PDF. | `event(export-downloaded, pdf)` | |
 | 5 | Share a link | Share copies a link that holds the whole graph. The graph travels inside the link, not on a server. | | Click Share. | `event(link-copied)` | |
-| 6 | Undo | Every change can be undone with Ctrl+Z and redone with Ctrl+Shift+Z, or with the buttons at the bottom of the tool rail. | | Move a circle, then press Ctrl+Z. | `event(undo)` | |
+| 6 | Undo | Every change can be undone with Ctrl+Z and redone with Ctrl+Shift+Z, or with the buttons at the bottom left of the canvas. | | Move a circle, then press Ctrl+Z. | `event(undo)` | |
 | 7 | Done | Open… reads GraphCreator, dagitty, GML, DOT and networkx JSON, from a file or pasted code. It is not available during a lesson, so your own graph stays safe. | | | | |
 
-On a Mac the panel shows ⌘ instead of Ctrl, as the tool rail does (SPEC.md 5.1). Claims: none about the analysis.
+On a Mac the panel shows ⌘ instead of Ctrl, as the sidebar does (SPEC.md 5.1). Claims: none about the analysis.
 
 ---
 
@@ -165,20 +165,20 @@ edges:
 
 | # | Title | Body | Key idea | Task | Check | Pointer |
 |---|---|---|---|---|---|---|
-| 1 | Directed acyclic graph | A DAG is a set of variables joined by arrows. Directed: every arrow has one direction. Acyclic: you can never follow the arrows back to where you started. | These DAGs are teaching examples, not claims about the real epidemiology. | | | |
-| 2 | An arrow is a direct cause | Maternal smoking → Gestational age says that smoking may affect how long the pregnancy lasts. Direct means: not through another variable in this DAG. | An arrow says an effect may exist; it says nothing about how strong it is. | | | Maternal smoking: "Cause"; Gestational age: "Effect" |
-| 3 | Paths | A path is any route between two variables along arrows, whichever way they point. Maternal smoking and Birth weight are joined by three paths here. | Association travels along paths; the next lessons are about which ones to block. | Open the Analysis tab and switch on Paths. | `tab = analysis ∧ on(paths)` | |
-| 4 | Causal paths | A path that follows the arrows from the exposure to the outcome is causal. The thick lines on the canvas mark the causal paths. | | Click the variable that lies on a causal path from Maternal smoking to Birth weight. | pick | |
-| 5 | Ancestors and descendants | Everything you can reach by following the arrows forward is a descendant; everything that leads to a variable is an ancestor. Gestational age and Birth weight are descendants of Maternal smoking. | | Click an ancestor of Maternal smoking. | pick | Maternal smoking: "Its ancestors?" |
-| 6 | What the DAG leaves out | Every missing arrow is an assumption. Here, SES does not affect gestational age directly. The lesson Testing your DAG shows how such assumptions can be checked in data. | | | | SES: "No arrow"; Gestational age: "No arrow" |
-| 7 | Done | Variables, arrows and paths are all you need to read any DAG. The next lessons use them to decide what to adjust for. | | | | |
+| 1 | Directed acyclic graph | A DAG is a set of variables joined by edges. Directed: every edge has one direction, drawn as an arrow. Acyclic: you can never follow the edges back to where you started. | These DAGs are teaching examples, not claims about the real epidemiology. | | | |
+| 2 | An edge is a direct cause | Maternal smoking → Gestational age says that smoking may affect how long the pregnancy lasts. Direct means: not through another variable in this DAG. | An edge says an effect may exist; it says nothing about how strong it is. | | | Maternal smoking: "Cause"; Gestational age: "Effect" |
+| 3 | Paths | A path is any route between two variables along edges, whichever way they point. Maternal smoking and Birth weight are joined by three paths here. | Association travels along paths; the next lessons are about which ones to block. | Open the Analysis tab and switch on Paths. | `tab = analysis ∧ on(paths)` | |
+| 4 | Causal paths | A path that follows the edges from the exposure to the outcome is causal. The thick lines on the canvas mark the causal paths. | | Click the variable that lies on a causal path from Maternal smoking to Birth weight. | pick | |
+| 5 | Ancestors and descendants | Everything you can reach by following the edges forward is a descendant; everything that leads to a variable is an ancestor. Gestational age and Birth weight are descendants of Maternal smoking. | | Click an ancestor of Maternal smoking. | pick | Maternal smoking: "Its ancestors?" |
+| 6 | What the DAG leaves out | Every missing edge is an assumption. Here, SES does not affect gestational age directly. The lesson Testing your DAG shows how such assumptions can be checked in data. | | | | SES: "No edge"; Gestational age: "No edge" |
+| 7 | Done | Variables, edges and paths are all you need to read any DAG. The next lessons use them to decide what to adjust for. | | | | |
 
 Picks:
 
 | Step | Answers | Wrong-pick hints | Show answer |
 |---|---|---|---|
-| 4 | Gestational age | SES: "Not quite. The path through SES runs against the arrow into Maternal smoking, so it is not causal." Maternal smoking: "That is the exposure itself. Pick a variable between the exposure and the outcome." Birth weight: "That is the outcome. Pick a variable between the exposure and the outcome." | "Gestational age: Maternal smoking → Gestational age → Birth weight follows the arrows, so it is a causal path." |
-| 5 | SES | Gestational age: "Not quite. The arrow runs from Maternal smoking to Gestational age, so Gestational age is a descendant." Birth weight: "Not quite. Birth weight is a descendant of Maternal smoking." Maternal smoking: "Pick another variable: one with an arrow leading into Maternal smoking." | "SES: the arrow SES → Maternal smoking makes SES an ancestor." |
+| 4 | Gestational age | SES: "Not quite. The path through SES runs against the edge into Maternal smoking, so it is not causal." Maternal smoking: "That is the exposure itself. Pick a variable between the exposure and the outcome." Birth weight: "That is the outcome. Pick a variable between the exposure and the outcome." | "Gestational age: Maternal smoking → Gestational age → Birth weight follows the edges, so it is a causal path." |
+| 5 | SES | Gestational age: "Not quite. The edge runs from Maternal smoking to Gestational age, so Gestational age is a descendant." Birth weight: "Not quite. Birth weight is a descendant of Maternal smoking." Maternal smoking: "Pick another variable: one with an edge leading into Maternal smoking." | "SES: the edge SES → Maternal smoking makes SES an ancestor." |
 
 Claims:
 
@@ -214,7 +214,7 @@ edges:
 | # | Title | Body | Key idea | Task | Check | Pointer |
 |---|---|---|---|---|---|---|
 | 1 | A common cause | SES affects both whether a mother smokes and the baby's birth weight. Because of that, babies of smokers and non-smokers would differ in birth weight even if smoking did nothing. | | | | SES: "Common cause" |
-| 2 | A back-door path | The path Maternal smoking ← SES → Birth weight starts with an arrow into the exposure. It is called a back-door path, and the association it carries is not an effect of smoking. | | Open the Analysis tab and switch on Paths. | `tab = analysis ∧ on(paths)` | |
+| 2 | A back-door path | The path Maternal smoking ← SES → Birth weight starts with an edge into the exposure. It is called a back-door path, and the association it carries is not an effect of smoking. | | Open the Analysis tab and switch on Paths. | `tab = analysis ∧ on(paths)` | |
 | 3 | Find the confounder | The dashed lines on the canvas mark the open back-door path. A variable that opens a back-door path like this is called a confounder. | | Click the confounder. | pick | |
 | 4 | Adjusting closes the path | Adjusting for a variable means comparing like with like: mothers with the same SES. That closes the back-door path through SES. | | Set the role of SES to Adjusted. | `role(SES) = adjusted` | SES: "Adjust here" |
 | 5 | Check the result | Only the causal path is still marked. The Report now says the adjusted set is sufficient, as implied by this DAG. | | Open the Analysis tab and read the Report. | `tab = analysis` | |
@@ -306,7 +306,7 @@ edges:
 
 | # | Title | Body | Key idea | Task | Check | Pointer |
 |---|---|---|---|---|---|---|
-| 1 | Two arrows meeting | Health awareness and Clinic access both affect the number of prenatal visits. On a path, a variable where two arrowheads meet is called a collider. | | | | Prenatal visits: "Arrows meet" |
+| 1 | Two edges meeting | Health awareness and Clinic access both affect the number of prenatal visits. On a path, a variable where two arrowheads meet is called a collider. | | | | Prenatal visits: "Edges meet" |
 | 2 | Colliders block paths | Two causes are not associated just because they share an effect, so a path through a collider is closed. The Report says no adjustment is needed here. | Leave a collider alone and its path stays closed. | Open the Analysis tab and switch on Paths. | `tab = analysis ∧ on(paths)` | |
 | 3 | Find the collider | Look at the path from Maternal smoking up through Health awareness and back down to Birth weight. | | Click the collider on that path. | pick | |
 | 4 | Adjusting for a collider | Some analyses adjust for every variable measured before the outcome. See what happens with Prenatal visits. | | Set the role of Prenatal visits to Adjusted. | `role(Prenatal visits) = adjusted` | |
@@ -317,7 +317,7 @@ Picks:
 
 | Step | Answers | Wrong-pick hints | Show answer |
 |---|---|---|---|
-| 3 | Prenatal visits | Health awareness: "Not quite. Both arrows leave Health awareness, so it is not a collider." Clinic access: "Not quite. Both arrows leave Clinic access, so it is not a collider." Maternal smoking: "That is the exposure. Pick a variable on the path where two arrowheads meet." Birth weight: "That is the outcome. Pick a variable on the path where two arrowheads meet." | "Prenatal visits: the arrows from Health awareness and Clinic access both point into it." |
+| 3 | Prenatal visits | Health awareness: "Not quite. Both edges leave Health awareness, so it is not a collider." Clinic access: "Not quite. Both edges leave Clinic access, so it is not a collider." Maternal smoking: "That is the exposure. Pick a variable on the path where two arrowheads meet." Birth weight: "That is the outcome. Pick a variable on the path where two arrowheads meet." | "Prenatal visits: the edges from Health awareness and Clinic access both point into it." |
 
 Claims:
 
@@ -350,15 +350,15 @@ edges:
 | 1 | Who is in the study | Suppose a study recruits only babies admitted to neonatal intensive care (NICU). Smoking and low birth weight both make admission more likely. | | | | NICU admission: "Only these babies" |
 | 2 | Mark the selection | The Selected role marks a variable the study population was selected on. The analysis then treats it as always conditioned on. | | Set the role of NICU admission to Selected. | `role(NICU admission) = selected` | |
 | 3 | Selection on a collider | NICU admission is a collider on the path Maternal smoking → NICU admission ← Birth weight. Selecting on it opens that path, just as adjusting for it would. | | Open the Analysis tab and read the Report. | `tab = analysis` | |
-| 4 | Where the bias comes from | The Report says no adjustment set can remove this bias. The trouble is that the outcome itself affects who is selected. | | Click the variable whose arrow into NICU admission makes the bias impossible to remove. | pick | |
-| 5 | A different design | Imagine a study where admission depends on smoking but not on birth weight. | | Delete the arrow from Birth weight to NICU admission. | `no edge(Birth weight, NICU admission)` | |
-| 6 | Done | Without that arrow, the Report finds no selection bias. Whether the arrow exists is a question about how people entered the study, not something the data can tell you. | When the outcome affects who is selected, adjustment cannot remove the bias, as implied by this DAG. | | | |
+| 4 | Where the bias comes from | The Report says no adjustment set can remove this bias. The trouble is that the outcome itself affects who is selected. | | Click the variable whose edge into NICU admission makes the bias impossible to remove. | pick | |
+| 5 | A different design | Imagine a study where admission depends on smoking but not on birth weight. | | Delete the edge from Birth weight to NICU admission. | `no edge(Birth weight, NICU admission)` | |
+| 6 | Done | Without that edge, the Report finds no selection bias. Whether the edge exists is a question about how people entered the study, not something the data can tell you. | When the outcome affects who is selected, adjustment cannot remove the bias, as implied by this DAG. | | | |
 
 Picks:
 
 | Step | Answers | Wrong-pick hints | Show answer |
 |---|---|---|---|
-| 4 | Birth weight | Maternal smoking: "Not quite. In this DAG, selection that depends only on the exposure leaves the effect estimable. Look at the other arrow into NICU admission." NICU admission: "That is the selected variable itself. Which variable's arrow into it causes the trouble?" | "Birth weight: the outcome affects who is admitted, so the data show only some outcomes, and no adjustment can recover the rest." |
+| 4 | Birth weight | Maternal smoking: "Not quite. In this DAG, selection that depends only on the exposure leaves the effect estimable. Look at the other edge into NICU admission." NICU admission: "That is the selected variable itself. Which variable's edge into it causes the trouble?" | "Birth weight: the outcome affects who is admitted, so the data show only some outcomes, and no adjustment can recover the rest." |
 
 Claims:
 
@@ -398,7 +398,7 @@ edges:
 | 2 | An unmeasured confounder | Suppose this study did not record SES. | | Set the role of SES to Latent. | `role(SES) = latent` | SES: "Not recorded" |
 | 3 | Another way to close the path | The back-door path Maternal smoking ← SES → Diet → Birth weight can be closed at any variable on it that is not a collider. Diet was measured, so adjusting for Diet closes the path. | Adjustment sets only ever contain measured variables. | In the Analysis tab, click Use this set next to Diet. | `adjusted = {Diet}` | Diet: "Measured" |
 | 4 | A harmless latent | Not every unmeasured variable causes bias. | | Click the latent variable that does not bias the effect. | pick | |
-| 5 | When nothing works | Now suppose SES also affects birth weight directly, not only through diet. | | Draw an arrow from SES to Birth weight. | `edge(SES, Birth weight)` | |
+| 5 | When nothing works | Now suppose SES also affects birth weight directly, not only through diet. | | Draw an edge from SES to Birth weight. | `edge(SES, Birth weight)` | |
 | 6 | Done | The new back-door path runs only through SES, which was not measured, so no set of observed variables is sufficient, as implied by this DAG. You would need to measure SES, find an instrument, or report a sensitivity analysis. | The Report always asks whether there are unmeasured common causes you should add. | | | |
 
 Picks:
@@ -489,18 +489,18 @@ Practice graph: the lesson 11 graph.
 
 | # | Title | Body | Key idea | Task | Check | Pointer |
 |---|---|---|---|---|---|---|
-| 1 | A DAG makes predictions | Every missing arrow predicts that some variables are unrelated, sometimes only after adjusting for others. You can test these predictions in your data. | | | | |
+| 1 | A DAG makes predictions | Every missing edge predicts that some variables are unrelated, sometimes only after adjusting for others. You can test these predictions in your data. | | | | |
 | 2 | Implied independencies | The Independencies section lists the predictions of this DAG. | | Open the Analysis tab and switch on Independencies. | `tab = analysis ∧ on(independencies)` | |
 | 3 | Reading a line | SES ⫫ Maternal age means that knowing one tells you nothing about the other. In Maternal smoking ⫫ Diet \| SES, the variables after \| are the ones to adjust for in the test. | Independent means your data should show no association, for example a correlation close to zero. | | | SES: "Independent"; Maternal age: "Independent" |
 | 4 | Why they are independent | Every path between SES and Maternal age passes through a collider, so every one is closed. | | Click a collider between SES and Maternal age. | pick | |
-| 5 | When a test fails | Suppose your data show that SES and Maternal age are associated. Then the DAG is missing something, such as an arrow between them. | | Draw an arrow from SES to Maternal age. | `edge(SES, Maternal age)` | |
+| 5 | When a test fails | Suppose your data show that SES and Maternal age are associated. Then the DAG is missing something, such as an edge between them. | | Draw an edge from SES to Maternal age. | `edge(SES, Maternal age)` | |
 | 6 | Done | SES ⫫ Maternal age is no longer listed. A failed test shows that the DAG is wrong somewhere; a passed test does not prove it right. | Many different DAGs predict the same independencies. | | | |
 
 Picks:
 
 | Step | Answers | Wrong-pick hints | Show answer |
 |---|---|---|---|
-| 4 | Maternal smoking, Birth weight | Diet: "Not quite. On the path through Diet, the arrows pass through it, so it is not a collider." Gestational age: "Not quite. On the path through Gestational age, one arrow goes in and one comes out, so it is not a collider." SES: "That is one of the pair. Pick a variable on a path between them." Maternal age: "That is one of the pair. Pick a variable on a path between them." | "Maternal smoking: the arrows from SES and Maternal age both point into it. Birth weight is a collider on the other paths." |
+| 4 | Maternal smoking, Birth weight | Diet: "Not quite. On the path through Diet, the edges pass through it, so it is not a collider." Gestational age: "Not quite. On the path through Gestational age, one edge goes in and one comes out, so it is not a collider." SES: "That is one of the pair. Pick a variable on a path between them." Maternal age: "That is one of the pair. Pick a variable on a path between them." | "Maternal smoking: the edges from SES and Maternal age both point into it. Birth weight is a collider on the other paths." |
 
 Claims:
 
@@ -535,8 +535,8 @@ edges:
 | 2 | An instrument | An instrument affects the exposure, shares no causes with the outcome, and affects the outcome only through the exposure. A cigarette tax changes how much people smoke, but should not change birth weight in any other way. | With an instrument, instrumental variable methods can estimate the effect without measuring the confounder. | | | Cigarette tax: "Instrument?" |
 | 3 | Find instruments | The Instruments section lists the instruments implied by this DAG. | | Switch on Instruments. | `on(instruments)` | |
 | 4 | Pick the instrument | | | Click the instrument. | pick | |
-| 5 | Breaking the instrument | Suppose a higher tax also changed diets, and so birth weight, not through smoking. | | Draw an arrow from Cigarette tax to Birth weight. | `edge(Cigarette tax, Birth weight)` | |
-| 6 | Done | Cigarette tax is no longer an instrument, as implied by this DAG. Not all the conditions for an instrument can be tested in data, so they need the same care as any arrow. | | | | |
+| 5 | Breaking the instrument | Suppose a higher tax also changed diets, and so birth weight, not through smoking. | | Draw an edge from Cigarette tax to Birth weight. | `edge(Cigarette tax, Birth weight)` | |
+| 6 | Done | Cigarette tax is no longer an instrument, as implied by this DAG. Not all the conditions for an instrument can be tested in data, so they need the same care as any edge. | | | | |
 
 Picks:
 
@@ -559,14 +559,14 @@ Claims:
 
 ## 14. Reporting your DAG (`reporting`)
 
-Practice graph: the lesson 11 graph with SES and Maternal age `adjusted`, evidence `["PMID:123"]` and note `Well established` on SES → Maternal smoking, and a latent `Genetic factors` (`var_type: continuous`, `pos: [400, 160]`) with an arrow to Birth weight.
+Practice graph: the lesson 11 graph with SES and Maternal age `adjusted`, evidence `["PMID:123"]` and note `Well established` on SES → Maternal smoking, and a latent `Genetic factors` (`var_type: continuous`, `pos: [400, 160]`) with an edge to Birth weight.
 
 | # | Title | Body | Key idea | Task | Check | Pointer |
 |---|---|---|---|---|---|---|
 | 1 | Why report the DAG | A DAG makes your assumptions visible, so that readers can judge them. Tennant et al. (2021) give recommendations for reporting DAGs in health research. | | | | |
 | 2 | The Report | The Report states the effect, whether your adjusted set is sufficient and which variables are latent. You can adapt its sentences for your methods section. | | Open the Analysis tab and read the Report. | `tab = analysis ∧ on(report)` | |
-| 3 | Show the whole DAG | Show the DAG you used for the analysis, with every variable and arrow, not a simplified one. A legend helps readers see the roles. | | Export the graph as a PDF, PNG or SVG with a legend. | `event(export-downloaded, pdf \| png \| svg)` | |
-| 4 | Explain the arrows | Say why each arrow is there, and why important arrows are missing. Evidence and notes keep that reasoning next to the DAG. | Readers should see which arrows are well established and which are assumptions. | | | SES: "Has evidence" |
+| 3 | Show the whole DAG | Show the DAG you used for the analysis, with every variable and edge, not a simplified one. A legend helps readers see the roles. | | Export the graph as a PDF, PNG or SVG with a legend. | `event(export-downloaded, pdf \| png \| svg)` | |
+| 4 | Explain the edges | Say why each edge is there, and why important edges are missing. Evidence and notes keep that reasoning next to the DAG. | Readers should see which edges are well established and which are assumptions. | | | SES: "Has evidence" |
 | 5 | Share the file | Add the GraphCreator file to your supplementary material, so that others can open, check and change your DAG. | | Click Save, then Download. | `event(code-downloaded, yaml)` | |
 | 6 | Done | Report the question, the DAG, the adjustment set and why you chose it, and what you could not measure. The Report is a starting point, not a finished methods section. | | | | |
 

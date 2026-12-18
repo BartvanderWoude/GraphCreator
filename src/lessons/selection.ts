@@ -48,14 +48,14 @@ export const selectionLesson: Lesson = {
     {
       title: 'Where the bias comes from',
       body: 'The Report says no adjustment set can remove this bias. The trouble is that the outcome itself affects who is selected.',
-      task: 'Click the variable whose arrow into NICU admission makes the bias impossible to remove.',
+      task: 'Click the variable whose edge into NICU admission makes the bias impossible to remove.',
       pick: {
         answers: ['Birth weight'],
         hints: {
           'Maternal smoking':
-            'Not quite. In this DAG, selection that depends only on the exposure leaves the effect estimable. Look at the other arrow into NICU admission.',
+            'Not quite. In this DAG, selection that depends only on the exposure leaves the effect estimable. Look at the other edge into NICU admission.',
           'NICU admission':
-            "That is the selected variable itself. Which variable's arrow into it causes the trouble?",
+            "That is the selected variable itself. Which variable's edge into it causes the trouble?",
         },
         reveal:
           'Birth weight: the outcome affects who is admitted, so the data show only some outcomes, and no adjustment can recover the rest.',
@@ -64,12 +64,12 @@ export const selectionLesson: Lesson = {
     {
       title: 'A different design',
       body: 'Imagine a study where admission depends on smoking but not on birth weight.',
-      task: 'Delete the arrow from Birth weight to NICU admission.',
+      task: 'Delete the edge from Birth weight to NICU admission.',
       check: (ctx) => noEdge(ctx, 'Birth weight', 'NICU admission'),
     },
     {
       title: 'Done',
-      body: 'Without that arrow, the Report finds no selection bias. Whether the arrow exists is a question about how people entered the study, not something the data can tell you.',
+      body: 'Without that edge, the Report finds no selection bias. Whether the edge exists is a question about how people entered the study, not something the data can tell you.',
       keyIdea:
         'When the outcome affects who is selected, adjustment cannot remove the bias, as implied by this DAG.',
     },

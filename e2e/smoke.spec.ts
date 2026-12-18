@@ -27,7 +27,8 @@ test('app loads with top bar, tool rail, canvas and side panel and no console er
     'Open…',
     'Save',
     'Save as…',
-    'Help',
+    'Getting started',
+    'Lessons',
     'Dark mode',
   ]) {
     await expect(
@@ -37,7 +38,6 @@ test('app loads with top bar, tool rail, canvas and side panel and no console er
 
   const tools = rail(page)
   await expect(tools).toBeVisible()
-  await expect(tools).toHaveAttribute('aria-orientation', 'vertical')
   for (const [name, key] of [
     ['Select', 'V'],
     ['Add node', 'N'],
@@ -63,7 +63,9 @@ test('app loads with top bar, tool rail, canvas and side panel and no console er
   await expect(canvas.locator('.react-flow__controls')).toHaveCount(0)
   await expect(canvas.locator('.react-flow__minimap')).toHaveCount(0)
   await expect(canvas.locator('.react-flow__background')).toHaveCount(0)
-  await expect(canvas.getByRole('status')).toHaveText('Saved in this browser')
+  await expect(
+    page.getByRole('main', { name: 'Canvas' }).getByRole('status'),
+  ).toHaveText('Saved in this browser')
 
   await expect(panel(page)).toBeVisible()
   await expect(panel(page)).toContainText('Nothing selected.')
@@ -86,9 +88,7 @@ test.describe('theme', () => {
     await page.goto('/')
     const html = page.locator('html')
     const flow = page.locator('.react-flow')
-    const toggle = page
-      .getByRole('toolbar', { name: 'Toolbar' })
-      .getByRole('button', { name: 'Dark mode' })
+    const toggle = topBar(page).getByRole('button', { name: 'Dark mode' })
     await expect(html).not.toHaveClass(/\bdark\b/)
     await expect(toggle).toHaveAttribute('aria-pressed', 'false')
 
@@ -120,6 +120,86 @@ test('the light canvas uses the --canvas token', async ({ page }) => {
     'background-color',
     'rgb(243, 248, 247)',
   )
+})
+
+test('the panel borders can be dragged, and the sidebar snaps to icons near the edge', async ({
+  page,
+}) => {
+  await page.goto('/')
+  const sidebar = page.getByRole('navigation', { name: 'Sidebar' })
+  const handle = page.getByRole('separator', { name: 'Resize sidebar' })
+  const width = async () => (await sidebar.boundingBox())!.width
+  const dragTo = async (name: string, x: number) => {
+    const box = (await page.getByRole('separator', { name }).boundingBox())!
+    await page.mouse.move(box.x + box.width / 2, 300)
+    await page.mouse.down()
+    await page.mouse.move(x, 300, { steps: 5 })
+    await page.mouse.up()
+  }
+
+  expect(await width()).toBe(208)
+  await dragTo('Resize sidebar', 260)
+  expect(await width()).toBe(260)
+  await dragTo('Resize sidebar', 80)
+  expect(await width()).toBe(56)
+  await expect(sidebar.getByRole('button', { name: 'Select' })).toBeVisible()
+  await expect(sidebar.getByText('Select')).toHaveCount(0)
+
+  await page.reload()
+  expect(await width()).toBe(56)
+  await handle.focus()
+  await page.keyboard.press('ArrowRight')
+  expect(await width()).toBe(176)
+
+  const panelBox = async () =>
+    (await page
+      .getByRole('complementary', { name: 'Side panel' })
+      .boundingBox())!
+  const before = await panelBox()
+  await dragTo('Resize side panel', before.x - 100)
+  expect((await panelBox()).width).toBe(before.width + 100)
+})
+
+test('panels widen until the canvas column is at its minimum, and the side panel snaps shut', async ({
+  page,
+}) => {
+  await page.goto('/')
+  const side = page.getByRole('complementary', { name: 'Side panel' })
+  const show = page.getByRole('button', { name: 'Show side panel' })
+  const centreWidth = async () =>
+    (await page.locator('[data-centre]').boundingBox())!.width
+  const dragTo = async (name: string, x: number) => {
+    const box = (await page.getByRole('separator', { name }).boundingBox())!
+    await page.mouse.move(box.x + box.width / 2, 300)
+    await page.mouse.down()
+    await page.mouse.move(x, 300, { steps: 5 })
+    await page.mouse.up()
+  }
+  const viewport = page.viewportSize()!
+
+  await dragTo('Resize side panel', 0)
+  expect(await centreWidth()).toBe(240)
+  expect((await side.boundingBox())!.width).toBe(viewport.width - 208 - 240)
+
+  await dragTo('Resize side panel', viewport.width - 400)
+  await dragTo('Resize sidebar', viewport.width)
+  expect(await centreWidth()).toBe(240)
+
+  await dragTo('Resize side panel', viewport.width - 30)
+  await expect(side).toHaveCount(0)
+  await expect(show).toBeVisible()
+  expect(
+    (await page
+      .getByRole('separator', { name: 'Resize side panel' })
+      .getAttribute('aria-valuenow'))!,
+  ).toBe('28')
+
+  await page.reload()
+  await expect(side).toHaveCount(0)
+  await show.click()
+  await expect(side).toBeVisible()
+  expect((await side.boundingBox())!.width).toBe(280)
+  await expect(show).toHaveCount(0)
 })
 
 test('the saved indicator says when browser storage is blocked', async ({

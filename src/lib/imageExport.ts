@@ -33,7 +33,7 @@ export type ImageOptions = {
 
 const PALETTE = EXPORT_PALETTES.light
 
-const FONT_FAMILY = "'IBM Plex Sans', system-ui, sans-serif"
+const FONT_FAMILY = "'Hanken Grotesk', system-ui, sans-serif"
 const LEGEND_RADIUS = 4
 const LEGEND_LINE = 1
 
@@ -129,7 +129,7 @@ export function toSvg(
   ]
   if (opts.fontDataUrl) {
     out.push(
-      `<style>@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:500;src:url(${opts.fontDataUrl}) format('woff2');}</style>`,
+      `<style>@font-face{font-family:'Hanken Grotesk';font-style:normal;font-weight:500;src:url(${opts.fontDataUrl}) format('woff2');}</style>`,
     )
   }
   out.push(

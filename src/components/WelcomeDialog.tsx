@@ -103,7 +103,7 @@ function RolesPicture() {
 
 function IconPicture({ icon: Icon }: { icon: typeof LockIcon }) {
   return (
-    <div className="flex size-20 items-center justify-center rounded-full bg-accent text-accent-foreground">
+    <div className="flex size-20 items-center justify-center rounded-sm bg-accent text-accent-foreground">
       <Icon className="size-10" strokeWidth={1.75} aria-hidden="true" />
     </div>
   )
@@ -147,7 +147,7 @@ function SlideDots({ current }: { current: number }) {
           <span
             key={i}
             className={cn(
-              'h-2 rounded-full transition-all duration-240',
+              'h-0.5 transition-all duration-240',
               i === current ? 'w-4 bg-primary' : 'w-2 bg-input',
             )}
           />
@@ -203,7 +203,7 @@ export function WelcomeDialog() {
     >
       <DialogContent
         showCloseButton={false}
-        className="gap-6 p-6 shadow-[0_8px_24px_rgb(15_23_42/0.14)] sm:max-w-[480px]"
+        className="gap-6 p-6 sm:max-w-[480px]"
         onOpenAutoFocus={(event) => {
           event.preventDefault()
           primaryRef.current?.focus()
@@ -220,7 +220,7 @@ export function WelcomeDialog() {
           </div>
           <div className="flex min-h-34 w-full flex-col items-center gap-6">
             <DialogHeader className="items-center gap-2 text-center">
-              <DialogTitle className="text-[28px] leading-[1.2] font-semibold">
+              <DialogTitle className="text-[28px] leading-[1.15] font-light tracking-[-0.02em]">
                 {slide.title}
               </DialogTitle>
               {slide.body !== undefined && (

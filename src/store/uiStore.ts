@@ -5,6 +5,18 @@ import {
   type DisplayKey,
   type DisplayOptions,
 } from '@/lib/display'
+import {
+  LESSON_PANEL_DEFAULT_PX,
+  LESSON_PANEL_MIN_PX,
+  SIDEBAR_DEFAULT_PX,
+  SIDEBAR_MIN_PX,
+  SIDE_PANEL_DEFAULT_PX,
+  PANEL_MAX_PX,
+  SIDE_PANEL_MIN_PX,
+  clampPx,
+  readPx,
+  writePx,
+} from '@/lib/panelSize'
 import { safeLocalStorage } from '@/lib/welcome'
 
 export type Tool = 'select' | 'add' | 'connect'
@@ -155,6 +167,35 @@ export function writeSimulationOpen(
   } catch {}
 }
 
+export const SIDEBAR_COLLAPSED_KEY = 'graphcreator:sidebar-collapsed'
+export const SIDEBAR_WIDTH_KEY = 'graphcreator:sidebar-width'
+export const SIDE_PANEL_COLLAPSED_KEY = 'graphcreator:side-panel-collapsed'
+export const SIDE_PANEL_WIDTH_KEY = 'graphcreator:side-panel-width'
+export const LESSON_PANEL_WIDTH_KEY = 'graphcreator:lesson-panel-width'
+
+function readFlag(
+  storage: Pick<Storage, 'getItem'> | null,
+  key: string,
+): boolean {
+  if (storage === null) return false
+  try {
+    return storage.getItem(key) === '1'
+  } catch {
+    return false
+  }
+}
+
+function writeFlag(
+  storage: Pick<Storage, 'setItem'> | null,
+  key: string,
+  on: boolean,
+): void {
+  if (storage === null) return
+  try {
+    storage.setItem(key, on ? '1' : '0')
+  } catch {}
+}
+
 const LAST_WELCOME_SLIDE = 3
 
 export interface UiState {
@@ -179,6 +220,14 @@ export interface UiState {
   setDagittyDetails(on: boolean): void
   simulationOpen: boolean
   setSimulationOpen(open: boolean): void
+  sidebarCollapsed: boolean
+  sidebarWidth: number
+  setSidebar(collapsed: boolean, width: number): void
+  sidePanelCollapsed: boolean
+  sidePanelWidth: number
+  setSidePanel(collapsed: boolean, width: number): void
+  lessonPanelWidth: number
+  setLessonPanelWidth(width: number): void
   lessonsOpen: boolean
   openLessons(): void
   closeLessons(): void
@@ -199,6 +248,29 @@ export const useUiStore = create<UiState>()((set, get) => ({
   hoverNodeIds: [],
   dagittyDetails: readDagittyDetails(safeLocalStorage()),
   simulationOpen: readSimulationOpen(safeLocalStorage()),
+  sidebarCollapsed: readFlag(safeLocalStorage(), SIDEBAR_COLLAPSED_KEY),
+  sidebarWidth: readPx(
+    safeLocalStorage(),
+    SIDEBAR_WIDTH_KEY,
+    SIDEBAR_DEFAULT_PX,
+    SIDEBAR_MIN_PX,
+    PANEL_MAX_PX,
+  ),
+  lessonPanelWidth: readPx(
+    safeLocalStorage(),
+    LESSON_PANEL_WIDTH_KEY,
+    LESSON_PANEL_DEFAULT_PX,
+    LESSON_PANEL_MIN_PX,
+    PANEL_MAX_PX,
+  ),
+  sidePanelCollapsed: readFlag(safeLocalStorage(), SIDE_PANEL_COLLAPSED_KEY),
+  sidePanelWidth: readPx(
+    safeLocalStorage(),
+    SIDE_PANEL_WIDTH_KEY,
+    SIDE_PANEL_DEFAULT_PX,
+    SIDE_PANEL_MIN_PX,
+    PANEL_MAX_PX,
+  ),
   lessonsOpen: false,
   namePreview: null,
   display: readDisplay(safeLocalStorage()),
@@ -248,6 +320,30 @@ export const useUiStore = create<UiState>()((set, get) => ({
     set({ dagittyDetails: on })
   },
 
+  setSidebar(collapsed, width) {
+    const px = clampPx(width, SIDEBAR_MIN_PX, PANEL_MAX_PX)
+    if (collapsed === get().sidebarCollapsed && px === get().sidebarWidth) {
+      return
+    }
+    writeFlag(safeLocalStorage(), SIDEBAR_COLLAPSED_KEY, collapsed)
+    writePx(safeLocalStorage(), SIDEBAR_WIDTH_KEY, px)
+    set({ sidebarCollapsed: collapsed, sidebarWidth: px })
+  },
+  setLessonPanelWidth(width) {
+    const px = clampPx(width, LESSON_PANEL_MIN_PX, PANEL_MAX_PX)
+    if (px === get().lessonPanelWidth) return
+    writePx(safeLocalStorage(), LESSON_PANEL_WIDTH_KEY, px)
+    set({ lessonPanelWidth: px })
+  },
+  setSidePanel(collapsed, width) {
+    const px = clampPx(width, SIDE_PANEL_MIN_PX, PANEL_MAX_PX)
+    if (collapsed === get().sidePanelCollapsed && px === get().sidePanelWidth) {
+      return
+    }
+    writeFlag(safeLocalStorage(), SIDE_PANEL_COLLAPSED_KEY, collapsed)
+    writePx(safeLocalStorage(), SIDE_PANEL_WIDTH_KEY, px)
+    set({ sidePanelCollapsed: collapsed, sidePanelWidth: px })
+  },
   setSimulationOpen(open) {
     writeSimulationOpen(safeLocalStorage(), open)
     set({ simulationOpen: open })

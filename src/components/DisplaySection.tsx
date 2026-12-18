@@ -9,10 +9,7 @@ export function DisplaySection() {
   return (
     <section aria-labelledby="display-title" className="flex flex-col gap-2">
       <div className="flex items-center gap-1">
-        <h2
-          id="display-title"
-          className="text-[15px] leading-[1.4] font-semibold"
-        >
+        <h2 id="display-title" className="gc-label">
           {DISPLAY_TITLE}
         </h2>
         <InfoTip label={DISPLAY_TITLE} text={DISPLAY_TIPS.title} />
@@ -32,8 +29,11 @@ function DisplayRow({ displayKey }: { displayKey: DisplayKey }) {
   const id = `display-${displayKey}`
   const label = DISPLAY_LABELS[displayKey]
   return (
-    <div className="flex h-8 items-center gap-1">
-      <Label htmlFor={id} className="font-normal">
+    <div className="flex h-9 items-center gap-1 border-t border-border">
+      <Label
+        htmlFor={id}
+        className="font-sans text-sm font-normal tracking-normal text-foreground normal-case"
+      >
         {label}
       </Label>
       <InfoTip label={label} text={DISPLAY_TIPS[displayKey]} />

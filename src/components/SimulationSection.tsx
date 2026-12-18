@@ -34,7 +34,7 @@ export function SimulationSection({
           <Button
             type="button"
             variant="ghost"
-            className="-ml-2 h-8 min-w-0 flex-1 justify-start gap-1.5 rounded-md px-2 text-[15px] leading-[1.4] font-semibold aria-expanded:bg-transparent aria-expanded:hover:bg-muted"
+            className="-ml-2 h-8 min-w-0 flex-1 justify-start gap-1.5 rounded-sm px-2 aria-expanded:bg-transparent aria-expanded:hover:bg-muted"
           >
             <ChevronRightIcon
               aria-hidden

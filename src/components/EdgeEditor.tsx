@@ -45,10 +45,8 @@ export function EdgeEditor({ edge }: { edge: GEdge }) {
   return (
     <section aria-label="Edge" className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <h2 className="text-xs font-semibold tracking-[0.06em] text-accent-foreground uppercase">
-          Edge
-        </h2>
-        <h3 className="text-[15px] leading-[1.4] font-semibold break-words">
+        <h2 className="gc-label text-accent-foreground">Edge</h2>
+        <h3 className="gc-title break-words">
           {sourceName} → {targetName}
         </h3>
       </div>
@@ -63,7 +61,7 @@ export function EdgeEditor({ edge }: { edge: GEdge }) {
         <div className="flex items-center gap-1">
           <span
             id={`${id}-evidence`}
-            className="text-sm leading-none font-medium"
+            className="font-mono text-[11px] leading-none font-medium tracking-[0.06em] text-muted-foreground uppercase"
           >
             Evidence
           </span>

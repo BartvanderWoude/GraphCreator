@@ -37,10 +37,9 @@ export const nodes = (page: Page) => page.locator('.react-flow__node')
 export const edges = (page: Page) => page.locator('.react-flow__edge')
 export const pane = (page: Page) => page.locator('.react-flow__pane')
 
-export const topBar = (page: Page) =>
-  page.getByRole('toolbar', { name: 'Toolbar' })
-export const rail = (page: Page) =>
-  page.getByRole('toolbar', { name: 'Canvas tools' })
+export const shell = (page: Page) => page.locator('[data-shell]')
+export const topBar = shell
+export const rail = shell
 export const panel = (page: Page) =>
   page.getByRole('complementary', { name: 'Side panel' })
 export const nameField = (page: Page) =>

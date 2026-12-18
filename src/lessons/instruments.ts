@@ -62,13 +62,13 @@ export const instrumentsLesson: Lesson = {
     {
       title: 'Breaking the instrument',
       body: 'Suppose a higher tax also changed diets, and so birth weight, not through smoking.',
-      task: 'Draw an arrow from Cigarette tax to Birth weight.',
+      task: 'Draw an edge from Cigarette tax to Birth weight.',
       check: (ctx) =>
         edgeNamed(ctx.graph, 'Cigarette tax', 'Birth weight') !== undefined,
     },
     {
       title: 'Done',
-      body: 'Cigarette tax is no longer an instrument, as implied by this DAG. Not all the conditions for an instrument can be tested in data, so they need the same care as any arrow.',
+      body: 'Cigarette tax is no longer an instrument, as implied by this DAG. Not all the conditions for an instrument can be tested in data, so they need the same care as any edge.',
     },
   ],
 }

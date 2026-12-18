@@ -65,15 +65,15 @@ export const reportingLesson: Lesson = {
     },
     {
       title: 'Show the whole DAG',
-      body: 'Show the DAG you used for the analysis, with every variable and arrow, not a simplified one. A legend helps readers see the roles.',
+      body: 'Show the DAG you used for the analysis, with every variable and edge, not a simplified one. A legend helps readers see the roles.',
       task: 'Export the graph as a PDF, PNG or SVG with a legend.',
       check: (ctx) => hasEvent(ctx, 'export-downloaded', ['pdf', 'png', 'svg']),
     },
     {
-      title: 'Explain the arrows',
-      body: 'Say why each arrow is there, and why important arrows are missing. Evidence and notes keep that reasoning next to the DAG.',
+      title: 'Explain the edges',
+      body: 'Say why each edge is there, and why important edges are missing. Evidence and notes keep that reasoning next to the DAG.',
       keyIdea:
-        'Readers should see which arrows are well established and which are assumptions.',
+        'Readers should see which edges are well established and which are assumptions.',
       pointer: [{ node: 'SES', label: 'Has evidence' }],
     },
     {

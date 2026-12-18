@@ -43,7 +43,7 @@ export const filesLesson: Lesson = {
     },
     {
       title: 'Undo',
-      body: 'Every change can be undone with Ctrl+Z and redone with Ctrl+Shift+Z, or with the buttons at the bottom of the tool rail.',
+      body: 'Every change can be undone with Ctrl+Z and redone with Ctrl+Shift+Z, or with the buttons at the bottom left of the canvas.',
       task: 'Move a circle, then press Ctrl+Z.',
       check: (ctx) => hasEvent(ctx, 'undo'),
     },

@@ -50,9 +50,7 @@ describe('tour lesson', () => {
     expect(findLesson('nope')).toBeUndefined()
     expect(tourLesson.id).toBe('tour')
     expect(tourLesson.title).toBe('Drawing your first DAG')
-    expect(tourLesson.summary).toBe(
-      'Add variables, draw arrows and set a role.',
-    )
+    expect(tourLesson.summary).toBe('Add variables, draw edges and set a role.')
     expect(tourLesson.track).toBe('app')
     expect(tourLesson.sample()).toEqual(emptyGraph())
     expect(steps.map((s) => s.title)).toEqual([
@@ -115,7 +113,7 @@ describe('LESSONS', () => {
       [
         'tour',
         'Drawing your first DAG',
-        'Add variables, draw arrows and set a role.',
+        'Add variables, draw edges and set a role.',
         'app',
       ],
       [
@@ -126,8 +124,8 @@ describe('LESSONS', () => {
       ],
       [
         'arrows',
-        'Documenting your arrows',
-        'Evidence and notes, and why missing arrows matter.',
+        'Documenting your edges',
+        'Evidence and notes, and why missing edges matter.',
         'app',
       ],
       [
@@ -139,7 +137,7 @@ describe('LESSONS', () => {
       [
         'dag-basics',
         'What a DAG says',
-        'Arrows, paths, ancestors and descendants.',
+        'Edges, paths, ancestors and descendants.',
         'causal',
       ],
       [

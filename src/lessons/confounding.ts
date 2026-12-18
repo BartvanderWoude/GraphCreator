@@ -27,7 +27,7 @@ export const confoundingLesson: Lesson = {
     },
     {
       title: 'A back-door path',
-      body: 'The path Maternal smoking ← SES → Birth weight starts with an arrow into the exposure. It is called a back-door path, and the association it carries is not an effect of smoking.',
+      body: 'The path Maternal smoking ← SES → Birth weight starts with an edge into the exposure. It is called a back-door path, and the association it carries is not an effect of smoking.',
       task: 'Open the Analysis tab and switch on Paths.',
       check: (ctx) => ctx.sidePanelTab === 'analysis' && ctx.analysisOn.paths,
     },

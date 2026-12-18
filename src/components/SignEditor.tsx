@@ -139,7 +139,10 @@ export function SignEditor({
       className="flex flex-col gap-2"
     >
       <div className="flex items-center gap-1">
-        <span id={labelId} className="text-sm leading-none font-medium">
+        <span
+          id={labelId}
+          className="font-mono text-[11px] leading-none font-medium tracking-[0.06em] text-muted-foreground uppercase"
+        >
           Sign
         </span>
         <InfoTip label="Sign" text={FIELD_TIPS.sign} />

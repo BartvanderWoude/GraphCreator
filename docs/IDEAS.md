@@ -46,7 +46,7 @@ PDF export, the legend, the dark-theme image, dagitty details and the GML, DOT, 
 
 - A versioned JSON Schema for the YAML format.
 - Opening bnlearn, Tetrad and Mermaid; GraphML.
-- A PDF with an embedded font (IBM Plex Sans), so names outside WinAnsi print correctly.
+- A PDF with an embedded font (Hanken Grotesk), so names outside WinAnsi print correctly.
 
 ## Project and community
 

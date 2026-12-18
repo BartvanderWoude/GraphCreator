@@ -157,7 +157,10 @@ export function CodeDialog({
               checked={details}
               onCheckedChange={(checked) => setDetails(checked === true)}
             />
-            <Label htmlFor="dagitty-details">
+            <Label
+              htmlFor="dagitty-details"
+              className="font-sans text-sm font-normal tracking-normal text-foreground normal-case"
+            >
               Include GraphCreator details
             </Label>
           </div>

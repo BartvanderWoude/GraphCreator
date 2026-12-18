@@ -133,7 +133,7 @@ export interface Scene {
 const OUTLINE_WIDTH = 2
 const EDGE_GAP = 2
 const ARROW_OVERLAP = 1
-const BASELINE = 0.375
+const BASELINE = 0.34
 const SWATCH_LINE = 1.5
 const BADGE_RADIUS = 8
 const BADGE_LINE = 1
@@ -152,7 +152,7 @@ const SWATCH_DASH: [number, number] = [2, 1.5]
 const ROW_SWATCH = 24
 const LEGEND_MARK = 16
 const LEGEND_HEAD = 2 / 3
-const CHAR_WIDTH = 0.6
+const CHAR_WIDTH = 0.55
 
 function scaled(v: number, size: number): number {
   return (v * size) / MARK_DIAMETER_PX

@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { cn } from 'cn'
 import { LockTip } from '@/components/NodeEditor'
 import { useAnalysis } from '@/components/useAnalysis'
 import { Button } from '@/components/ui/button'
@@ -40,19 +39,18 @@ export function AnalysisPanel() {
   const ok = analysis.status === 'ok'
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-3">
       {!ok && (
         <p className="text-[13px] leading-[1.4] text-muted-foreground">
           {ANALYSIS_TEXT.noExposureOrOutcome}
         </p>
       )}
-      {ANALYSIS_KEYS.map((key, index) => {
+      {ANALYSIS_KEYS.map((key) => {
         const body = sectionBody(key, analysis, namesOf, edgeKeys)
         return (
           <Section
             key={key}
             sectionKey={key}
-            first={index === 0}
             count={body?.count}
             on={analysisOn[key]}
             onChange={(on) => setAnalysisOn(key, on)}
@@ -139,14 +137,12 @@ function sectionBody(
 
 function Section({
   sectionKey,
-  first,
   count,
   on,
   onChange,
   children,
 }: {
   sectionKey: AnalysisKey
-  first: boolean
   count?: number
   on: boolean
   onChange: (on: boolean) => void
@@ -157,13 +153,10 @@ function Section({
   return (
     <section
       aria-labelledby={headingId}
-      className={cn(
-        'flex flex-col gap-3',
-        !first && 'border-t border-border pt-4',
-      )}
+      className="flex flex-col gap-3 border border-border bg-background p-3"
     >
       <div className="flex items-center gap-2">
-        <h2 id={headingId} className="text-[15px] leading-[1.4] font-semibold">
+        <h2 id={headingId} className="gc-label">
           {title}
         </h2>
         {count !== undefined && (

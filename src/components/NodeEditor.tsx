@@ -100,9 +100,7 @@ export function NodeEditor({ node }: { node: GNode }) {
 
   return (
     <section aria-label="Node" className="flex flex-col gap-4">
-      <h2 className="text-xs font-semibold tracking-[0.06em] text-accent-foreground uppercase">
-        Node
-      </h2>
+      <h2 className="gc-label text-accent-foreground">Node</h2>
 
       {locked && <LockNote />}
 
@@ -191,7 +189,7 @@ export function NodeEditor({ node }: { node: GNode }) {
           <div className="flex items-center gap-1">
             <span
               id={`${id}-levels`}
-              className="text-sm leading-none font-medium"
+              className="font-mono text-[11px] leading-none font-medium tracking-[0.06em] text-muted-foreground uppercase"
             >
               Levels
             </span>
@@ -377,7 +375,7 @@ function NodeSimulation({
           <div className="flex items-center gap-1">
             <span
               id={`${id}-shares`}
-              className="text-sm leading-none font-medium"
+              className="font-mono text-[11px] leading-none font-medium tracking-[0.06em] text-muted-foreground uppercase"
             >
               Shares
             </span>

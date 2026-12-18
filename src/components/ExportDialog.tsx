@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { toast } from 'sonner'
-import plexSans500 from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-500-normal.woff2?inline'
+import hankenGrotesk500 from '@fontsource/hanken-grotesk/files/hanken-grotesk-latin-500-normal.woff2?inline'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import {
@@ -71,7 +71,12 @@ function picture(
 ): Picture {
   const { width, height } = svgSize(graph, { ...display, theme, legend })
   return {
-    svg: toSvg(graph, { ...display, theme, legend, fontDataUrl: plexSans500 }),
+    svg: toSvg(graph, {
+      ...display,
+      theme,
+      legend,
+      fontDataUrl: hankenGrotesk500,
+    }),
     tikz: toTikz(graph, { ...display, legend }),
     width,
     height,
@@ -256,7 +261,12 @@ export function ExportDialog({
               checked={legend}
               onCheckedChange={(checked) => setLegend(checked === true)}
             />
-            <Label htmlFor="export-legend">Legend</Label>
+            <Label
+              htmlFor="export-legend"
+              className="font-sans text-sm font-normal tracking-normal text-foreground normal-case"
+            >
+              Legend
+            </Label>
           </div>
           {data && format === 'png' && (
             <p className="pb-1.5 text-[13px] text-muted-foreground">

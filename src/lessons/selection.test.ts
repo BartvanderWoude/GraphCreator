@@ -98,7 +98,7 @@ describe('selection lesson', () => {
       ])
     })
 
-    it('without the arrow from Birth weight, selection leaves no bias', () => {
+    it('without the edge from Birth weight, selection leaves no bias', () => {
       const edge = edgeNamed(selectedGraph, 'Birth weight', 'NICU admission')!
       const result = analyze(removeEdges(selectedGraph, [edge.id])).adjustment!
       expect(result.selectionBias).toBe(false)

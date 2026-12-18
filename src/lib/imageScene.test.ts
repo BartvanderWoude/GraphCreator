@@ -96,7 +96,7 @@ describe('imageScene', () => {
     expect(scene.legend).toBeNull()
   })
 
-  it('stacks the lines at the label pitch, baselines 0.375 em below their middles', () => {
+  it('stacks the lines at the label pitch, baselines 0.34 em below their middles', () => {
     const name = 'Maternal smoking during pregnancy'
     const g = graph([{ ...node('n1', 0, 0), name }])
     const scene = imageScene(g)
@@ -108,7 +108,7 @@ describe('imageScene', () => {
     scene.texts.forEach((text, i) => {
       const middle = cy + (i - (label.lines.length - 1) / 2) * pitch
       expect(text.size).toBe(label.fontSizePx)
-      expect(text.y).toBeCloseTo(middle + 0.375 * label.fontSizePx)
+      expect(text.y).toBeCloseTo(middle + 0.34 * label.fontSizePx)
       expect(text.x).toBe(EXPORT_MARGIN_PX + NODE_DIAMETER_PX / 2)
     })
     const top = scene.texts[0].y - label.fontSizePx
@@ -168,7 +168,7 @@ describe('imageScene', () => {
     })
     expect(first.text).toEqual({
       x: legend.x + LEGEND_PX.padding + LEGEND_PX.swatch + LEGEND_PX.gap,
-      y: middle + 4.5,
+      y: middle + 4.08,
       text: 'Exposure',
       size: LEGEND_PX.font,
       weight: 400,
@@ -359,7 +359,7 @@ describe('imageScene', () => {
         })
         expect(badge.text).toEqual({
           x,
-          y: y + 4.5,
+          y: y + 4.08,
           text: badge.text.text,
           size: 12,
           weight: 500,
@@ -541,7 +541,7 @@ describe('imageScene', () => {
           expect(mark.path).toBeUndefined()
           expect(mark.text).toEqual({
             x,
-            y: y + 11 * 0.375,
+            y: y + 11 * 0.34,
             text: content,
             size: 11,
             weight: 500,
@@ -606,7 +606,7 @@ describe('imageScene', () => {
         'Ordinal',
       ])
       expect(legend.height).toBe(2 * LEGEND_PX.padding + 14 * LEGEND_PX.row)
-      expect(legend.width).toBeCloseTo(242.4)
+      expect(legend.width).toBeCloseTo(226.2)
       const column = legend.x + LEGEND_PX.padding
       const middle = (i: number) =>
         legend.y + LEGEND_PX.padding + (i + 0.5) * LEGEND_PX.row
@@ -699,7 +699,7 @@ describe('imageScene', () => {
       const one = graph([{ ...node('A', 0, 0), form: 'threshold' }])
       const beside = imageScene(one, { forms: true, legend: true })
       const width = beside.legend!.width
-      expect(width).toBeCloseTo(8 + 24 + 8 + 9 * 7.2 + 8)
+      expect(width).toBeCloseTo(8 + 24 + 8 + 9 * 6.6 + 8)
       expect(beside.legend!.corner).toBe('beside')
       expect(beside.width).toBe(
         Math.ceil(
