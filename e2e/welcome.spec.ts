@@ -1,4 +1,3 @@
-// A first visit: the plain Playwright `test`, without the "welcomed" flag that fixtures.ts sets.
 import { expect, test, type Page } from '@playwright/test'
 import { WELCOMED_KEY, pane, topBar } from './fixtures.ts'
 
@@ -49,8 +48,6 @@ test('a first visit shows slide 1, and Next and the arrow keys move between slid
   await expect(
     slides(page).getByRole('button', { name: 'Get started' }),
   ).toBeVisible()
-  // Tool shortcuts are off while the slides are open. (The modal dialog hides the rest of the
-  // page from the accessibility tree, so the rail button is found by its label.)
   await page.keyboard.press('n')
   await expect(page.locator('button[aria-label="Add node"]')).toHaveAttribute(
     'aria-pressed',
@@ -87,22 +84,22 @@ test('Skip and Escape close the slides too', async ({ page }) => {
   await expect(slides(page)).toHaveCount(0)
   expect(await welcomed(page)).toBe('1')
 
-  await topBar(page).getByRole('button', { name: 'Help' }).click()
-  await page.getByRole('menuitem', { name: 'Welcome' }).click()
+  await page.evaluate((key) => localStorage.removeItem(key), WELCOMED_KEY)
+  await page.reload()
   await expect(slides(page)).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(slides(page)).toHaveCount(0)
 })
 
-test('Help → Welcome reopens the slides at slide 1', async ({ page }) => {
-  await slides(page).getByRole('button', { name: 'Next' }).click()
-  await expect(slides(page)).toHaveAccessibleName(SLIDE_TITLES[1])
+test('Getting started starts the tour without the slides', async ({ page }) => {
   await slides(page).getByRole('button', { name: 'Skip' }).click()
   await expect(slides(page)).toHaveCount(0)
 
-  await topBar(page).getByRole('button', { name: 'Help' }).click()
-  await page.getByRole('menuitem', { name: 'Welcome' }).click()
-  await expect(slides(page)).toHaveAccessibleName(SLIDE_TITLES[0])
+  await topBar(page).getByRole('button', { name: 'Getting started' }).click()
+  await expect(slides(page)).toHaveCount(0)
+  await expect(
+    page.getByRole('complementary', { name: 'Lesson' }),
+  ).toBeVisible()
 })
 
 test('"Take the tour" closes the slides and opens the lesson panel', async ({

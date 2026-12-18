@@ -1,11 +1,3 @@
-/*
- * Circle nodes, floating edges and the connection line (spec 5.2, 5.7.7). Plain CSS on the
- * tokens of src/index.css; imported by Canvas.tsx. Selectors start with .react-flow so they win
- * over React Flow's own stylesheet whatever the import order.
- */
-
-/* ---- Circle node ------------------------------------------------------------------------- */
-
 .react-flow .gc-node {
   position: relative;
 }
@@ -23,14 +15,11 @@
   border: 2px solid var(--gc-line);
   background: var(--gc-fill);
   color: var(--gc-text);
-  /* Node text style (5.7.3): 13 / 500 / 1.25. */
   font-size: 13px;
   font-weight: 500;
   line-height: 1.25;
   text-align: center;
-  /* nodeLabel has already broken the name into lines. */
   white-space: pre;
-  /* Keyboard focus ring, hover rim, elevation 1 (5.7.4), drawn in that order from the top. */
   box-shadow:
     var(--gc-focus-ring, 0 0 #0000),
     var(--gc-rim-ring, 0 0 #0000),
@@ -44,7 +33,6 @@
   display: block;
 }
 
-/* Role colours (5.7.2): fill, outline and text. */
 .react-flow .gc-circle[data-role='exposure'] {
   --gc-fill: var(--role-exposure-fill);
   --gc-line: var(--role-exposure-line);
@@ -76,27 +64,21 @@
   --gc-text: var(--role-other-text);
 }
 
-/* Hover: a 7 px rim outside the outline, the drag-to-connect area. Kept on for the connect-mode
-   source and for the circle a connection is being dragged from; off on other circles while
-   connecting, where the drop ring shows instead. */
 .react-flow .gc-node:hover:not(.gc-connecting) .gc-circle,
 .react-flow .gc-node.gc-rim-on .gc-circle {
   --gc-rim-ring: 0 0 0 7px var(--rim);
 }
 
-/* Dashed latent on (4.18): a latent circle's outline is dashed, in its role line colour. */
 .react-flow .gc-circle[data-dashed] {
   border-style: dashed;
 }
 
-/* Selected: the outline becomes a 3.5 px teal border (solid, also on a dashed circle). */
 .react-flow .gc-node.gc-selected .gc-circle {
   border-width: 3.5px;
   border-style: solid;
   border-color: var(--primary);
 }
 
-/* Keyboard focus on React Flow's node wrapper. */
 .react-flow .react-flow__node-circle:focus-visible {
   outline: none;
 }
@@ -104,7 +86,6 @@
   --gc-focus-ring: 0 0 0 2px var(--canvas), 0 0 0 4px var(--ring);
 }
 
-/* Untyped: a warning dot on the rim at the top right (position set inline). */
 .react-flow .gc-untyped {
   position: absolute;
   z-index: 2;
@@ -120,9 +101,6 @@
   color: var(--warning-fg);
 }
 
-/* Rim marks (Forms and Variable types on, 4.18): 20 px circles on the rim at 45 degrees, form
-   top right, type top left (position set inline). Decorative to the pointer, so a click lands on
-   the circle underneath. */
 .react-flow .gc-mark {
   position: absolute;
   z-index: 2;
@@ -139,7 +117,6 @@
   pointer-events: none;
 }
 
-/* The type letter: Plex Sans 11 px / 500. */
 .react-flow .gc-type-mark {
   font-family: var(--font-sans);
   font-size: 11px;
@@ -147,7 +124,6 @@
   line-height: 1;
 }
 
-/* The form glyph: a 10 px stroked path, round caps and joins. */
 .react-flow .gc-form-mark svg {
   display: block;
   overflow: visible;
@@ -160,8 +136,6 @@
   stroke-linejoin: round;
 }
 
-/* ---- Handles (easy connect) -------------------------------------------------------------- */
-
 .react-flow .react-flow__node-circle .react-flow__handle.gc-handle {
   min-width: 0;
   min-height: 0;
@@ -171,8 +145,6 @@
   background: transparent;
 }
 
-/* Source: a disc 7 px larger than the circle on every side, behind it, so only the rim is
-   exposed to the pointer. */
 .react-flow .react-flow__node-circle .react-flow__handle.gc-source {
   top: -7px;
   left: -7px;
@@ -189,7 +161,6 @@
   pointer-events: none;
 }
 
-/* Target: covers the whole circle, but only takes the pointer while a connection is dragged. */
 .react-flow .react-flow__node-circle .react-flow__handle.gc-target {
   top: 0;
   left: 0;
@@ -206,7 +177,6 @@
   pointer-events: all;
 }
 
-/* Drop target while connecting: 4 px ring, teal if the edge is allowed, red if not. */
 .react-flow
   .react-flow__node-circle
   .react-flow__handle.gc-target.connectingto {
@@ -218,11 +188,6 @@
   box-shadow: 0 0 0 4px var(--primary);
 }
 
-/* ---- Floating edge ----------------------------------------------------------------------- */
-
-/* --gc-edge-width is the Strength width (4.18), set inline on the line while Strength is on.
-   Rules of equal specificity follow the precedence of 5.11 "Canvas", weakest first: tone and
-   width, hover, an open path, selection. */
 .react-flow .react-flow__edge-floating .react-flow__edge-path.gc-edge-path {
   stroke: var(--edge);
   stroke-width: var(--gc-edge-width, 1.5px);
@@ -235,7 +200,6 @@
   transition: fill 120ms;
 }
 
-/* Sign colors on (4.18): line and arrowhead in the edge's tone. */
 .react-flow
   .react-flow__edge-floating
   .react-flow__edge-path.gc-edge-path[data-tone='positive'] {
@@ -271,8 +235,6 @@
   fill: var(--edge-hover);
 }
 
-/* On an open path (Analysis tab, Paths switched on): line style only, in --edge-hover, so the
-   marking is not colour-only. Causal: 3 px solid; biasing: 2 px dashed. */
 .react-flow
   .react-flow__edge-floating
   .react-flow__edge-path.gc-edge-path[data-path='causal'] {
@@ -290,7 +252,6 @@
   fill: var(--edge-hover);
 }
 
-/* Selected (and keyboard focus, which React Flow also shows in the selection colour). */
 .react-flow
   .react-flow__edge-floating.selected
   .react-flow__edge-path.gc-edge-path,
@@ -305,7 +266,6 @@
   fill: var(--primary);
 }
 
-/* Selected and on a path: the selected colour with the path's width (the dash stays). */
 .react-flow
   .react-flow__edge-floating.selected
   .react-flow__edge-path.gc-edge-path[data-path='causal'],
@@ -323,8 +283,6 @@
   stroke-width: 2;
 }
 
-/* ---- Connection line --------------------------------------------------------------------- */
-
 .react-flow .gc-connection-line {
   fill: none;
   stroke: var(--primary);
@@ -332,12 +290,6 @@
   stroke-dasharray: 6 4;
 }
 
-/* ---- Lesson pointer (5.7.12) ------------------------------------------------------------- */
-
-/* Centred above the circle: the box spans the node's width and centres the label, which may be
-   wider than the circle and then overflows evenly on both sides. The box ends 10 px above the
-   circle; the triangle fills the label's bottom margin, so its tip is where the gap begins.
-   Decorative only, so it never takes the pointer. */
 .react-flow .gc-pointer {
   position: absolute;
   left: 0;
@@ -354,17 +306,19 @@
   display: block;
   margin-bottom: 6px;
   padding: 2px 8px;
-  border-radius: 9999px;
+  border-radius: var(--radius);
   background: var(--primary);
   color: var(--primary-foreground);
-  font-size: 12px;
+  font-family: var(--font-mono);
+  font-size: 11px;
   font-weight: 500;
-  line-height: 1.5;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1.6;
   white-space: nowrap;
   animation: gc-pointer-pulse 1.6s ease-in-out infinite;
 }
 
-/* A 6 px triangle pointing down at the circle; it moves with the label. */
 .react-flow .gc-pointer-label::after {
   content: '';
   position: absolute;
@@ -376,7 +330,6 @@
   border-left: 6px solid transparent;
 }
 
-/* Up 3 px and back, while a 6 px teal ring fades out around the label. */
 @keyframes gc-pointer-pulse {
   0% {
     transform: translateY(0);
@@ -391,22 +344,16 @@
   }
 }
 
-/* Reduced motion: the label stays still and shows no ring (5.7.5). */
 @media (prefers-reduced-motion: reduce) {
   .react-flow .gc-pointer-label {
     animation: none;
   }
 }
 
-/* ---- Sign badge (5.9 "Canvas", 5.7.7) ---------------------------------------------------- */
-
-/* The row that holds the sign badge and the evidence chip at an edge's midpoint. Only its items
-   take the pointer, so the gap between them leaves the edge underneath clickable. */
 .react-flow .gc-edge-labels {
   pointer-events: none;
 }
 
-/* A 16 px circle with the glyph +, − or ± in Plex Sans 12 px / 500, in the edge colour. */
 .react-flow .gc-sign-badge {
   box-sizing: border-box;
   display: inline-flex;
@@ -434,7 +381,6 @@
   background: var(--muted);
 }
 
-/* Sign colors on (4.18): border and glyph in the edge's tone. */
 .react-flow .gc-sign-badge[data-tone='positive'] {
   border-color: var(--sign-positive);
   color: var(--sign-positive);
@@ -448,7 +394,6 @@
   color: var(--foreground);
 }
 
-/* The edge is selected: teal border and glyph, like its line. */
 .react-flow .gc-sign-badge[data-selected] {
   border-color: var(--primary);
   color: var(--primary);

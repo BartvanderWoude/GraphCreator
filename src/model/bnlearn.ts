@@ -1,12 +1,6 @@
 import { toDagittyIds } from './dagitty'
 import type { Graph } from './graph'
 
-/**
- * Writes the bnlearn model string (`bnlearn::modelstring`, spec 4.15): one `[node]` or
- * `[node|parent1:parent2]` per node, in graph order, with the parents in graph order and safe
- * ids throughout, on one line ending with a newline. An empty graph gives `''`. Edges whose
- * endpoints are missing are skipped.
- */
 export function toBnlearn(graph: Graph): string {
   if (graph.nodes.length === 0) return ''
   const ids = toDagittyIds(graph.nodes)

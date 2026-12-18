@@ -8,7 +8,6 @@ import { parseYaml } from '../yaml'
 import { classifyPaths } from './paths'
 import { PATH_LIMIT, rolesOf, type PathInfo, type PathsResult } from './types'
 
-/** A graph whose node ids equal their names, from 'A:role' nodes and 'A->B' edges (id 'A->B'). */
 function dag(nodes: string, ...edges: string[]): Graph {
   return {
     nodes: nodes.split(' ').map((text) => {
@@ -31,7 +30,6 @@ function withRole(graph: Graph, name: string, role: Role): Graph {
 
 const classify = (graph: Graph) => classifyPaths(graph, rolesOf(graph))
 
-/** A path written with names and arrows, as dagitty-R writes it: `E <- A -> D`. */
 function pathText(graph: Graph, path: PathInfo): string {
   const name = (id: string) => graph.nodes.find((n) => n.id === id)?.name
   let text = name(path.nodes[0]) as string
@@ -43,12 +41,10 @@ function pathText(graph: Graph, path: PathInfo): string {
   return text
 }
 
-/** `[path text, kind, open]` per path, in result order. */
 function summary(graph: Graph, result: PathsResult) {
   return result.paths.map((p) => [pathText(graph, p), p.kind, p.open])
 }
 
-/** Edge ids written as `From->To` with names. */
 function edgeNames(graph: Graph, ids: string[]): string[] {
   const name = (id: string) => graph.nodes.find((n) => n.id === id)?.name
   return ids.map((id) => {
@@ -235,7 +231,6 @@ describe('classifyPaths', () => {
 })
 
 describe('PATH_LIMIT', () => {
-  /** X → M_i → Y for `n` mediators, plus X → Y when `direct`. */
   function parallel(n: number, direct: boolean): Graph {
     const mediators = Array.from({ length: n }, (_, i) => `M${i + 1}`)
     const edges = mediators.flatMap((m) => [`X->${m}`, `${m}->Y`])
@@ -263,7 +258,6 @@ describe('PATH_LIMIT', () => {
   })
 
   it('stops early on a graph with a huge number of paths', () => {
-    // Four complete layers of eight: millions of skeleton paths.
     const layers = [1, 2, 3, 4].map((l) =>
       Array.from({ length: 8 }, (_, i) => `L${l}_${i}`),
     )
@@ -285,8 +279,6 @@ describe('PATH_LIMIT', () => {
     expect(result.paths).toEqual([])
   })
 })
-
-// --- Agreement with the dagitty-R reference answers (spec 4.13) ---
 
 interface ReferencePath {
   path: string

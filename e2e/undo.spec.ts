@@ -30,7 +30,6 @@ test('Ctrl+Z removes an added node; Ctrl+Shift+Z and Ctrl+Y bring it back', asyn
 }) => {
   await addNodeAt(page, 200, 200)
   await expect(circle(page, 'Node 1')).toBeVisible()
-  // Move focus out of the name field, where Ctrl+Z is the browser's text undo.
   await clickEmptyCanvas(page)
 
   await page.keyboard.press('Control+z')
@@ -43,7 +42,6 @@ test('Ctrl+Z removes an added node; Ctrl+Shift+Z and Ctrl+Y bring it back', asyn
   await page.keyboard.press('Control+y')
   await expect(circle(page, 'Node 1')).toBeVisible()
 
-  // With a dialog open the keys do nothing.
   await page.getByRole('button', { name: 'Open…' }).click()
   await expect(page.getByRole('dialog')).toBeVisible()
   await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).focus()
@@ -66,7 +64,6 @@ test('the rail Undo and Redo buttons do the same and are disabled at the ends', 
     'aria-keyshortcuts',
     'Control+Shift+Z Meta+Shift+Z Control+Y',
   )
-  // The cheat sheet mentions undo.
   await expect(panel(page)).toContainText('UndoPress Ctrl+Z')
 
   await addNodeAt(page, 200, 200)
@@ -75,7 +72,6 @@ test('the rail Undo and Redo buttons do the same and are disabled at the ends', 
   await expect(undoButton(page)).toBeEnabled()
   await expect(redoButton(page)).toBeDisabled()
 
-  // The tooltip names the key.
   await undoButton(page).hover()
   await expect(
     page.getByRole('tooltip', { name: /^Undo\s*Ctrl\+Z$/ }),
@@ -104,7 +100,6 @@ test('undoing a rename while the node stays selected shows the old name in the s
   await page.keyboard.press('Enter')
   await expect(circle(page, 'Age')).toBeVisible()
 
-  // Clicking the circle keeps it selected and moves focus out of the name field.
   await circle(page, 'Age').click()
   await expect(nameField(page)).not.toBeFocused()
   await page.keyboard.press('Control+z')
@@ -124,7 +119,6 @@ test('a box-selected two-node drag is undone in one step', async ({ page }) => {
   const a0 = await centre(node(page, 'Node 1'))
   const b0 = await centre(node(page, 'Node 2'))
 
-  // Shift-drag a selection box around both circles.
   const box = await pane(page).boundingBox()
   await page.keyboard.down('Shift')
   await page.mouse.move(box!.x + 60, box!.y + 60)
@@ -134,7 +128,6 @@ test('a box-selected two-node drag is undone in one step', async ({ page }) => {
   await page.keyboard.up('Shift')
   await expect(page.locator('.react-flow__node.selected')).toHaveCount(2)
 
-  // Drag one of them; both move.
   await page.mouse.move(a0.x, a0.y)
   await page.mouse.down()
   await page.mouse.move(a0.x + 100, a0.y + 120, { steps: 10 })
@@ -144,7 +137,6 @@ test('a box-selected two-node drag is undone in one step', async ({ page }) => {
   expect(a1.y - a0.y).toBeGreaterThan(80)
   expect(b1.y - b0.y).toBeGreaterThan(80)
 
-  // One undo puts both back.
   await page.keyboard.press('Control+z')
   await expect
     .poll(async () => (await centre(node(page, 'Node 1'))).y)
@@ -156,7 +148,6 @@ test('a box-selected two-node drag is undone in one step', async ({ page }) => {
   expect(b2.y).toBeCloseTo(b0.y, 0)
   await expect(nodes(page)).toHaveCount(2)
 
-  // The next undo removes the second node.
   await page.keyboard.press('Control+z')
   await expect(nodes(page)).toHaveCount(1)
 })
@@ -168,7 +159,6 @@ test('Ctrl+Z while typing in the name field does not change the graph', async ({
   await expect(nameField(page)).toBeFocused()
   await page.keyboard.type('Age')
   await page.keyboard.press('Control+z')
-  // The browser undid the typing; the graph still has its node, with its old name.
   await expect(nodes(page)).toHaveCount(1)
   await expect(circle(page, 'Node 1')).toBeVisible()
   await expect(nameField(page)).toBeFocused()

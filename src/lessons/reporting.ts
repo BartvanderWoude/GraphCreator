@@ -23,11 +23,6 @@ function edge(graph: Graph, from: string, to: string): GEdge {
   return found
 }
 
-/**
- * The practice graph of lesson 14 (docs/LESSONS.md): lesson 11's graph with SES and Maternal age
- * adjusted, evidence and a note on SES → Maternal smoking, and a latent Genetic factors with an
- * arrow to Birth weight.
- */
 export function reportingGraph(): Graph {
   let graph = extendedExample()
   graph = updateNode(graph, node(graph, 'SES').id, { role: 'adjusted' })
@@ -51,7 +46,6 @@ export function reportingGraph(): Graph {
   return result.value
 }
 
-/** Lesson 14, Reporting your DAG (docs/LESSONS.md). */
 export const reportingLesson: Lesson = {
   id: 'reporting',
   title: 'Reporting your DAG',
@@ -71,15 +65,15 @@ export const reportingLesson: Lesson = {
     },
     {
       title: 'Show the whole DAG',
-      body: 'Show the DAG you used for the analysis, with every variable and arrow, not a simplified one. A legend helps readers see the roles.',
+      body: 'Show the DAG you used for the analysis, with every variable and edge, not a simplified one. A legend helps readers see the roles.',
       task: 'Export the graph as a PDF, PNG or SVG with a legend.',
       check: (ctx) => hasEvent(ctx, 'export-downloaded', ['pdf', 'png', 'svg']),
     },
     {
-      title: 'Explain the arrows',
-      body: 'Say why each arrow is there, and why important arrows are missing. Evidence and notes keep that reasoning next to the DAG.',
+      title: 'Explain the edges',
+      body: 'Say why each edge is there, and why important edges are missing. Evidence and notes keep that reasoning next to the DAG.',
       keyIdea:
-        'Readers should see which arrows are well established and which are assumptions.',
+        'Readers should see which edges are well established and which are assumptions.',
       pointer: [{ node: 'SES', label: 'Has evidence' }],
     },
     {

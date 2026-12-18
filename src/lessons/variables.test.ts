@@ -15,7 +15,6 @@ import {
 import type { LessonContext } from './types'
 import { variablesLesson as lesson } from './variables'
 
-/** `ctx` with the named node patched. */
 function patchNode(
   c: LessonContext,
   name: string,
@@ -24,7 +23,6 @@ function patchNode(
   return { ...c, graph: updateNode(c.graph, idOf(c.graph, name), patch) }
 }
 
-/** Each checked step's scripted task, by step number. */
 const TASKS: Tasks = {
   1: (c) => patchNode(c, 'Maternal smoking', { role: 'exposure' }),
   2: (c) => patchNode(c, 'Birth weight', { role: 'outcome' }),

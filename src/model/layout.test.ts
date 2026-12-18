@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { GEdge, GNode, Graph } from './graph'
 import { autoLayout } from './layout'
-import { NODE_DIAMETER } from './nodeSize'
+import { NODE_DIAMETER_PX } from './nodeSize'
 
 function node(id: string): GNode {
   return { id, name: id, role: 'other', pos: { x: 0, y: 0 } }
@@ -63,12 +63,11 @@ describe('autoLayout', () => {
       name,
     })
     const centre = (n: GNode) => ({
-      x: n.pos.x + NODE_DIAMETER / 2,
-      y: n.pos.y + NODE_DIAMETER / 2,
+      x: n.pos.x + NODE_DIAMETER_PX / 2,
+      y: n.pos.y + NODE_DIAMETER_PX / 2,
     })
 
-    it('gives every node a NODE_DIAMETER square, with pos its top-left', () => {
-      // A → L in one row: centres line up and the gap between squares is ranksep (100).
+    it('gives every node a NODE_DIAMETER_PX square, with pos its top-left', () => {
       const laid = autoLayout({
         nodes: [named('A', 'Age'), named('L', LONG)],
         edges: [edge('A', 'L')],
@@ -76,13 +75,11 @@ describe('autoLayout', () => {
       const [a, l] = laid.nodes
       expect(Math.abs(centre(a).y - centre(l).y)).toBeLessThanOrEqual(1)
       expect(
-        Math.abs(l.pos.x - (a.pos.x + NODE_DIAMETER) - 100),
+        Math.abs(l.pos.x - (a.pos.x + NODE_DIAMETER_PX) - 100),
       ).toBeLessThanOrEqual(1)
     })
 
     it('gives every node the same space, whatever its name', () => {
-      // P → A, P → B: A and B share a rank; the distance between their centres is
-      // half of each square plus nodesep (50).
       const gap = (bName: string) => {
         const laid = autoLayout({
           nodes: [named('P', 'P'), named('A', 'Age'), named('B', bName)],
@@ -91,7 +88,7 @@ describe('autoLayout', () => {
         const byId = new Map(laid.nodes.map((n) => [n.id, n]))
         return Math.abs(centre(byId.get('A')!).y - centre(byId.get('B')!).y)
       }
-      const expected = NODE_DIAMETER + 50
+      const expected = NODE_DIAMETER_PX + 50
       expect(Math.abs(gap('Sex') - expected)).toBeLessThanOrEqual(1)
       expect(Math.abs(gap(LONG) - expected)).toBeLessThanOrEqual(1)
     })

@@ -1,14 +1,12 @@
 import { emptyGraph } from '@/model/graph'
 import type { Lesson } from './types'
 
-/** Names like "Node 1", which `defaultNodeName` gives new nodes. */
 const DEFAULT_NAME = /^Node \d+$/
 
-/** The tour lesson (spec 5.7.10). */
 export const tourLesson: Lesson = {
   id: 'tour',
   title: 'Drawing your first DAG',
-  summary: 'Add variables, draw arrows and set a role.',
+  summary: 'Add variables, draw edges and set a role.',
   track: 'app',
   sample: emptyGraph,
   steps: [
@@ -26,7 +24,7 @@ export const tourLesson: Lesson = {
     },
     {
       title: 'Draw a cause',
-      body: 'An arrow means: this variable affects that one.',
+      body: 'An edge joins two variables. Edges have a direction and are drawn as arrows: this variable affects that one.',
       task: 'Add a second node, then drag from the rim of one circle to the other.',
       check: ({ graph }) => graph.edges.length >= 1,
     },

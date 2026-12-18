@@ -20,7 +20,6 @@ import {
   setsOf,
 } from './lessonTestKit'
 
-/** The Instruments section's rows, as [instrument, given]. */
 function instrumentsOf(graph: Graph): [string, string[]][] {
   const result = analyze(graph).instruments
   if (result === 'needs-single') throw new Error('Needs one exposure.')

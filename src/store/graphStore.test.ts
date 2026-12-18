@@ -10,7 +10,6 @@ import { startRecording, stopRecording, useLessonEvents } from './lessonEvents'
 
 const store = () => useGraphStore.getState()
 
-/** Two nodes n1 → n2 plus an unconnected n3. */
 function sample(): Graph {
   return {
     name: 'Sample',
@@ -23,7 +22,6 @@ function sample(): Graph {
   }
 }
 
-/** Runs `action` and checks that it replaced `graph` without mutating the previous one. */
 function expectReplaced(action: () => void): Graph {
   const before = store().graph
   const snapshot = structuredClone(before)
@@ -104,7 +102,6 @@ describe('graphStore', () => {
     store().replaceGraph(sample())
     store().renameNode('n2', 'Maternal smoking during pregnancy')
     const before = store().graph
-    // A longer name that is taken, and a blank one: both refused, nothing moves.
     expect(
       store().renameNode('n1', 'Maternal smoking during pregnancy').ok,
     ).toBe(false)
@@ -239,6 +236,8 @@ describe('graphStore', () => {
     store().replaceGraph(sample())
     const graph = expectReplaced(() => store().setGraphName('Birth weight'))
     expect(graph.name).toBe('Birth weight')
+    store().setGraphName('  Smoking  ')
+    expect(store().graph.name).toBe('Smoking')
     const cleared = expectReplaced(() => store().setGraphName('  '))
     expect(cleared.name).toBeUndefined()
     expect('name' in cleared).toBe(false)
@@ -252,7 +251,6 @@ describe('graphStore', () => {
 })
 
 describe('graphStore undo history', () => {
-  /** Loads `sample()` with an empty history. */
   function load(): Graph {
     store().replaceGraph(sample())
     return store().graph
@@ -289,7 +287,6 @@ describe('graphStore undo history', () => {
     '%s pushes exactly one entry and clears future',
     (_name, action) => {
       const before = load()
-      // Give `future` an entry first, so clearing it shows.
       store().setGraphName('Temporary')
       store().undo()
       expect(store().future).toHaveLength(1)
@@ -558,7 +555,6 @@ describe('graphStore undo lesson event (phase 41)', () => {
 })
 
 describe('graphStore setAdjustedSet', () => {
-  /** One node of every role, plus a second `other` and an `adjusted` node. */
   function rolesGraph(): Graph {
     const roles = [
       'exposure',
@@ -641,7 +637,6 @@ describe('graphStore setAdjustedSet', () => {
 })
 
 describe('graphStore setLevels (phase 49)', () => {
-  /** A categorical node with shares, an edge into it with a per-level sign map, no history. */
   function load(): Graph {
     store().replaceGraph({
       nodes: [
@@ -732,7 +727,6 @@ describe('graphStore simulation patches (phase 49)', () => {
 })
 
 describe('the graph lock (spec 4.17)', () => {
-  /** The sample graph, locked, with an empty history. */
   function locked(): Graph {
     useGraphStore.getState().replaceGraph(sample())
     useGraphStore.getState().setLocked(true)

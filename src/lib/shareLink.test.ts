@@ -10,7 +10,7 @@ import {
   SHARE_COPIED_MESSAGE,
   SHARE_COPY_FAILED_MESSAGE,
   SHARE_DAMAGED_MESSAGE,
-  SHARE_LONG,
+  SHARE_LONG_CHARS,
   SHARE_LONG_MESSAGE,
   SHARE_PREFIX,
   shareUrl,
@@ -29,7 +29,6 @@ function smoking(): Graph {
   return result.value
 }
 
-/** A payload of arbitrary bytes, compressed the way `encodeShare` does it. */
 async function payloadOf(bytes: Uint8Array<ArrayBuffer>): Promise<string> {
   const out = new Blob([bytes])
     .stream()
@@ -186,7 +185,6 @@ describe('copyShareLink', () => {
 
   it('warns about a long link', async () => {
     const g = smoking()
-    // Random-ish descriptions do not compress well, so the link grows past SHARE_LONG.
     g.nodes = g.nodes.map((n, i) => ({
       ...n,
       description: Array.from({ length: 1500 }, (_, k) =>
@@ -194,7 +192,7 @@ describe('copyShareLink', () => {
       ).join(' '),
     }))
     expect(await copyShareLink(g)).toBe(true)
-    expect(writeText.mock.calls[0]![0].length).toBeGreaterThan(SHARE_LONG)
+    expect(writeText.mock.calls[0]![0].length).toBeGreaterThan(SHARE_LONG_CHARS)
     expect(toast).toHaveBeenCalledWith(SHARE_COPIED_MESSAGE, {
       description: SHARE_LONG_MESSAGE,
     })

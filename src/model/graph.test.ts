@@ -15,7 +15,6 @@ import {
   type Graph,
 } from './graph'
 
-/** Builds a graph with nodes A, B, C, … (ids n1, n2, …) and edges given as name pairs. */
 function build(names: string[], edges: [string, string][] = []): Graph {
   let g = emptyGraph()
   for (const name of names) g = addNode(g, { pos: { x: 0, y: 0 }, name }).graph

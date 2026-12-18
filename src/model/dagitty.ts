@@ -1,12 +1,12 @@
 import { decodeList, encodeList } from './exchange'
 import type { GEdge, GNode, Graph, Position } from './graph'
 import { autoLayout } from './layout'
+import { NODE_DIAMETER_PX } from './nodeSize'
 import type { Issue, Result } from './result'
 import { VAR_TYPES, type Role, type VarType } from './schema'
 import { validateGraph } from './validate'
 
-/** dagitty `pos` units are multiplied by this to get canvas px. */
-export const DAGITTY_SCALE = 100
+export const DAGITTY_PX_PER_UNIT = 100
 
 const DAGITTY_ROLES = [
   'exposure',
@@ -16,10 +16,8 @@ const DAGITTY_ROLES = [
   'selected',
 ] as const satisfies readonly Role[]
 
-/** Graph-type keywords dagitty knows; only `dag` is accepted. */
 const GRAPH_TYPES = new Set(['dag', 'pdag', 'mag', 'pag', 'graph', 'digraph'])
 
-/** GraphCreator details carried as dagitty attributes (spec 4.2, phase 32). */
 const GC_VAR_TYPE = 'gc.var_type'
 const GC_LEVELS = 'gc.levels'
 const GC_DESCRIPTION = 'gc.description'
@@ -27,25 +25,29 @@ const GC_UNIT = 'gc.unit'
 const GC_EVIDENCE = 'gc.evidence'
 const GC_NOTE = 'gc.note'
 
+export const SPREAD_BELOW_PX = NODE_DIAMETER_PX
+export const SPREAD_TO_PX = NODE_DIAMETER_PX * 2
+const SPREAD_MAX_FACTOR = 20
+
+export const SPREAD_WARNING =
+  'The nodes were close together, so their positions were spread out.'
+export const OVERLAP_WARNING =
+  'Some nodes overlapped, so the graph was laid out automatically.'
+
 const LAYOUT_WARNING =
   'Some nodes had no position, so the graph was laid out automatically.'
 
 const WORD_CHAR = /[0-9A-Za-z_.]/
 const OP_CHAR = /[<>@-]/
 
-// ---------------------------------------------------------------------------
-// Tokenizer
-
 type TokenKind = 'word' | 'string' | 'number' | 'op' | 'punct' | 'eof'
 
 interface Token {
   kind: TokenKind
-  /** For strings the unescaped content, otherwise the source text. */
   value: string
   line: number
 }
 
-/** A user-facing syntax error; caught in `parseDagitty` and turned into an `Issue`. */
 class DagittySyntaxError extends Error {
   line: number
   constructor(line: number, message: string) {
@@ -64,7 +66,6 @@ function tokenize(text: string): Token[] {
     let j = start
     for (;;) {
       while (j < text.length && OP_CHAR.test(at(j))) j++
-      // Circle marks written as `o` (`-o`, `o->`, `-o-`): keep them in the operator.
       if (
         at(j - 1) === '-' &&
         at(j) === 'o' &&
@@ -120,7 +121,6 @@ function tokenize(text: string): Token[] {
       while (j < text.length && WORD_CHAR.test(at(j))) j++
       const word = text.slice(i, j)
       if (word === 'o' && OP_CHAR.test(at(j))) {
-        // `o->`, `o-o`: an edge with a circle mark.
         const end = readOp(j)
         tokens.push({ kind: 'op', value: text.slice(i, end), line })
         i = end
@@ -143,7 +143,6 @@ function tokenize(text: string): Token[] {
   return tokens
 }
 
-/** Checks an edge operator; returns whether it points forwards (`->`) or backwards (`<-`). */
 function edgeDirection(tok: Token): 'forward' | 'backward' {
   const op = tok.value
   if (op === '->') return 'forward'
@@ -158,9 +157,6 @@ function edgeDirection(tok: Token): 'forward' | 'backward' {
   if (/[@o]/.test(op)) throw unsupported('edges with circle marks')
   throw new DagittySyntaxError(tok.line, `"${op}" is not valid dagitty syntax.`)
 }
-
-// ---------------------------------------------------------------------------
-// Parser
 
 interface Attr {
   key: string
@@ -191,7 +187,6 @@ interface ParsedEdge {
 interface Parsed {
   nodes: Map<string, ParsedNode>
   edges: ParsedEdge[]
-  /** Ignored attribute key → line of its first use. */
   ignored: Map<string, number>
 }
 
@@ -348,7 +343,6 @@ function parseTokens(tokens: Token[]): Parsed {
 
   const statement = () => {
     const first = peek()
-    // Graph attribute `bb="…"`: ignored silently.
     if (
       first.kind === 'word' &&
       first.value === 'bb' &&
@@ -364,7 +358,6 @@ function parseTokens(tokens: Token[]): Parsed {
     const start = operand()
     let left = start.ids
     let isEdge = false
-    // Every edge of this statement, so attributes after a chain or group apply to all of them.
     const statementEdges: ParsedEdge[] = []
     while (peek().kind === 'op') {
       const direction = edgeDirection(next())
@@ -409,7 +402,6 @@ function parseTokens(tokens: Token[]): Parsed {
     }
   }
 
-  // Optional header: `dag [name] {`.
   const head = peek()
   if (
     head.kind === 'word' &&
@@ -423,7 +415,7 @@ function parseTokens(tokens: Token[]): Parsed {
       )
     }
     next()
-    if (isId(peek())) next() // the graph name is not used
+    if (isId(peek())) next()
     expectPunct('{')
   }
 
@@ -441,7 +433,6 @@ function parseTokens(tokens: Token[]): Parsed {
       break
     }
     statement()
-    // Statements are separated by `;` or a newline.
     const after = peek()
     const lastLine = tokens[index - 1].line
     if (
@@ -453,18 +444,15 @@ function parseTokens(tokens: Token[]): Parsed {
       throw unexpected(after)
     }
   }
-  // The closing brace is optional, as in dagitty.
 
   return { nodes, edges, ignored }
 }
 
-/** A `gc.*` value; a missing, empty or whitespace-only value counts as absent. */
 function detail(attr: Attr): string | undefined {
   const value = attr.value
   return value === undefined || value.trim() === '' ? undefined : value
 }
 
-/** A `gc.*` list value (`encodeList` text); empty → absent. */
 function detailList(attr: Attr): string[] | undefined {
   const value = detail(attr)
   if (value === undefined) return undefined
@@ -472,31 +460,40 @@ function detailList(attr: Attr): string[] | undefined {
   return items.length > 0 ? items : undefined
 }
 
-/** dagitty units → canvas px, rounded to 0.001 px to drop floating-point noise. */
-function toPx(v: number): number {
-  return Math.round(v * DAGITTY_SCALE * 1000) / 1000
+function scalePx(px: number, factor: number): number {
+  return Math.round(px * factor * 1000) / 1000
 }
 
-// ---------------------------------------------------------------------------
-// Public API
+function closestDistancePx(nodes: GNode[]): number {
+  let closest = Infinity
+  for (let i = 0; i < nodes.length; i++) {
+    for (let j = i + 1; j < nodes.length; j++) {
+      const dx = nodes[i].pos.x - nodes[j].pos.x
+      const dy = nodes[i].pos.y - nodes[j].pos.y
+      closest = Math.min(closest, Math.hypot(dx, dy))
+    }
+  }
+  return closest
+}
 
-/**
- * Parses dagitty text (spec 4.2) with an own tokenizer and recursive-descent parser.
- *
- * - Supports `dag [name] { … }` (header optional), vertex statements with attributes, chains
- *   (`a -> b -> c`), `<-` and groups (`{a b} -> c`); `bb="…"` is ignored.
- * - Roles `exposure`, `outcome`, `latent`, `adjusted`, `selected`; more than one role on a node
- *   is an error. `pos="x,y"` → `{ x: x * DAGITTY_SCALE, y: y * DAGITTY_SCALE }`. `label="…"` sets
- *   the name. The GraphCreator details `gc.var_type`, `gc.levels`, `gc.description`, `gc.unit`
- *   (nodes) and `gc.evidence`, `gc.note` (edges; on a chain or group they apply to every edge of
- *   the statement) are always read; empty values count as absent and a `gc.var_type` outside
- *   `VAR_TYPES` is a line-numbered error. Other attributes are ignored with one warning per key.
- * - Duplicate edges merge silently; self-edges and cycles are errors. `<->`, `--`, `@-`/`-@`/`o-`
- *   edges, graph types other than `dag` and unexpected tokens are rejected with a line-numbered
- *   error. Two ids with the same label are an error.
- * - If any node lacks `pos`, the whole graph is auto-laid out with the same warning as `parseYaml`;
- *   `validateGraph` warnings follow.
- */
+function spreadOut(graph: Graph): { graph: Graph; warning?: string } {
+  const gapPx = closestDistancePx(graph.nodes)
+  if (gapPx >= SPREAD_BELOW_PX) return { graph }
+  const factor = SPREAD_TO_PX / gapPx
+  if (gapPx === 0 || factor > SPREAD_MAX_FACTOR) {
+    return { graph: autoLayout(graph), warning: OVERLAP_WARNING }
+  }
+  const nodes = graph.nodes.map((n) => ({
+    ...n,
+    pos: { x: scalePx(n.pos.x, factor), y: scalePx(n.pos.y, factor) },
+  }))
+  return { graph: { ...graph, nodes }, warning: SPREAD_WARNING }
+}
+
+function toPx(v: number): number {
+  return Math.round(v * DAGITTY_PX_PER_UNIT * 1000) / 1000
+}
+
 export function parseDagitty(text: string): Result<Graph> {
   let parsed: Parsed
   try {
@@ -555,7 +552,6 @@ export function parseDagitty(text: string): Result<Graph> {
   })
 
   let graph: Graph = { nodes, edges }
-  // Self-edges, cycles and empty names; duplicate names are reported above as label collisions.
   for (const issue of validateGraph(graph).errors) {
     if (!issue.message.startsWith('Node name "')) errors.push(issue)
   }
@@ -568,14 +564,17 @@ export function parseDagitty(text: string): Result<Graph> {
   if (missingPos) {
     graph = autoLayout(graph)
     warnings.push({ message: LAYOUT_WARNING })
+  } else {
+    const spread = spreadOut(graph)
+    graph = spread.graph
+    if (spread.warning) warnings.push({ message: spread.warning })
   }
   warnings.push(...validateGraph(graph).warnings)
   return { ok: true, value: graph, warnings }
 }
 
-/** px → dagitty units with 3 decimals, never `-0.000`. */
 function formatCoord(px: number): string {
-  const s = (px / DAGITTY_SCALE).toFixed(3)
+  const s = (px / DAGITTY_PX_PER_UNIT).toFixed(3)
   return s === '-0.000' ? '0.000' : s
 }
 
@@ -583,16 +582,6 @@ function quote(s: string): string {
   return `"${s.replace(/[\\"]/g, (c) => `\\${c}`)}"`
 }
 
-/**
- * Writes dagitty (spec 4.2), without the graph name: `dag {`, one vertex line per node
- * (`id [role,label="…",pos="x,y"]`, role omitted for `other`, label only when the name differs
- * from the id, pos in px ÷ 100 with 3 decimals), one edge line per edge, `}`.
- *
- * With `details: true` the GraphCreator metadata is added as `gc.*` attributes (spec 4.2
- * "GraphCreator details in dagitty"): `gc.var_type`, `gc.levels`, `gc.description`, `gc.unit` on
- * nodes and `gc.evidence`, `gc.note` in `[…]` after edges, each only when set. Lists are written
- * with `encodeList`.
- */
 export function toDagitty(
   graph: Graph,
   opts: { details?: boolean } = {},
@@ -639,12 +628,6 @@ export function toDagitty(
   return `${lines.join('\n')}\n`
 }
 
-/**
- * Maps node id → dagitty id (spec 4.2): whitespace runs → `_`, then every character outside
- * `[0-9A-Za-z_.]` → `_`; empty → `node`. Assigned in node order; on collision `_2`, `_3`, … is
- * appended (the first keeps the plain id). `graph` and `node` count as taken from the start,
- * because dagitty refuses them as variable names (phase 40), so they become `graph_2` and `node_2`.
- */
 export function toDagittyIds(nodes: GNode[]): Map<string, string> {
   const result = new Map<string, string>()
   const taken = new Set<string>(['graph', 'node'])

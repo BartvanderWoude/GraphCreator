@@ -11,7 +11,6 @@ import {
 import { ANALYSIS_DEFAULTS } from '@/store/uiStore'
 import { findLesson, LESSONS, tourLesson, type LessonContext } from './index'
 
-/** The context of a step check on `graph`, with nothing else going on. */
 function ctx(graph: Graph): LessonContext {
   return {
     graph,
@@ -22,7 +21,6 @@ function ctx(graph: Graph): LessonContext {
   }
 }
 
-/** Runs the step's check on `graph`. */
 function check(step: number, graph: Graph): boolean {
   const s = tourLesson.steps[step]
   if (!s.check) throw new Error(`step ${step + 1} has no check`)
@@ -34,12 +32,10 @@ function unwrap(result: { ok: true; value: Graph } | { ok: false }): Graph {
   return result.value
 }
 
-/** Graph with one default-named node. */
 function oneNode(): Graph {
   return addNode(emptyGraph(), { pos: { x: 0, y: 0 } }).graph
 }
 
-/** Graph with two default-named nodes. */
 function twoNodes(): Graph {
   const g = oneNode()
   return addNode(g, { pos: { x: 200, y: 0 }, name: defaultNodeName(g) }).graph
@@ -54,9 +50,7 @@ describe('tour lesson', () => {
     expect(findLesson('nope')).toBeUndefined()
     expect(tourLesson.id).toBe('tour')
     expect(tourLesson.title).toBe('Drawing your first DAG')
-    expect(tourLesson.summary).toBe(
-      'Add variables, draw arrows and set a role.',
-    )
+    expect(tourLesson.summary).toBe('Add variables, draw edges and set a role.')
     expect(tourLesson.track).toBe('app')
     expect(tourLesson.sample()).toEqual(emptyGraph())
     expect(steps.map((s) => s.title)).toEqual([
@@ -119,7 +113,7 @@ describe('LESSONS', () => {
       [
         'tour',
         'Drawing your first DAG',
-        'Add variables, draw arrows and set a role.',
+        'Add variables, draw edges and set a role.',
         'app',
       ],
       [
@@ -130,8 +124,8 @@ describe('LESSONS', () => {
       ],
       [
         'arrows',
-        'Documenting your arrows',
-        'Evidence and notes, and why missing arrows matter.',
+        'Documenting your edges',
+        'Evidence and notes, and why missing edges matter.',
         'app',
       ],
       [
@@ -143,7 +137,7 @@ describe('LESSONS', () => {
       [
         'dag-basics',
         'What a DAG says',
-        'Arrows, paths, ancestors and descendants.',
+        'Edges, paths, ancestors and descendants.',
         'causal',
       ],
       [

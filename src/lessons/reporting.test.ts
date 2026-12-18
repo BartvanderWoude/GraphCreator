@@ -19,7 +19,6 @@ import {
 } from './lessonTestKit'
 import { reportingLesson as lesson } from './reporting'
 
-/** Nodes and edges by name, with every field the file keeps. */
 function described(graph: Graph) {
   return {
     nodes: graph.nodes.map(({ id: _id, ...rest }) => rest),
@@ -46,7 +45,7 @@ describe('reporting lesson', () => {
   it('loads lesson 11’s graph with the roles, evidence, note and latent node of LESSONS.md', () => {
     const base = described(practiceGraph(practiceYaml('adjustment') ?? ''))
     expect(docSection('reporting')).toContain(
-      'Practice graph: the lesson 11 graph with SES and Maternal age `adjusted`, evidence `["PMID:123"]` and note `Well established` on SES → Maternal smoking, and a latent `Genetic factors` (`var_type: continuous`, `pos: [400, 160]`) with an arrow to Birth weight.',
+      'Practice graph: the lesson 11 graph with SES and Maternal age `adjusted`, evidence `["PMID:123"]` and note `Well established` on SES → Maternal smoking, and a latent `Genetic factors` (`var_type: continuous`, `pos: [400, 160]`) with an edge to Birth weight.',
     )
     expect(described(sample)).toEqual({
       nodes: [

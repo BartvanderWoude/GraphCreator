@@ -6,7 +6,6 @@ import {
   WELCOMED_KEY,
 } from './welcome'
 
-/** In-memory stand-in for localStorage. */
 function fakeStorage(): Pick<Storage, 'getItem' | 'setItem'> & {
   data: Map<string, string>
 } {
@@ -20,7 +19,6 @@ function fakeStorage(): Pick<Storage, 'getItem' | 'setItem'> & {
   }
 }
 
-/** A storage whose every access throws, like a blocked localStorage. */
 const throwingStorage: Pick<Storage, 'getItem' | 'setItem'> = {
   getItem: () => {
     throw new Error('SecurityError')
@@ -63,7 +61,6 @@ describe('welcome flag', () => {
   })
 
   it('safeLocalStorage returns null instead of throwing when there is no window', () => {
-    // Vitest runs in Node, where `window` is not defined.
     expect(safeLocalStorage()).toBeNull()
   })
 })

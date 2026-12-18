@@ -16,13 +16,11 @@ import {
   topBar,
 } from './fixtures.ts'
 
-/** Picks `option` in the side panel select labelled `label` (Role or Type). */
 async function choose(page: Page, label: string, option: string) {
   await panel(page).getByRole('combobox', { name: label }).click()
   await page.getByRole('option', { name: option, exact: true }).click()
 }
 
-/** spec 5.7.8: `ROLE_DESCRIPTIONS`, keyed by the role's label. */
 const ROLE_DESCRIPTIONS = {
   Exposure: 'The cause whose effect you want to estimate.',
   Outcome: 'The effect you want to estimate.',
@@ -34,7 +32,6 @@ const ROLE_DESCRIPTIONS = {
   Other: 'Any other variable in the model.',
 }
 
-/** spec 5.7.8: `FIELD_TIPS`. */
 const FIELD_TIPS = {
   role: "Role: the part this variable plays in your causal question. The circle's color shows the role on the canvas.",
   varType:
@@ -43,15 +40,10 @@ const FIELD_TIPS = {
     'Levels: the values a categorical or ordinal variable can take. For ordinal variables, list them from lowest to highest.',
   unit: 'Unit: the unit a continuous or discrete variable is measured in, such as g or years.',
   evidence:
-    'Evidence: references that support this arrow, such as PMID:123 or doi:10.1000/xyz. One reference per line.',
-  note: 'Note: why you drew this arrow, or what is uncertain about it.',
+    'Evidence: references that support this edge, such as PMID:123 or doi:10.1000/xyz. One reference per line.',
+  note: 'Note: why you drew this edge, or what is uncertain about it.',
 }
 
-/**
- * Focuses or hovers the side panel's "About <field>" info button, checks that its tooltip shows
- * `text`, then closes it again. Match the open tooltip by name: a closing one lingers while it
- * fades out.
- */
 async function expectTip(
   page: Page,
   field: string,
@@ -67,8 +59,6 @@ async function expectTip(
     page.getByRole('tooltip', { name: text, exact: true }),
   ).toBeVisible()
   await expect(button).toHaveAccessibleDescription(text)
-  // Blurring or moving the pointer away closes it, so it covers no field afterwards. The pointer
-  // moves down in steps, away from the tooltip above, so it leaves Radix's hover grace area.
   if (how === 'focus') {
     await button.blur()
   } else {
@@ -99,7 +89,6 @@ test('rename commits on Enter and refuses a duplicate name', async ({
   await expect(circle(page, 'Node 1')).toBeVisible()
   await expect(circle(page, 'Node 2')).toBeVisible()
 
-  // Escape reverts; a valid name commits.
   await nameField(page).press('Escape')
   await expect(nameField(page)).toHaveValue('Node 2')
   await expect(panel(page).getByRole('alert')).toHaveCount(0)
@@ -203,7 +192,6 @@ test('variable type shows levels or unit, and levels can be edited', async ({
   await expect(level2).toBeFocused()
   await level2.fill('low')
   await level2.press('Enter')
-  // Enter in the last (non-empty) input added an empty Level 3; it is not saved.
   await expect(
     levels.getByRole('textbox', { name: 'Level 3', exact: true }),
   ).toBeFocused()

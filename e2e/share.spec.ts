@@ -28,7 +28,6 @@ const button = (page: Page, name: string) =>
 const sharedDialog = (page: Page) =>
   page.getByRole('dialog', { name: 'Open the shared graph?' })
 
-/** Opens `smoking.dag.yaml` through Open… → Open file…. */
 async function openSmoking(page: Page) {
   await button(page, 'Open…').click()
   const chooser = page.waitForEvent('filechooser')
@@ -40,11 +39,9 @@ async function openSmoking(page: Page) {
   await expect(nodes(page)).toHaveCount(4)
 }
 
-/** Clicks Share and returns the link it copied. */
 async function share(page: Page): Promise<string> {
   await button(page, 'Share').click()
   await expect(page.getByText(COPIED)).toBeVisible()
-  // The e2e tsconfig has no DOM types, so the browser's clipboard is typed here.
   return page.evaluate(() =>
     (
       navigator as unknown as { clipboard: { readText(): Promise<string> } }
@@ -52,13 +49,11 @@ async function share(page: Page): Promise<string> {
   )
 }
 
-/** Opens smoking.dag.yaml and returns its share link. */
 async function smokingLink(page: Page): Promise<string> {
   await openSmoking(page)
   return share(page)
 }
 
-/** Replaces the stored graph with a single "Node 1" and waits until it is autosaved. */
 async function storeOtherGraph(page: Page) {
   await button(page, 'New').click()
   await page
@@ -72,7 +67,6 @@ async function storeOtherGraph(page: Page) {
   await expect.poll(() => stored(page)).not.toContain('Maternal smoking')
 }
 
-/** Loads `url` as a new document (a hash-only change would not reload the app). */
 async function load(page: Page, url: string) {
   await page.goto('about:blank')
   await page.goto(url)
@@ -90,26 +84,44 @@ test('Share copies a link to this page and toasts', async ({ page }) => {
   expect(link.slice(page.url().length + 3)).toMatch(/^[A-Za-z0-9_-]+$/)
 })
 
+test('a share link pasted into an open tab opens the shared graph', async ({
+  page,
+  browser,
+}) => {
+  const link = await smokingLink(page)
+
+  const context = await browser.newContext()
+  try {
+    const open = await context.newPage()
+    await open.goto(link.slice(0, link.indexOf('#')))
+    await expect(pane(open)).toBeVisible()
+    await open.keyboard.press('Escape')
+    await expect(nodes(open)).toHaveCount(0)
+    await open.goto(link)
+    await expect(nodes(open)).toHaveCount(4)
+    expect(new URL(open.url()).hash).toBe('')
+  } finally {
+    await context.close()
+  }
+})
+
 test('a share link opens in a fresh browser without the welcome slides', async ({
   page,
   browser,
 }) => {
   const link = await smokingLink(page)
 
-  // A first visit: empty storage and no "welcomed" flag.
   const context = await browser.newContext()
   try {
     const fresh = await context.newPage()
     await fresh.goto(link)
     await expect(pane(fresh)).toBeVisible()
-    // Genetic factors has no type: one warning.
     await expect(
       fresh.getByText('Opened the shared graph with 1 warning.'),
     ).toBeVisible()
     await expect(nodes(fresh)).toHaveCount(4)
     await expect(edges(fresh)).toHaveCount(4)
     await expect(circle(fresh, 'Maternal smoking')).toBeVisible()
-    // The view is fitted: SES sits at y = -120, above the unfitted view.
     await expect(circle(fresh, 'SES')).toBeInViewport({ ratio: 0.99 })
     await expect(
       topBar(fresh).getByRole('textbox', { name: 'Graph name' }),
@@ -118,7 +130,6 @@ test('a share link opens in a fresh browser without the welcome slides', async (
     expect(fresh.url()).not.toContain('#')
     await expect.poll(() => stored(fresh)).toContain('Maternal smoking')
 
-    // The fragment is gone, so a reload restores the autosaved graph and asks nothing.
     await fresh.reload()
     await expect(pane(fresh)).toBeVisible()
     await expect(nodes(fresh)).toHaveCount(4)
@@ -223,13 +234,7 @@ test('a damaged link shows the error toast and keeps the stored graph', async ({
 })
 
 test('Share works on the practice graph during a lesson', async ({ page }) => {
-  await topBar(page).getByRole('button', { name: 'Help' }).click()
-  await page.getByRole('menuitem', { name: 'Welcome' }).click()
-  const slides = page.getByRole('dialog')
-  for (let i = 0; i < 3; i++) {
-    await slides.getByRole('button', { name: 'Next' }).click()
-  }
-  await slides.getByRole('button', { name: 'Take the tour' }).click()
+  await topBar(page).getByRole('button', { name: 'Getting started' }).click()
   await expect(
     page.getByRole('complementary', { name: 'Lesson' }),
   ).toBeVisible()

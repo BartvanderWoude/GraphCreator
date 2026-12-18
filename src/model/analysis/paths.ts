@@ -7,24 +7,12 @@ import {
   type Roles,
 } from './types'
 
-/**
- * Paths between the exposures and the outcomes (spec 4.13, phase 26).
- *
- * A path is a simple path in the skeleton (edge directions ignored) from some x ∈ X to some
- * y ∈ Y whose inner nodes are in neither X nor Y. It is causal when every edge points from the
- * exposure end towards the outcome end, otherwise biasing. Given C = Z ∪ S, it is open when every
- * inner collider is in ancestors(C) and no inner non-collider is in C.
- */
-
-/** One step from a node to a skeleton neighbour. */
 interface Step {
   to: string
   edge: string
-  /** The edge points along the step (from → to). */
   forward: boolean
 }
 
-/** A found path with the edge ids and directions along it. */
 interface FoundPath {
   nodes: string[]
   edges: string[]
@@ -38,7 +26,6 @@ const EMPTY_TRUNCATED: PathsResult = {
   biasingEdges: [],
 }
 
-/** Skeleton neighbours of every node, in graph order of the edges. */
 function skeleton(graph: Graph): Map<string, Step[]> {
   const steps = new Map<string, Step[]>()
   for (const n of graph.nodes) steps.set(n.id, [])
@@ -52,12 +39,6 @@ function skeleton(graph: Graph): Map<string, Step[]> {
   return steps
 }
 
-/**
- * Every exposure–outcome path, or null when there are more than PATH_LIMIT. The search only
- * enters a node from which an outcome can still be reached without touching the path so far or
- * an exposure, so every branch it explores yields at least one path and the work stays bounded
- * by the number of paths.
- */
 function enumerate(
   steps: Map<string, Step[]>,
   xs: Set<string>,
@@ -70,7 +51,6 @@ function enumerate(
   const edges: string[] = []
   const forward: boolean[] = []
 
-  /** An outcome is reachable from `from` through nodes that are neither on the path nor in X. */
   function canReachOutcome(from: string): boolean {
     const seen = new Set<string>([from])
     const stack = [from]
@@ -86,7 +66,6 @@ function enumerate(
     return false
   }
 
-  /** Extends the path ending at `v`; false once the limit is passed. */
   function visit(v: string): boolean {
     for (const s of steps.get(v) ?? []) {
       if (onPath.has(s.to) || xs.has(s.to)) continue
@@ -125,7 +104,6 @@ function enumerate(
   return found
 }
 
-/** Whether a found path is open given C (spec 4.13). */
 function isOpen(
   path: FoundPath,
   conditioned: Set<string>,
@@ -133,14 +111,12 @@ function isOpen(
 ): boolean {
   for (let i = 1; i < path.nodes.length - 1; i++) {
     const v = path.nodes[i]
-    // Both edges point into v: the edge before v runs forward, the edge after it backward.
     const collider = path.forward[i - 1] && !path.forward[i]
     if (collider ? !ancestorsOfC.has(v) : conditioned.has(v)) return false
   }
   return true
 }
 
-/** Orders paths: causal first, then shorter, then by the names along the path. */
 function comparePaths(
   a: PathInfo,
   b: PathInfo,
@@ -156,7 +132,6 @@ function comparePaths(
   return 0
 }
 
-/** Lists and classifies the paths between the exposures and the outcomes (spec 4.13). */
 export function classifyPaths(graph: Graph, roles: Roles): PathsResult {
   const xs = new Set(roles.x)
   const ys = new Set(roles.y)
@@ -181,7 +156,6 @@ export function classifyPaths(graph: Graph, roles: Roles): PathsResult {
   const name = (id: string) => names.get(id) ?? id
   infos.sort((a, b) => comparePaths(a, b, name))
 
-  // "Biasing wins": an edge on both an open causal and an open biasing path is biasing only.
   const edgeIds = graph.edges.map((e) => e.id)
   return {
     paths: infos,

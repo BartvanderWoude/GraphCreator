@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 import { findCycle, findPath } from './cycle'
 import type { Graph } from './graph'
 
-/** Graph whose node ids are the given letters; edges as 'AB' strings. Edges are not validated. */
 function raw(ids: string, edges: string[]): Graph {
   return {
     nodes: [...ids].map((id) => ({
@@ -23,8 +22,8 @@ function raw(ids: string, edges: string[]): Graph {
 describe('findCycle', () => {
   it('returns null for acyclic graphs', () => {
     expect(findCycle(raw('', []))).toBeNull()
-    expect(findCycle(raw('ABCD', ['AB', 'AC', 'BD', 'CD']))).toBeNull() // diamond
-    expect(findCycle(raw('ABCDE', ['AB', 'CD', 'DE']))).toBeNull() // disconnected
+    expect(findCycle(raw('ABCD', ['AB', 'AC', 'BD', 'CD']))).toBeNull()
+    expect(findCycle(raw('ABCDE', ['AB', 'CD', 'DE']))).toBeNull()
   })
 
   it('returns a closed path for a cycle', () => {

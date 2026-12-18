@@ -11,13 +11,11 @@ import { LESSONS, type Lesson, type LessonTrack } from '@/lessons'
 import { useLessonStore } from '@/store/lessonStore'
 import { useUiStore } from '@/store/uiStore'
 
-/** The two groups of the dialog, in order (spec 5.7.11). */
 const TRACKS: { track: LessonTrack; heading: string }[] = [
   { track: 'app', heading: 'Using GraphCreator' },
   { track: 'causal', heading: 'Causal thinking' },
 ]
 
-/** Closes the dialog and starts the lesson; a running lesson is exited first (spec 4.8). */
 function startLesson(id: string) {
   useUiStore.getState().closeLessons()
   useLessonStore.getState().start(id)
@@ -64,11 +62,6 @@ function LessonRow({
   )
 }
 
-/**
- * The Lessons dialog (spec 5.7.11), opened from Help → Lessons…: the lessons of `LESSONS` in two
- * groups by track, numbered 1–14 in course order, with a check on the finished ones and a Start
- * button each. Open while `uiStore.lessonsOpen` is true.
- */
 export function LessonsDialog() {
   const open = useUiStore((s) => s.lessonsOpen)
   const closeLessons = useUiStore((s) => s.closeLessons)
@@ -82,11 +75,9 @@ export function LessonsDialog() {
         if (!next) closeLessons()
       }}
     >
-      <DialogContent className="flex max-h-[80vh] flex-col gap-4 p-6 shadow-[0_8px_24px_rgb(15_23_42/0.14)] sm:max-w-[560px]">
+      <DialogContent className="flex max-h-[80vh] flex-col gap-4 p-6 sm:max-w-[560px]">
         <DialogHeader>
-          <DialogTitle className="text-lg leading-[1.3] font-semibold">
-            Lessons
-          </DialogTitle>
+          <DialogTitle>Lessons</DialogTitle>
           <DialogDescription>
             Short interactive lessons on a practice graph. Your own graph is set
             aside and comes back when you finish.
@@ -95,9 +86,7 @@ export function LessonsDialog() {
         <div className="-mx-6 min-h-0 flex-1 overflow-y-auto px-6">
           {TRACKS.map(({ track, heading }) => (
             <section key={track} className="not-first:mt-4">
-              <h3 className="text-xs font-semibold tracking-[0.06em] text-accent-foreground uppercase">
-                {heading}
-              </h3>
+              <h3 className="gc-label text-accent-foreground">{heading}</h3>
               <ul aria-label={heading} className="divide-y">
                 {LESSONS.map((lesson, i) =>
                   lesson.track === track ? (

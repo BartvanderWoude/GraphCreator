@@ -20,18 +20,11 @@ import {
 } from './lessonTestKit'
 import type { LessonContext } from './types'
 
-/**
- * Each checked step's scripted task, by step number, as the events the app records (spec 4.8).
- * Opening a dialog records `code-opened` first, which no check accepts on its own.
- */
 const TASKS: Tasks = {
-  // Save opens the GraphCreator dialog; Download.
   2: inOrder(event('code-opened', 'yaml'), event('code-downloaded', 'yaml')),
-  // Save as… → dagitty…; Copy.
   3: inOrder(event('code-opened', 'dagitty'), event('code-copied', 'dagitty')),
   4: event('export-downloaded', 'pdf'),
   5: event('link-copied'),
-  // Move a circle, then Ctrl+Z: the graph is back as it was.
   6: event('undo'),
 }
 

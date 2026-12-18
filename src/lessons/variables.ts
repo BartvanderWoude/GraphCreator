@@ -2,7 +2,6 @@ import type { VarType } from '@/model/schema'
 import { nodeNamed, practiceGraph, roleIs } from './helpers'
 import type { Lesson, LessonContext } from './types'
 
-/** The running example with no roles and no types (docs/LESSONS.md, lesson 2). */
 const PRACTICE = `schema: graphcreator/0.1
 name: Smoking and birth weight
 nodes:
@@ -17,18 +16,15 @@ edges:
   - { from: Genetic factors, to: Birth weight }
 `
 
-/** `type(N) = t`: node N has variable type t. */
 function typeIs(ctx: LessonContext, name: string, type: VarType): boolean {
   return nodeNamed(ctx.graph, name)?.varType === type
 }
 
-/** `unit(N) = u`: N's unit, trimmed, equals u ignoring case. */
 function unitIs(ctx: LessonContext, name: string, unit: string): boolean {
   const value = nodeNamed(ctx.graph, name)?.unit
   return value?.trim().toLowerCase() === unit.toLowerCase()
 }
 
-/** `levels(N) = [a, b, c]`: N's levels, trimmed, equal the list in order, ignoring case. */
 function levelsAre(
   ctx: LessonContext,
   name: string,
@@ -42,12 +38,10 @@ function levelsAre(
   )
 }
 
-/** `description(N)`: N has a description that is not blank. */
 function hasDescription(ctx: LessonContext, name: string): boolean {
   return Boolean(nodeNamed(ctx.graph, name)?.description?.trim())
 }
 
-/** Lesson 2 (docs/LESSONS.md). */
 export const variablesLesson: Lesson = {
   id: 'variables',
   title: 'Describing your variables',

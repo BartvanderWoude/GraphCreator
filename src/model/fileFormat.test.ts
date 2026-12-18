@@ -165,7 +165,6 @@ describe('exportText and exportFileName', () => {
     expect(exportText(graph, 'dagitty', { details: true })).toBe(
       toDagitty(graph, { details: true }),
     )
-    // The other writers are stubs until wave 17.
     for (const f of EXPORT_FORMATS)
       expect(typeof exportText(graph, f)).toBe('string')
   })

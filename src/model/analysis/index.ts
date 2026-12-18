@@ -7,10 +7,6 @@ import { rolesOf, type Analysis } from './types'
 
 export * from './types'
 
-/**
- * The whole analysis of `graph` (spec 4.13): roles, then the status. Without an exposure or an
- * outcome only the roles and the independencies are filled.
- */
 export function analyze(graph: Graph): Analysis {
   const roles = rolesOf(graph)
   const independencies = impliedIndependencies(graph, roles)

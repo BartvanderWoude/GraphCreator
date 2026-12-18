@@ -1,12 +1,5 @@
 import type { Role } from './schema'
 
-/**
- * Colours for exported pictures and for the DOT and Mermaid writers (spec 4.11, 4.15): the
- * `:root` (light) and `.dark` values of `--background`, `--foreground`, `--border`, `--edge`,
- * `--sign-positive`, `--sign-negative` (4.18) and `--role-<role>-fill|line|text` in
- * `src/index.css`, checked by `palette.test.ts`.
- */
-
 export type ImageTheme = 'light' | 'dark'
 
 export interface ExportPalette {
@@ -14,9 +7,7 @@ export interface ExportPalette {
   foreground: string
   border: string
   edge: string
-  /** Edge tone for a positive sign with the Sign colors display option (spec 4.18). */
   positive: string
-  /** Edge tone for a negative sign; the neutral tone is `foreground`. */
   negative: string
   roles: Record<Role, { fill: string; line: string; text: string }>
 }
