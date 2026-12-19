@@ -1,6 +1,6 @@
 # Medical codes design
 
-**Status:** design agreed 2026-12-19; waves 36–38 (phases 80–88) are implemented: the contracts, the parts, and the wiring into the editor with end-to-end tests. Better code suggestions (sections 3.7 and 4.9, agreed 2026-12-19) are being built: wave 39 (phase 89: the common list, its loader, stubbed ranking) is done; waves 40–41 (phases 90–93) are not, so suggestions still come in NLM's order. This document is the brief for the implementation sessions. It extends [SPEC.md](SPEC.md), whose sections 3–7 stay binding; where this document changes a rule of SPEC.md, it says so. Phases and waves are numbered on from SPEC.md (phase 80, wave 36). Find status with `grep -n "^### Wave\|^#### Phase" docs/CODES_SPEC.md`.
+**Status:** design agreed 2026-12-19; waves 36–38 (phases 80–88) are implemented: the contracts, the parts, and the wiring into the editor with end-to-end tests. Better code suggestions (sections 3.7 and 4.9, agreed 2026-12-19) are being built: waves 39–40 (phases 89–92: the common list, its loader, the ranking, the wider search) are done; wave 41 (phase 93, wiring into the editor) is not, so the editor still shows NLM's order. This document is the brief for the implementation sessions. It extends [SPEC.md](SPEC.md), whose sections 3–7 stay binding; where this document changes a rule of SPEC.md, it says so. Phases and waves are numbered on from SPEC.md (phase 80, wave 36). Find status with `grep -n "^### Wave\|^#### Phase" docs/CODES_SPEC.md`.
 
 ## 1. Purpose
 
@@ -336,6 +336,8 @@ export interface CodeCandidate {
   units: string[]
 }
 export const SUGGESTION_POOL = 12
+export const SHOWN_SUGGESTIONS = 4
+export const PLAIN_NAME = 0.5
 
 export function searchWords(text: string): string[]
 export function matchCommon(terms: string, common: CommonCode[]): CodeCandidate[]
@@ -520,6 +522,8 @@ Rule 3 is what finds measurements that are not lab tests, without any list: LOIN
 
 **Unit versions.** Two codes are a pair when their `display` is the same after `[Moles/` and `[Mass/` are both read as one token, for example "Creatinine [Moles/volume] in Serum or Plasma" and "Creatinine [Mass/volume] in Serum or Plasma". `unitFamily` says `molar`, `mass` or `null` from that bracket. After sorting, the partner of each entry is moved directly behind it (or in front of it when the partner is the molar one), so a pair is always adjacent with the molar code first. `orderForUnit(items, unit)` swaps a pair when `unit` equals the first unit of its second entry; it is applied where the node is known.
 
+**A seat for a plain name.** When none of the first `SHOWN_SUGGESTIONS` (4) entries has a closeness of at least `PLAIN_NAME` (0.5), and a later entry has, the closest such entry is moved to the third place. Without this a word that is also a lab test hides the plain variable: "alcohol" finds four ethanol tests from the common list before "Alcohol use".
+
 **Where it runs.**
 
 - `suggestFor(name)` in the lookup store loads the common list, searches NLM, ranks, and keeps the first `SUGGESTION_POOL` (12) entries under the name. When NLM cannot be reached and `matchCommon` finds entries, those are stored with status `ok`; with none the status is `unchecked` as before.
@@ -536,7 +540,7 @@ Rule 3 is what finds measurements that are not lab tests, without any list: LOIN
 | cholesterol | `14647-2`, then `2093-3` |
 | sodium | `2951-2` first |
 | potassium | `2823-3` first |
-| hemoglobin | `718-7` first |
+| hemoglobin | `59260-0`, then `718-7` |
 | CRP | `1988-5` in the first four |
 | systolic blood pressure | `8480-6` first |
 | heart rate | `8867-4` first |
@@ -626,6 +630,8 @@ The notices appear at the foot of the Find a code dialog, in README.md and in FO
 | Number of suggestions | Four, each with its unit | Three; one row per measurement with a unit choice inside | User's choice: two measurements with both unit versions fit. |
 | Sources of the common list | Public copies: NLM's PDF (US), the Swiss lab-order guide's value set (SI) | LOINC's own downloads | They need no LOINC login, so the script runs unattended. |
 | Reading the US PDF | Rows are found by the LOINC code at the start of a line, the rank by its place under the `Rank` heading | Only rows that start with the sheet's row number | Found while building phase 89: half of the rows have their row number on another line. The two editions agree on the first ranks (creatinine, hemoglobin, potassium), which also confirms that the SI list is in rank order. |
+| A plain name among the first four | The closest plain-named code takes the third place when the first four are all lab tests | Leave "Alcohol use" below the ethanol tests; a rule for the word "alcohol" | Found while building phase 90: the acceptance row for alcohol failed. The rule is general and serves the wish that lifestyle variables are found. |
+| The hemoglobin row of the acceptance table | The molar code `59260-0`, then `718-7` | `718-7` first, as first written | The row was written before the molar-first rule was applied to it; hemoglobin has both unit versions. |
 | A mark for common codes | None; the order is the signal | A "common" badge | Keeps the rows quiet. |
 | The unit tip in `e2e/editing.spec.ts` | Phase 80 also updates the test's own copy of the tip | Leave it to phase 88 | Deviation found while building: the test hard-codes the text, so the suite failed without it. The tip was also shortened to fit the 30-word limit that `copy.test.ts` checks. |
 
@@ -771,7 +777,7 @@ Phases: 88. Parallel: single phase. Integration check after the wave: all checks
 - **Done when:** all checks pass; the status lines here and in SPEC.md say the feature is implemented.
 - **Out of scope:** everything in Open issues.
 
-### Wave 39: Common list and contracts [x]
+### Wave 39: Common list and contracts [x] (1ef284a)
 
 Phases: 89. Parallel: single phase. Integration check after the wave: all checks.
 
@@ -791,11 +797,11 @@ Phases: 89. Parallel: single phase. Integration check after the wave: all checks
 - **Done when:** all checks pass; the data file has between 2,000 and 2,600 entries; every expected code of the table in 4.9 that is a lab test is in the data file (report any that is not); the app behaves as before.
 - **Out of scope:** any ranking, any change to the client, the store or the components.
 
-### Wave 40: Ranking parts [ ]
+### Wave 40: Ranking parts [x]
 
 Phases: 90, 91, 92. Parallel: yes. Integration check after the wave: all checks.
 
-#### Phase 90: Ranking [ ]
+#### Phase 90: Ranking [x]
 
 - **Goal:** `commonCodes.ts` ranks as 4.9 says.
 - **Depends on:** 89.
@@ -806,7 +812,7 @@ Phases: 90, 91, 92. Parallel: yes. Integration check after the wave: all checks.
 - **Done when:** all checks pass. A table row the rule cannot meet is reported with the order it produced; it is not fixed with a rule for one name.
 - **Out of scope:** the store, the components, the client.
 
-#### Phase 91: Wider NLM search [ ]
+#### Phase 91: Wider NLM search [x]
 
 - **Goal:** `searchLoinc` returns measurements only and can return 500 of them.
 - **Depends on:** 89.
@@ -817,7 +823,7 @@ Phases: 90, 91, 92. Parallel: yes. Integration check after the wave: all checks.
 - **Done when:** all checks pass.
 - **Out of scope:** ranking, the callers.
 
-#### Phase 92: Reader doc for the common list [ ]
+#### Phase 92: Reader doc for the common list [x]
 
 - **Goal:** readers know the app ships a list of common LOINC codes and where it comes from.
 - **Depends on:** 89.
@@ -871,10 +877,10 @@ Phases: 93. Parallel: single phase. Integration check after the wave: all checks
 - **`suggestUcum` details:** `ms` is offered `m` (the trailing-s rule), which only shows if NLM ever calls `ms` unknown; only the micro sign `µ` is matched, not the Greek letter `μ`.
 - **A LOINC code written with the URI system** (`http://loinc.org` instead of `loinc`) is not looked up.
 - **FORMAT.md:** its example carries a SNOMED CT label (see GitHub issue #16), and its older bullet "Compared with a clean wound (the first level)…" reads against the no-reference-level rule; both are left for a later pass.
-- **Search ranking:** designed in 3.7 and 4.9; wave 39 is built, waves 40–41 are not (GitHub issue #17). Until then the editor shows NLM's first three results in NLM's order.
+- **Search ranking:** designed in 3.7 and 4.9; waves 39–40 are built, wave 41 is not (GitHub issue #17). Until then the editor shows NLM's first three results in NLM's order.
 - **Age of the common lists:** LOINC says the ranks of the SI edition are frozen until it has new frequency data, and the US guide is from 2017. They are still the best public signal. The SI list is read from the Swiss lab-order guide's copy; if that copy goes away, LOINC's own download (free login) is the source.
 - **The common list ships LOINC names:** allowed with LOINC's notice; the exact wording is GitHub issue #14.
-- **Vague node names:** tested live, "BMI" and "temperature" put the usual code second or third, and "pregnant" finds survey questions; "Body temperature" and "Pregnancy status" find the right code. The acceptance table of 4.9 measures this.
+- **Vague node names:** tested live, "BMI" and "temperature" put the usual code second or third (for "BMI" the first is "Estimated BMI greater than 40"), and "pregnant" finds survey questions; "Body temperature" and "Pregnancy status" find the right code. The acceptance table of 4.9 measures this.
 - **Console noise when NLM is down:** a failed request shows as a browser console error; the app itself copes.
 - **Ordinal against categorical:** NLM does not expose LOINC's scale, so the type check cannot tell them apart.
 - **ICD-10-GM pattern:** the format check accepts the common forms; special suffixes beyond `!`, `*` and `+` would show a false warning.

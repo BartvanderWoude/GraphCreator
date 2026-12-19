@@ -35,7 +35,8 @@ Codes on nodes (LOINC searchable; SNOMED CT, ICD-10-GM, ICD-10 and ATC typed by 
 - More known systems by short name: OPS (German procedures), ICD-11, RxNorm, HPO, MONDO, Orphanet, MeSH; OMOP concept ids and UMLS CUIs as extra codings, never as the only one.
 - LOINC's scale (quantitative, ordinal, nominal) for an exact type check, from a source that exposes it (LOINC's own FHIR server needs a login).
 - The code book release filled in automatically as `version`.
-- A switch to turn lookups off, for locked-down hospital networks; an own offline UCUM checker; a bundled list of common LOINC codes for offline search.
+- A switch to turn lookups off, for locked-down hospital networks; an own offline UCUM checker.
+- Better suggestions beyond the common lab list ([CODES_SPEC.md](CODES_SPEC.md) 4.9): a list of common scores and questionnaires; a setting for the preferred unit system (molar or mass first); the node's description as extra search words; a second search service as fallback when NLM is down.
 - An explicit primary flag on a code, instead of list order.
 - Codes and unit labels in the other export formats (networkx JSON and GML first, dagitty details, DOT).
 - Units and unit labels on the canvas and in exported images.

@@ -40,6 +40,7 @@ export const UCUM_SEARCH_URL =
 export const UCUM_VALID_URL =
   'https://ucum.nlm.nih.gov/ucum-service/v1/isValidUCUM/'
 export const LOOKUP_TIMEOUT_MS = 8000
+export const LOINC_SEARCH_MAX = 500
 
 type Fetched = { ok: true; response: Response } | { ok: false }
 
@@ -132,6 +133,7 @@ function parseLoincItems(body: unknown): LoincItem[] | null {
 function loincUrl(terms: string, max: number, exact: boolean): string {
   const params = new URLSearchParams({ terms })
   if (exact) params.set('sf', 'LOINC_NUM')
+  else params.set('type', 'question')
   params.set('maxList', String(max))
   params.set('df', 'LOINC_NUM,LONG_COMMON_NAME')
   params.set('ef', 'datatype,units')
@@ -152,7 +154,8 @@ export function searchLoinc(
   terms: string,
   opts?: ClientOpts & { max?: number },
 ): Promise<Lookup<LoincItem[]>> {
-  return fetchLoinc(loincUrl(terms, opts?.max ?? 7, false), opts)
+  const max = Math.min(opts?.max ?? 7, LOINC_SEARCH_MAX)
+  return fetchLoinc(loincUrl(terms, max, false), opts)
 }
 
 export async function lookupLoinc(

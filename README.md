@@ -2,7 +2,7 @@
 
 A browser-based editor for causal DAGs (directed acyclic graphs), made for epidemiologists. A DAG in GraphCreator is a documented model: variables carry a type, ordered levels, a description and a unit, and edges carry evidence and a note. A variable can also carry standard medical codes (LOINC, SNOMED CT, ICD-10, ATC) and a unit in UCUM, so that a DAG drawn in one organisation can be matched to another organisation's data. Graphs are saved as versioned YAML files and can be imported from and exported to the [DAGitty](https://www.dagitty.net) text format.
 
-Everything runs in the browser. There is no backend, and a graph's structure, descriptions, notes and evidence never leave your machine. To find and check codes, the browser asks the US National Library of Medicine directly: it sends codes, units, typed search words and the names of variables opened in the editor, and nothing else.
+Everything runs in the browser. There is no backend, and a graph's structure, descriptions, notes and evidence never leave your machine. To find and check codes, the browser asks the US National Library of Medicine directly: it sends codes, units, typed search words and the names of variables opened in the editor, and nothing else. The suggested codes are put in a useful order with LOINC's list of common lab tests, which ships with the app in both its SI and its US edition.
 
 ## Development
 

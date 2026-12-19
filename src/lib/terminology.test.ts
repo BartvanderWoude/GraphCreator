@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import {
   isValidUcum,
+  LOINC_SEARCH_MAX,
   LOINC_SEARCH_URL,
   LOOKUP_TIMEOUT_MS,
   lookupLoinc,
@@ -52,7 +53,16 @@ describe('request URLs', () => {
     const fetchFn = answering(NOTHING)
     await searchLoinc('HbA1c', { fetchFn })
     expect(urlOf(fetchFn)).toBe(
-      `${LOINC_SEARCH_URL}?terms=HbA1c&maxList=7&df=LOINC_NUM%2CLONG_COMMON_NAME&ef=datatype%2Cunits`,
+      `${LOINC_SEARCH_URL}?terms=HbA1c&type=question&maxList=7&df=LOINC_NUM%2CLONG_COMMON_NAME&ef=datatype%2Cunits`,
+    )
+  })
+
+  it('searchLoinc caps max at LOINC_SEARCH_MAX', async () => {
+    const fetchFn = answering(NOTHING)
+    await searchLoinc('glucose', { fetchFn, max: 9000 })
+    expect(LOINC_SEARCH_MAX).toBe(500)
+    expect(urlOf(fetchFn)).toBe(
+      `${LOINC_SEARCH_URL}?terms=glucose&type=question&maxList=500&df=LOINC_NUM%2CLONG_COMMON_NAME&ef=datatype%2Cunits`,
     )
   })
 
@@ -60,7 +70,7 @@ describe('request URLs', () => {
     const fetchFn = answering(NOTHING)
     await searchLoinc('blood pressure & pulse', { fetchFn, max: 3 })
     expect(urlOf(fetchFn)).toBe(
-      `${LOINC_SEARCH_URL}?terms=blood+pressure+%26+pulse&maxList=3&df=LOINC_NUM%2CLONG_COMMON_NAME&ef=datatype%2Cunits`,
+      `${LOINC_SEARCH_URL}?terms=blood+pressure+%26+pulse&type=question&maxList=3&df=LOINC_NUM%2CLONG_COMMON_NAME&ef=datatype%2Cunits`,
     )
   })
 
