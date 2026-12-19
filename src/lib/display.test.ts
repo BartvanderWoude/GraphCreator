@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { FORMS, STRENGTHS, VAR_TYPES } from '@/model/schema'
+import { FORMS, STRENGTHS, NODE_TYPES } from '@/model/schema'
 import {
   arrowSizePx,
   DISPLAY_DEFAULTS,
@@ -66,7 +66,7 @@ describe('edge widths and arrowheads', () => {
 
 describe('marks', () => {
   it('has a letter for every type', () => {
-    expect(VAR_TYPES.map((t) => TYPE_LETTERS[t])).toEqual(['C', 'O', 'N', 'D'])
+    expect(NODE_TYPES.map((t) => TYPE_LETTERS[t])).toEqual(['Q', 'O', 'N'])
   })
 
   it('has a glyph for every form, inside the box', () => {

@@ -111,16 +111,14 @@ function syncFlow(
   let nodes: CircleFlowNode[] = graph.nodes.map((g) => {
     const old = oldNodes.get(g.id)
     const position = old?.dragging ? old.position : g.pos
-    const untyped = g.varType === undefined
+    const untyped = g.type === undefined
     const connectSource = connectFrom === g.id
     const highlighted = hovered.has(g.id)
     const pointer = pointers.get(g.id)
     const name = shownName(g, namePreview)
     const form = display.forms ? g.form : undefined
     const typeLetter =
-      display.types && g.varType !== undefined
-        ? TYPE_LETTERS[g.varType]
-        : undefined
+      display.types && g.type !== undefined ? TYPE_LETTERS[g.type] : undefined
     const dashed = display.dashedLatent && g.role === 'latent'
     if (
       old &&

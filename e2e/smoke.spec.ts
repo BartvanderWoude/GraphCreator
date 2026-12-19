@@ -122,6 +122,21 @@ test('the light canvas uses the --canvas token', async ({ page }) => {
   )
 })
 
+test('the sidebar links to the GitHub repository in a new tab', async ({
+  page,
+}) => {
+  await page.goto('/')
+  const link = page
+    .getByRole('navigation', { name: 'Sidebar' })
+    .getByRole('link', { name: 'GitHub' })
+  await expect(link).toHaveAttribute(
+    'href',
+    'https://github.com/BartvanderWoude/GraphCreator',
+  )
+  await expect(link).toHaveAttribute('target', '_blank')
+  await expect(link).toHaveAttribute('rel', 'noopener noreferrer')
+})
+
 test('the panel borders can be dragged, and the sidebar snaps to icons near the edge', async ({
   page,
 }) => {

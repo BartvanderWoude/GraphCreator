@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import type { GEdge, GNode, Graph } from './graph'
-import type { VarType } from './schema'
+import type { NodeType } from './schema'
 import {
   equalShares,
   hasClasses,
   hasSimulationDetails,
-  isNominal,
+  hasThreeOrMoreClasses,
   setLevels,
   sharesTotal,
   signBadge,
@@ -18,12 +18,12 @@ import {
 
 function node(
   id: string,
-  varType?: VarType,
+  type?: NodeType,
   levels?: string[],
   extra: Partial<GNode> = {},
 ): GNode {
   const n: GNode = { id, name: id, role: 'other', pos: { x: 0, y: 0 } }
-  if (varType) n.varType = varType
+  if (type) n.type = type
   if (levels) n.levels = levels
   return { ...n, ...extra }
 }
@@ -38,10 +38,10 @@ function edge(
 }
 
 const ENDS = {
-  cat2: () => node('x', 'categorical', ['no', 'yes']),
-  cat3: () => node('x', 'categorical', ['a', 'b', 'c']),
+  cat2: () => node('x', 'nominal', ['no', 'yes']),
+  cat3: () => node('x', 'nominal', ['a', 'b', 'c']),
   ord3: () => node('x', 'ordinal', ['low', 'mid', 'high']),
-  continuous: () => node('x', 'continuous'),
+  quantitative: () => node('x', 'quantitative'),
   untyped: () => node('x'),
   missing: () => null,
 } as const
@@ -50,7 +50,7 @@ const NOMINAL: Record<End, boolean> = {
   cat2: false,
   cat3: true,
   ord3: false,
-  continuous: false,
+  quantitative: false,
   untyped: false,
   missing: false,
 }
@@ -58,7 +58,7 @@ const CLASSES: Record<End, boolean> = {
   cat2: true,
   cat3: true,
   ord3: false,
-  continuous: false,
+  quantitative: false,
   untyped: false,
   missing: false,
 }
@@ -73,30 +73,36 @@ function pair(parent: End, child: End): { graph: Graph; edge: GEdge } {
   return { graph: { nodes, edges: [e] }, edge: e }
 }
 
-describe('isNominal', () => {
-  it('is true only for categorical nodes with three or more levels', () => {
-    expect(isNominal(node('a', 'categorical', ['a', 'b', 'c']))).toBe(true)
-    expect(isNominal(node('a', 'categorical', ['a', 'b', 'c', 'd']))).toBe(true)
-    expect(isNominal(node('a', 'categorical', ['no', 'yes']))).toBe(false)
-    expect(isNominal(node('a', 'categorical', []))).toBe(false)
-    expect(isNominal(node('a', 'categorical'))).toBe(false)
-    expect(isNominal(node('a', 'ordinal', ['low', 'mid', 'high']))).toBe(false)
-    expect(isNominal(node('a', 'continuous'))).toBe(false)
-    expect(isNominal(node('a', 'discrete'))).toBe(false)
-    expect(isNominal(node('a'))).toBe(false)
+describe('hasThreeOrMoreClasses', () => {
+  it('is true only for nominal nodes with three or more levels', () => {
+    expect(hasThreeOrMoreClasses(node('a', 'nominal', ['a', 'b', 'c']))).toBe(
+      true,
+    )
+    expect(
+      hasThreeOrMoreClasses(node('a', 'nominal', ['a', 'b', 'c', 'd'])),
+    ).toBe(true)
+    expect(hasThreeOrMoreClasses(node('a', 'nominal', ['no', 'yes']))).toBe(
+      false,
+    )
+    expect(hasThreeOrMoreClasses(node('a', 'nominal', []))).toBe(false)
+    expect(hasThreeOrMoreClasses(node('a', 'nominal'))).toBe(false)
+    expect(
+      hasThreeOrMoreClasses(node('a', 'ordinal', ['low', 'mid', 'high'])),
+    ).toBe(false)
+    expect(hasThreeOrMoreClasses(node('a', 'quantitative'))).toBe(false)
+    expect(hasThreeOrMoreClasses(node('a'))).toBe(false)
   })
 })
 
 describe('hasClasses', () => {
-  it('is true only for categorical nodes with two or more levels', () => {
-    expect(hasClasses(node('a', 'categorical', ['no', 'yes']))).toBe(true)
-    expect(hasClasses(node('a', 'categorical', ['a', 'b', 'c']))).toBe(true)
-    expect(hasClasses(node('a', 'categorical', ['only']))).toBe(false)
-    expect(hasClasses(node('a', 'categorical', []))).toBe(false)
-    expect(hasClasses(node('a', 'categorical'))).toBe(false)
+  it('is true only for nominal nodes with two or more levels', () => {
+    expect(hasClasses(node('a', 'nominal', ['no', 'yes']))).toBe(true)
+    expect(hasClasses(node('a', 'nominal', ['a', 'b', 'c']))).toBe(true)
+    expect(hasClasses(node('a', 'nominal', ['only']))).toBe(false)
+    expect(hasClasses(node('a', 'nominal', []))).toBe(false)
+    expect(hasClasses(node('a', 'nominal'))).toBe(false)
     expect(hasClasses(node('a', 'ordinal', ['low', 'mid', 'high']))).toBe(false)
-    expect(hasClasses(node('a', 'continuous'))).toBe(false)
-    expect(hasClasses(node('a', 'discrete'))).toBe(false)
+    expect(hasClasses(node('a', 'quantitative'))).toBe(false)
     expect(hasClasses(node('a'))).toBe(false)
   })
 })
@@ -149,61 +155,61 @@ function signed(parent: End, child: End, sign: GEdge['sign']) {
 
 describe('signLevelMap', () => {
   it('gives a stored map as it is', () => {
-    const { graph, edge: e } = signed('cat3', 'continuous', {
+    const { graph, edge: e } = signed('cat3', 'quantitative', {
       a: 'positive',
       b: 'negative',
     })
     expect(signLevelMap(graph, e)).toEqual({ a: 'positive', b: 'negative' })
-    const child = signed('continuous', 'cat3', { a: 'positive' })
+    const child = signed('quantitative', 'cat3', { a: 'positive' })
     expect(signLevelMap(child.graph, child.edge)).toEqual({ a: 'positive' })
-    const empty = signed('cat3', 'continuous', {})
+    const empty = signed('cat3', 'quantitative', {})
     expect(signLevelMap(empty.graph, empty.edge)).toEqual({})
   })
 
   it('reads a word on a two-level cause as a sign on its second level', () => {
-    const { graph, edge: e } = signed('cat2', 'continuous', 'positive')
+    const { graph, edge: e } = signed('cat2', 'quantitative', 'positive')
     expect(signLevelMap(graph, e)).toEqual({ yes: 'positive' })
     const neg = signed('cat2', 'cat2', 'negative')
     expect(signLevelMap(neg.graph, neg.edge)).toEqual({ yes: 'negative' })
   })
 
   it('gives undefined for a word that does not fit, another shape or no sign', () => {
-    const three = signed('cat3', 'continuous', 'positive')
+    const three = signed('cat3', 'quantitative', 'positive')
     expect(signLevelMap(three.graph, three.edge)).toBeUndefined()
-    const child = signed('continuous', 'cat3', 'positive')
+    const child = signed('quantitative', 'cat3', 'positive')
     expect(signLevelMap(child.graph, child.edge)).toBeUndefined()
-    const single = signed('continuous', 'continuous', 'positive')
+    const single = signed('quantitative', 'quantitative', 'positive')
     expect(signLevelMap(single.graph, single.edge)).toBeUndefined()
     const none = signed('cat3', 'cat3', { a: 'positive' })
     expect(signLevelMap(none.graph, none.edge)).toBeUndefined()
-    const unsigned = signed('cat3', 'continuous', undefined)
+    const unsigned = signed('cat3', 'quantitative', undefined)
     expect(signLevelMap(unsigned.graph, unsigned.edge)).toBeUndefined()
   })
 })
 
 describe('signFits', () => {
   it('accepts no sign on every shape', () => {
-    for (const parent of ['cat2', 'cat3', 'continuous'] as const) {
+    for (const parent of ['cat2', 'cat3', 'quantitative'] as const) {
       const { graph, edge: e } = signed(parent, 'cat3', undefined)
       expect(signFits(graph, e)).toBe(true)
     }
   })
 
   it('wants a word on single and a map on a level shape', () => {
-    const single = signed('continuous', 'continuous', 'positive')
+    const single = signed('quantitative', 'quantitative', 'positive')
     expect(signFits(single.graph, single.edge)).toBe(true)
-    const singleMap = signed('continuous', 'continuous', { a: 'positive' })
+    const singleMap = signed('quantitative', 'quantitative', { a: 'positive' })
     expect(signFits(singleMap.graph, singleMap.edge)).toBe(false)
-    const parentMap = signed('cat3', 'continuous', { a: 'positive' })
+    const parentMap = signed('cat3', 'quantitative', { a: 'positive' })
     expect(signFits(parentMap.graph, parentMap.edge)).toBe(true)
-    const childWord = signed('continuous', 'cat3', 'positive')
+    const childWord = signed('quantitative', 'cat3', 'positive')
     expect(signFits(childWord.graph, childWord.edge)).toBe(false)
   })
 
   it('accepts a word on a two-level cause but not on a three-level one', () => {
-    const two = signed('cat2', 'continuous', 'positive')
+    const two = signed('cat2', 'quantitative', 'positive')
     expect(signFits(two.graph, two.edge)).toBe(true)
-    const three = signed('cat3', 'continuous', 'positive')
+    const three = signed('cat3', 'quantitative', 'positive')
     expect(signFits(three.graph, three.edge)).toBe(false)
   })
 
@@ -245,12 +251,12 @@ describe('setLevels', () => {
   function graph(): Graph {
     return {
       nodes: [
-        node('W', 'categorical', ['clean', 'mixed', 'dirty'], {
+        node('W', 'nominal', ['clean', 'mixed', 'dirty'], {
           shares: [0.6, 0.3, 0.1],
         }),
-        node('D', 'categorical', ['no', 'yes']),
+        node('D', 'nominal', ['no', 'yes']),
         node('S', 'ordinal', ['low', 'high']),
-        node('T', 'continuous'),
+        node('T', 'quantitative'),
       ],
       edges: [
         edge('e1', 'D', 'W', {
@@ -401,14 +407,18 @@ describe('setLevels', () => {
 })
 
 describe('hasSimulationDetails', () => {
-  it('is true when shares, form, sign or strength is set', () => {
+  it('is true when shares, form, subtype, sign or strength is set', () => {
     expect(hasSimulationDetails(node('a'))).toBe(false)
-    expect(hasSimulationDetails(node('a', 'categorical', ['a', 'b']))).toBe(
-      false,
-    )
+    expect(hasSimulationDetails(node('a', 'quantitative'))).toBe(false)
     expect(
       hasSimulationDetails(
-        node('a', 'categorical', ['a', 'b'], { shares: [0.5, 0.5] }),
+        node('a', 'quantitative', undefined, { subtype: 'discrete' }),
+      ),
+    ).toBe(true)
+    expect(hasSimulationDetails(node('a', 'nominal', ['a', 'b']))).toBe(false)
+    expect(
+      hasSimulationDetails(
+        node('a', 'nominal', ['a', 'b'], { shares: [0.5, 0.5] }),
       ),
     ).toBe(true)
     expect(

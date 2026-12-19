@@ -60,11 +60,16 @@ describe('buildGraph', () => {
           node('A', {
             name: 'Age',
             role: 'exposure',
-            varType: 'ordinal',
+            type: 'ordinal',
             levels: ['young', 'old'],
             description: 'In years',
           }),
-          node('B', { role: 'outcome', varType: 'continuous', unit: 'g' }),
+          node('B', {
+            role: 'outcome',
+            type: 'quantitative',
+            subtype: 'continuous',
+            unit: 'g',
+          }),
         ],
         edges: [
           {
@@ -85,7 +90,7 @@ describe('buildGraph', () => {
     expect(g.nodes[0]).toMatchObject({
       name: 'Age',
       role: 'exposure',
-      varType: 'ordinal',
+      type: 'ordinal',
       levels: ['young', 'old'],
       description: 'In years',
     })
@@ -101,13 +106,44 @@ describe('buildGraph', () => {
     ])
   })
 
+  it('reads the old var_type key through fromVarType, the new key first', () => {
+    const result = buildGraph(
+      {
+        nodes: [
+          node('A', { varType: 'categorical', levels: ['no', 'yes'] }),
+          node('B', { varType: 'ordinal', levels: ['lo', 'hi'] }),
+          node('C', { varType: 'continuous' }),
+          node('D', { varType: 'discrete' }),
+          node('E', { varType: 'discrete', type: 'ordinal', levels: ['a'] }),
+          node('F', { varType: 'continuous', subtype: 'discrete' }),
+        ],
+        edges: [],
+      },
+      [],
+    )
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+    expect(result.value.nodes.map((n) => [n.type, n.subtype])).toEqual([
+      ['nominal', undefined],
+      ['ordinal', undefined],
+      ['quantitative', 'continuous'],
+      ['quantitative', 'discrete'],
+      ['ordinal', undefined],
+      ['quantitative', 'discrete'],
+    ])
+    expect(messages([node('G', { name: 'G', varType: 'number' })])).toEqual([
+      'Node "G": type must be one of quantitative, ordinal, nominal.',
+    ])
+  })
+
   it('gives every field-type error at once, with the exact messages', () => {
     expect(
       messages([
         node('S', {
           name: 'SES',
           role: 'boss',
-          varType: 'nominal',
+          type: 'interval',
+          subtype: 'count',
           levels: [{}],
           description: true,
           unit: [],
@@ -115,7 +151,8 @@ describe('buildGraph', () => {
       ]),
     ).toEqual([
       'Node "SES": role must be one of exposure, outcome, latent, adjusted, selected, other.',
-      'Node "SES": var_type must be one of categorical, ordinal, continuous, discrete.',
+      'Node "SES": type must be one of quantitative, ordinal, nominal.',
+      'Node "SES": subtype must be one of continuous, discrete.',
       'Node "SES": levels must be a list of text.',
       'Node "SES": description must be text.',
       'Node "SES": unit must be text.',
@@ -127,11 +164,11 @@ describe('buildGraph', () => {
       {
         nodes: [
           node('A', {
-            varType: 'categorical',
+            type: 'nominal',
             levels: 'only',
             description: '   ',
           }),
-          node('B', { varType: 'ordinal', levels: [1, 2, 3], unit: '' }),
+          node('B', { type: 'ordinal', levels: [1, 2, 3], unit: '' }),
         ],
         edges: [{ source: 'A', target: 'B', evidence: 42, note: 7 }],
       },
@@ -204,8 +241,8 @@ describe('buildGraph', () => {
     const result = buildGraph(
       {
         nodes: [
-          node('A', { varType: 'continuous' }),
-          { key: 'B', name: 'B', varType: 'continuous' },
+          node('A', { type: 'quantitative', subtype: 'continuous' }),
+          { key: 'B', name: 'B', type: 'quantitative', subtype: 'continuous' },
         ],
         edges: [{ source: 'A', target: 'B' }],
       },
@@ -226,7 +263,11 @@ describe('buildGraph', () => {
   it('passes cycles, self-edges and misplaced levels through validateGraph', () => {
     const errors = messages(
       [
-        node('A', { varType: 'continuous', levels: ['x'] }),
+        node('A', {
+          type: 'quantitative',
+          subtype: 'continuous',
+          levels: ['x'],
+        }),
         node('B'),
         node('C'),
       ],
@@ -237,7 +278,7 @@ describe('buildGraph', () => {
       ],
     )
     expect(errors).toContain(
-      'Node "A" has levels, but only categorical and ordinal variables can have levels.',
+      'Node "A" has levels, but only ordinal and nominal variables can have levels.',
     )
     expect(errors.some((m) => m.includes('cycle'))).toBe(true)
     expect(errors.some((m) => m.includes('itself'))).toBe(true)

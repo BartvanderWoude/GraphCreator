@@ -44,9 +44,9 @@ const edgePairs = (g: Graph) => {
 const EXAMPLE = `digraph "Smoking and birth weight" {
   node [shape=circle, style=filled, fontname="Helvetica"]
   edge [color="#64748b"]
-  Maternal_smoking [label="Maternal smoking", gc_role="exposure", gc_var_type="categorical", gc_levels="never;former;current", gc_description="Self-reported during pregnancy", pos="36,-36!", fillcolor="#e3f1e8", color="#4a946a", fontcolor="#24563a"]
-  Birth_weight [label="Birth weight", gc_role="outcome", gc_var_type="continuous", gc_unit="g", pos="261,-36!", fillcolor="#e2eaf8", color="#5b83cf", fontcolor="#23407a"]
-  SES [gc_var_type="ordinal", gc_levels="low;mid;high", pos="148.5,54!", fillcolor="#ffffff", color="#7d8a9c", fontcolor="#0f172a"]
+  Maternal_smoking [label="Maternal smoking", gc_role="exposure", gc_type="nominal", gc_levels="never;former;current", gc_description="Self-reported during pregnancy", pos="36,-36!", fillcolor="#e3f1e8", color="#4a946a", fontcolor="#24563a"]
+  Birth_weight [label="Birth weight", gc_role="outcome", gc_type="quantitative", gc_subtype="continuous", gc_unit="g", pos="261,-36!", fillcolor="#e2eaf8", color="#5b83cf", fontcolor="#23407a"]
+  SES [gc_type="ordinal", gc_levels="low;mid;high", pos="148.5,54!", fillcolor="#ffffff", color="#7d8a9c", fontcolor="#0f172a"]
   Genetic_factors [label="Genetic factors", gc_role="latent", pos="148.5,-126!", fillcolor="#f3f4f6", color="#80868f", fontcolor="#374151"]
   SES -> Maternal_smoking [gc_evidence="PMID:123;doi:10.1000/xyz", gc_note="Well established"]
   Maternal_smoking -> Birth_weight
@@ -249,22 +249,50 @@ name"
   it('reads the gc_* metadata, decoding lists', () => {
     const result = ok(
       parseDot(`digraph {
-  A [gc_role="outcome", gc_var_type="categorical", gc_levels="a\\\\;b;c", gc_description="d"]
-  B [gc_var_type=continuous, gc_unit=kg]
+  A [gc_role="outcome", gc_type="nominal", gc_levels="a\\\\;b;c", gc_description="d"]
+  B [gc_type=quantitative, gc_subtype=continuous, gc_unit=kg]
   A -> B -> C [gc_evidence="e1;e2", gc_note="n"]
 }`),
     )
     const [a, b] = result.value.nodes
     expect(a).toMatchObject({
       role: 'outcome',
-      varType: 'categorical',
+      type: 'nominal',
       levels: ['a;b', 'c'],
       description: 'd',
     })
-    expect(b).toMatchObject({ varType: 'continuous', unit: 'kg' })
+    expect(b).toMatchObject({
+      type: 'quantitative',
+      subtype: 'continuous',
+      unit: 'kg',
+    })
     for (const edge of result.value.edges) {
       expect(edge).toMatchObject({ evidence: ['e1', 'e2'], note: 'n' })
     }
+  })
+
+  it('reads the old gc_var_type key of files exported before format 0.2', () => {
+    const result = ok(
+      parseDot(`digraph {
+  A [gc_var_type="categorical", gc_levels="no;yes"]
+  B [gc_var_type=ordinal, gc_levels="lo;hi"]
+  C [gc_var_type=continuous]
+  D [gc_var_type="discrete"]
+  E [gc_var_type="discrete", gc_type="nominal", gc_levels="no;yes"]
+}`),
+    )
+    expect(result.value.nodes.map((n) => [n.name, n.type, n.subtype])).toEqual([
+      ['A', 'nominal', undefined],
+      ['B', 'ordinal', undefined],
+      ['C', 'quantitative', 'continuous'],
+      ['D', 'quantitative', 'discrete'],
+      ['E', 'nominal', undefined],
+    ])
+    expect(
+      errors(parseDot('digraph { A [gc_var_type="number"] }')).map(
+        (e) => e.message,
+      ),
+    ).toEqual(['Node "A": type must be one of quantitative, ordinal, nominal.'])
   })
 
   it('converts pos from points with y up to the top-left in px', () => {
@@ -327,7 +355,7 @@ name"
   it('reports buildGraph errors with the line', () => {
     const errs = errors(
       parseDot(
-        'digraph {\n A [gc_role="boss"]\n B [gc_var_type=continuous, gc_levels="a"]\n B -> B\n}',
+        'digraph {\n A [gc_role="boss"]\n B [gc_type=quantitative, gc_levels="a"]\n B -> B\n}',
       ),
     )
     expect(errs[0]).toEqual({
@@ -414,7 +442,7 @@ describe('round trip', () => {
       return result.ok
     })
 
-  it('covers the valid YAML and dagitty fixtures', () => {
+  it('covers the valid YAML and DAGitty fixtures', () => {
     expect(valid).toContain('smoking.dag.yaml')
     expect(valid).toContain('quoted-names.dagitty.txt')
     expect(valid).toContain('analysis/m-bias.dagitty.txt')
@@ -443,7 +471,7 @@ describe('round trip', () => {
           name: 'node',
           role: 'exposure',
           pos: { x: 0.3, y: -12.7 },
-          varType: 'ordinal',
+          type: 'ordinal',
           levels: ['a;b', 'c\\d', '"e"'],
         },
         { id: 'n2', name: 'Graph', role: 'outcome', pos: { x: 100.55, y: 3 } },
@@ -453,7 +481,8 @@ describe('round trip', () => {
           name: 'a.b',
           role: 'adjusted',
           pos: { x: 7, y: 7 },
-          varType: 'continuous',
+          type: 'quantitative',
+          subtype: 'continuous',
           unit: 'mg/l "x"',
         },
         {

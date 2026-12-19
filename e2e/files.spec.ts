@@ -73,7 +73,7 @@ async function saveFile(page: Page) {
   return file
 }
 
-async function saveAs(page: Page, item: 'GraphCreator…' | 'dagitty…') {
+async function saveAs(page: Page, item: 'GraphCreator…' | 'DAGitty…') {
   await button(page, 'Save as…').click()
   await page.getByRole('menuitem', { name: item }).click()
 }
@@ -169,7 +169,7 @@ test('Open of an invalid file lists the errors and keeps the graph', async ({
   await expect(circle(page, 'Node 1')).toBeVisible()
 })
 
-test('Open file… recognises a dagitty file', async ({ page }) => {
+test('Open file… recognises a DAGitty file', async ({ page }) => {
   await openFile(page, fixture('confounding.dagitty.txt'))
   await expect(openDialog(page)).toHaveCount(0)
   for (const n of ['A', 'B', 'D', 'E', 'Z']) {
@@ -186,7 +186,7 @@ test('Open file… recognises a dagitty file', async ({ page }) => {
 test('the Open dialog names the formats it reads', async ({ page }) => {
   await button(page, 'Open…').click()
   await expect(openDialog(page)).toContainText(
-    'Paste GraphCreator, dagitty, GML, DOT or networkx JSON code, or open a file. Opening replaces the current graph.',
+    'Paste GraphCreator, DAGitty, GML, DOT or networkx JSON code, or open a file. Opening replaces the current graph.',
   )
 })
 
@@ -199,7 +199,7 @@ test('pasted GraphCreator code opens', async ({ page }) => {
   ).toHaveValue('Smoking and birth weight')
 })
 
-test('pasted dagitty code over an existing graph asks first', async ({
+test('pasted DAGitty code over an existing graph asks first', async ({
   page,
 }) => {
   await addNodeAt(page, 200, 200)
@@ -211,7 +211,7 @@ test('pasted dagitty code over an existing graph asks first', async ({
   await expect(node(page, 'Node 1')).toHaveCount(0)
 })
 
-test('pasted dagitty with bidirected edges shows the error and changes nothing', async ({
+test('pasted DAGitty with bidirected edges shows the error and changes nothing', async ({
   page,
 }) => {
   await pasteAndOpen(page, fixtureText('bidirected.dagitty.txt'))
@@ -243,19 +243,19 @@ test('Save as… GraphCreator shows the YAML and downloads it', async ({
   expect(file.text).toBe(fixtureText('smoking.dag.yaml'))
 })
 
-test('Save as… dagitty shows toDagitty text and downloads it', async ({
+test('Save as… DAGitty shows toDagitty text and downloads it', async ({
   page,
 }) => {
   await openFile(page, fixture('smoking.dag.yaml'))
   await expect(nodes(page)).toHaveCount(4)
 
-  await saveAs(page, 'dagitty…')
-  const dialog = page.getByRole('dialog', { name: 'Save as dagitty' })
+  await saveAs(page, 'DAGitty…')
+  const dialog = page.getByRole('dialog', { name: 'Save as DAGitty' })
   await expect(dialog).toContainText(
-    'Variable types, levels, descriptions, units and evidence are not included in dagitty files.',
+    'Variable types, levels, descriptions, units and evidence are not included in DAGitty files.',
   )
   await expect(
-    dialog.getByRole('textbox', { name: 'dagitty code' }),
+    dialog.getByRole('textbox', { name: 'DAGitty code' }),
   ).toHaveValue(SMOKING_DAGITTY)
 
   const file = await download(page, () =>
@@ -307,8 +307,8 @@ test('the Save as… notes say which formats keep the simulation details', async
       'The GraphCreator file keeps everything: roles, variable types, levels, descriptions, units, evidence, positions and simulation details.',
     ],
     [
-      'dagitty',
-      'Variable types, levels, descriptions, units and evidence are not included in dagitty files. Simulation details are not included either. Save as GraphCreator to keep them.',
+      'DAGitty',
+      'Variable types, levels, descriptions, units and evidence are not included in DAGitty files. Simulation details are not included either. Save as GraphCreator to keep them.',
     ],
     [
       'GML',
@@ -328,12 +328,12 @@ test('the Save as… notes say which formats keep the simulation details', async
     await page.getByRole('menuitem', { name: `${label}…`, exact: true }).click()
     const dialog = page.getByRole('dialog', { name: `Save as ${label}` })
     await expect(dialog).toContainText(note)
-    if (label === 'dagitty') {
+    if (label === 'DAGitty') {
       await dialog
         .getByRole('checkbox', { name: 'Include GraphCreator details' })
         .click()
       await expect(dialog).toContainText(
-        'Variable types, levels, descriptions, units and evidence are added as gc.* attributes. dagitty keeps them but does not use them. Simulation details are not included.',
+        'Variable types, levels, descriptions, units and evidence are added as gc.* attributes. DAGitty keeps them but does not use them. Simulation details are not included.',
       )
     }
     await page.keyboard.press('Escape')

@@ -47,12 +47,14 @@ describe('files lesson', () => {
     const graph = lesson.sample()
     expect(toYaml(graph)).toBe(smokingYaml)
     expect(graph.name).toBe('Smoking and birth weight')
-    expect(graph.nodes.map((n) => [n.name, n.role, n.varType])).toEqual([
-      ['Maternal smoking', 'exposure', 'categorical'],
-      ['Birth weight', 'outcome', 'continuous'],
-      ['SES', 'other', 'ordinal'],
-      ['Genetic factors', 'latent', undefined],
-    ])
+    expect(graph.nodes.map((n) => [n.name, n.role, n.type, n.subtype])).toEqual(
+      [
+        ['Maternal smoking', 'exposure', 'nominal', undefined],
+        ['Birth weight', 'outcome', 'quantitative', 'continuous'],
+        ['SES', 'other', 'ordinal', undefined],
+        ['Genetic factors', 'latent', undefined, undefined],
+      ],
+    )
     const name = (id: string) => graph.nodes.find((n) => n.id === id)?.name
     expect(graph.edges.map((e) => [name(e.source), name(e.target)])).toEqual([
       ['SES', 'Maternal smoking'],
@@ -90,7 +92,7 @@ describe('files lesson', () => {
     expect(after({ kind: 'code-downloaded', format: 'dagitty' })).toBe(false)
   })
 
-  it('step 3 needs a dagitty copy or download', () => {
+  it('step 3 needs a DAGitty copy or download', () => {
     const start = startOf(3)
     const after = (e: LessonEvent) => done(3, withEvent(start, e))
     expect(after({ kind: 'code-downloaded', format: 'dagitty' })).toBe(true)

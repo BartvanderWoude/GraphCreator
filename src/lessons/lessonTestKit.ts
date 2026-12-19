@@ -123,7 +123,7 @@ export function expectStepsAsInDoc(lesson: Lesson): void {
 
 export function expectPracticeGraphAsInDoc(lesson: Lesson): void {
   const yaml = practiceYaml(lesson.id)
-  expect(yaml).toMatch(/^schema: graphcreator\/0\.1\n/)
+  expect(yaml).toMatch(/^schema: graphcreator\/0\.2\n/)
   const sample = lesson.sample()
   expect(sample).toEqual(practiceGraph(yaml!))
   expect(lesson.sample()).not.toBe(sample)

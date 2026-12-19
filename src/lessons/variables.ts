@@ -1,8 +1,8 @@
-import type { VarType } from '@/model/schema'
+import type { NodeType, Subtype } from '@/model/schema'
 import { nodeNamed, practiceGraph, roleIs } from './helpers'
 import type { Lesson, LessonContext } from './types'
 
-const PRACTICE = `schema: graphcreator/0.1
+const PRACTICE = `schema: graphcreator/0.2
 name: Smoking and birth weight
 nodes:
   - { name: Maternal smoking, pos: [0, 0] }
@@ -16,8 +16,16 @@ edges:
   - { from: Genetic factors, to: Birth weight }
 `
 
-function typeIs(ctx: LessonContext, name: string, type: VarType): boolean {
-  return nodeNamed(ctx.graph, name)?.varType === type
+function typeIs(ctx: LessonContext, name: string, type: NodeType): boolean {
+  return nodeNamed(ctx.graph, name)?.type === type
+}
+
+function subtypeIs(
+  ctx: LessonContext,
+  name: string,
+  subtype: Subtype,
+): boolean {
+  return nodeNamed(ctx.graph, name)?.subtype === subtype
 }
 
 function unitIs(ctx: LessonContext, name: string, unit: string): boolean {
@@ -75,20 +83,27 @@ export const variablesLesson: Lesson = {
     },
     {
       title: 'Variable types',
-      body: 'The type says how a variable is measured, and the small warning dot marks variables without one. Birth weight is measured in grams, so it is continuous.',
-      task: 'Set the type of Birth weight to Continuous and its unit to g.',
+      body: 'The type says how a variable is measured, as the medical standard LOINC describes it, and a small warning dot marks variables without one. Quantitative means a measured number, ordinal means ordered categories, and nominal means categories without an order. Birth weight is a number measured in grams, so it is quantitative.',
+      task: 'Set the type of Birth weight to Quantitative and its unit to g.',
       check: (ctx) =>
-        typeIs(ctx, 'Birth weight', 'continuous') &&
+        typeIs(ctx, 'Birth weight', 'quantitative') &&
         unitIs(ctx, 'Birth weight', 'g'),
     },
     {
       title: 'Levels',
-      body: 'Categorical and ordinal variables take a fixed set of values, called levels. For an ordinal variable, list the levels from lowest to highest.',
+      body: 'Ordinal and nominal variables take a fixed set of values, called levels. For an ordinal variable, list the levels from lowest to highest.',
       task: 'Make SES ordinal with the levels low, mid and high.',
       check: (ctx) =>
         typeIs(ctx, 'SES', 'ordinal') &&
         levelsAre(ctx, 'SES', ['low', 'mid', 'high']),
       pointer: [{ node: 'SES', label: 'Ordinal' }],
+    },
+    {
+      title: 'Subtype',
+      body: 'A quantitative variable can also have a subtype, which tells a simulator what numbers to generate. Continuous means any value, such as a weight; discrete means whole numbers, such as a count of visits. LOINC does not make this distinction, so the subtype is an optional simulation detail.',
+      task: 'Give Birth weight the subtype Continuous in its Simulation section.',
+      check: (ctx) => subtypeIs(ctx, 'Birth weight', 'continuous'),
+      pointer: [{ node: 'Birth weight', label: 'Any value' }],
     },
     {
       title: 'Descriptions',
@@ -98,7 +113,7 @@ export const variablesLesson: Lesson = {
     },
     {
       title: 'Done',
-      body: 'Roles, types, levels, units and descriptions are all kept in the GraphCreator file. Your own graph comes back when you finish.',
+      body: 'Roles, types, subtypes, levels, units and descriptions are all kept in the GraphCreator file. Your own graph comes back when you finish.',
     },
   ],
 }

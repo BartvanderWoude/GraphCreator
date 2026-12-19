@@ -27,12 +27,12 @@ const SWITCHES = [
 
 type Key = (typeof SWITCHES)[number][0]
 
-const DISPLAY_GRAPH = `schema: graphcreator/0.1
+const DISPLAY_GRAPH = `schema: graphcreator/0.2
 name: Display options
 nodes:
   - name: Smoking
     role: exposure
-    var_type: categorical
+    type: nominal
     levels: ["no", "yes"]
     pos: [0, 0]
   - name: Stress
@@ -41,7 +41,8 @@ nodes:
     pos: [0, 240]
   - name: Weight
     role: outcome
-    var_type: continuous
+    type: quantitative
+    subtype: continuous
     form: linear
     pos: [320, 120]
 edges:
@@ -190,14 +191,14 @@ test('each switch changes the canvas', async ({ page }) => {
   await expect(page.locator('.gc-type-mark')).toHaveCount(2)
   await expect(
     node(page, 'Smoking').getByRole('img', {
-      name: 'Variable type: Categorical',
-    }),
-  ).toHaveText('C')
-  await expect(
-    node(page, 'Weight').getByRole('img', {
-      name: 'Variable type: Continuous',
+      name: 'Variable type: Nominal',
     }),
   ).toHaveText('N')
+  await expect(
+    node(page, 'Weight').getByRole('img', {
+      name: 'Variable type: Quantitative',
+    }),
+  ).toHaveText('Q')
   await expect(node(page, 'Stress').locator('.gc-type-mark')).toHaveCount(0)
 
   await switchOn(page, 'dashedLatent')
@@ -290,14 +291,14 @@ test('the switches work on a locked graph and leave the graph alone', async ({
   await switchOn(page, 'types')
   await expect(
     node(page, 'Maternal smoking').getByRole('img', {
-      name: 'Variable type: Categorical',
-    }),
-  ).toHaveText('C')
-  await expect(
-    node(page, 'Birth weight').getByRole('img', {
-      name: 'Variable type: Continuous',
+      name: 'Variable type: Nominal',
     }),
   ).toHaveText('N')
+  await expect(
+    node(page, 'Birth weight').getByRole('img', {
+      name: 'Variable type: Quantitative',
+    }),
+  ).toHaveText('Q')
   await switchOn(page, 'signColors')
   await expect(
     lines(page).and(page.locator('[data-tone="neutral"]')),
@@ -319,13 +320,14 @@ test('an exported SVG follows the switches and lists them in the legend', async 
   expect(plain).not.toContain('#b91c1c')
   expect(plain).not.toContain('stroke-dasharray')
   expect(plain).not.toContain('>+</text>')
-  expect(plain).not.toContain('>C</text>')
+  expect(plain).not.toContain('>N</text>')
+  expect(plain).not.toContain('>Q</text>')
   expect(plain).not.toContain('stroke-width="4.5"')
   for (const label of [
     'Positive effect',
     'Large effect',
     'Linear',
-    'Categorical',
+    'Nominal',
   ]) {
     expect(plain).not.toContain(`>${label}</text>`)
   }
@@ -338,7 +340,7 @@ test('an exported SVG follows the switches and lists them in the legend', async 
   expect(svg.match(/>\+<\/text>/g)).toHaveLength(1)
   expect(svg.match(/>−<\/text>/g)).toHaveLength(1)
   expect(svg.match(/stroke-dasharray="5 3"/g)).toHaveLength(1)
-  expect(svg.match(/>C<\/text>/g)).toHaveLength(1)
+  expect(svg.match(/>Q<\/text>/g)).toHaveLength(1)
   expect(svg.match(/>N<\/text>/g)).toHaveLength(1)
   expect(svg.match(/stroke-linecap="round"/g)).toHaveLength(2)
   expect(svg).not.toContain('Positive effect')
@@ -351,8 +353,8 @@ test('an exported SVG follows the switches and lists them in the legend', async 
     'No strength',
     'Linear',
     'Smooth',
-    'Categorical',
-    'Continuous',
+    'Quantitative',
+    'Nominal',
   ]
   const at = rows.map((label) => withLegend.indexOf(`>${label}</text>`))
   for (const i of at) expect(i).toBeGreaterThan(0)
@@ -366,6 +368,6 @@ test('an exported SVG follows the switches and lists them in the legend', async 
   expect(fewer).toContain('>Positive effect</text>')
   expect(fewer).toContain('>Linear</text>')
   expect(fewer).not.toContain('>Large effect</text>')
-  expect(fewer).not.toContain('>Categorical</text>')
+  expect(fewer).not.toContain('>Nominal</text>')
   expect(fewer).not.toContain('stroke-width="4.5"')
 })

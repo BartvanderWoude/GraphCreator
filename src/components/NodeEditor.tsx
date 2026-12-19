@@ -1,11 +1,13 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { LockIcon, Trash2Icon } from 'lucide-react'
 import { cn } from 'cn'
+import { CodesSection } from '@/components/CodesSection'
 import { InfoTip } from '@/components/InfoTip'
 import { ListEditor } from '@/components/ListEditor'
 import { RolePicker } from '@/components/RolePicker'
 import { SharesEditor } from '@/components/SharesEditor'
 import { SimulationSection } from '@/components/SimulationSection'
+import { UnitField } from '@/components/UnitField'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -22,16 +24,19 @@ import {
   FORM_DESCRIPTIONS,
   FORM_LABELS,
   GRAPH_LOCK,
-  VAR_TYPE_LABELS,
+  SUBTYPE_LABELS,
+  TYPE_LABELS,
 } from '@/lib/copy'
 import type { GNode } from '@/model/graph'
 import {
   FORMS,
   isLeveledType,
-  isNumericType,
-  VAR_TYPES,
+  isQuantitative,
+  NODE_TYPES,
+  SUBTYPES,
   type Form,
-  type VarType,
+  type NodeType,
+  type Subtype,
 } from '@/model/schema'
 import { equalShares, hasSimulationDetails } from '@/model/simulation'
 import { useGraphStore } from '@/store/graphStore'
@@ -39,6 +44,7 @@ import { useUiStore } from '@/store/uiStore'
 
 const UNTYPED = 'untyped'
 const NO_FORM = 'none'
+const NO_SUBTYPE = 'none'
 const READ_ONLY = 'cursor-default bg-input/50 dark:bg-input/80'
 
 export function NodeEditor({ node }: { node: GNode }) {
@@ -150,19 +156,21 @@ export function NodeEditor({ node }: { node: GNode }) {
         />
       </div>
 
+      <CodesSection node={node} />
+
       <div className="flex flex-col gap-2">
         <FieldLabel
           htmlFor={`${id}-type`}
           label="Type"
           tipLabel="Variable type"
-          tip={FIELD_TIPS.varType}
+          tip={FIELD_TIPS.type}
         />
         <Select
-          value={node.varType ?? UNTYPED}
+          value={node.type ?? UNTYPED}
           disabled={locked}
           onValueChange={(value) =>
             updateNode(node.id, {
-              varType: value === UNTYPED ? undefined : (value as VarType),
+              type: value === UNTYPED ? undefined : (value as NodeType),
             })
           }
         >
@@ -171,16 +179,16 @@ export function NodeEditor({ node }: { node: GNode }) {
           </SelectTrigger>
           <SelectContent>
             <SelectItem value={UNTYPED}>—</SelectItem>
-            {VAR_TYPES.map((t) => (
+            {NODE_TYPES.map((t) => (
               <SelectItem key={t} value={t}>
-                {VAR_TYPE_LABELS[t]}
+                {TYPE_LABELS[t]}
               </SelectItem>
             ))}
           </SelectContent>
         </Select>
       </div>
 
-      {isLeveledType(node.varType) && (
+      {isLeveledType(node.type) && (
         <div
           role="group"
           aria-labelledby={`${id}-levels`}
@@ -195,7 +203,7 @@ export function NodeEditor({ node }: { node: GNode }) {
             </span>
             <InfoTip label="Levels" text={FIELD_TIPS.levels} />
           </div>
-          {node.varType === 'ordinal' && (
+          {node.type === 'ordinal' && (
             <p className="text-[13px] leading-[1.4] text-muted-foreground">
               Order matters: lowest first.
             </p>
@@ -210,12 +218,12 @@ export function NodeEditor({ node }: { node: GNode }) {
         </div>
       )}
 
-      {isNumericType(node.varType) && (
+      {isQuantitative(node.type) && (
         <UnitField
           id={`${id}-unit`}
-          unit={node.unit}
+          node={node}
           readOnly={locked}
-          onCommit={(unit) => updateNode(node.id, { unit })}
+          onCommit={(patch) => updateNode(node.id, patch)}
         />
       )}
 
@@ -300,43 +308,6 @@ function FieldLabel({
   )
 }
 
-function UnitField({
-  id,
-  unit,
-  readOnly,
-  onCommit,
-}: {
-  id: string
-  unit: string | undefined
-  readOnly: boolean
-  onCommit(unit: string): void
-}) {
-  const [draft, setDraft] = useState(unit ?? '')
-  const commit = () => {
-    if (draft !== (unit ?? '')) onCommit(draft)
-  }
-  return (
-    <div className="flex flex-col gap-2">
-      <FieldLabel htmlFor={id} label="Unit" tip={FIELD_TIPS.unit} />
-      <Input
-        id={id}
-        className={cn('rounded-md', readOnly && READ_ONLY)}
-        value={draft}
-        readOnly={readOnly}
-        placeholder="e.g. g, years"
-        onChange={(e) => setDraft(e.target.value)}
-        onBlur={commit}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter') {
-            e.preventDefault()
-            commit()
-          }
-        }}
-      />
-    </div>
-  )
-}
-
 function NodeSimulation({
   id,
   node,
@@ -352,11 +323,12 @@ function NodeSimulation({
   )
   const levels = node.levels ?? []
   const showShares =
-    isLeveledType(node.varType) &&
+    isLeveledType(node.type) &&
     (levels.length >= 2 || (node.shares !== undefined && levels.length > 0))
   const showForm = hasCauses || node.form !== undefined
+  const showSubtype = isQuantitative(node.type)
 
-  if (!showShares && !showForm) {
+  if (!showSubtype && !showShares && !showForm) {
     return (
       <p className="text-[13px] leading-[1.4] text-muted-foreground">
         Add causes or levels to describe how to simulate this variable.
@@ -366,6 +338,15 @@ function NodeSimulation({
 
   return (
     <>
+      {showSubtype && (
+        <SubtypeField
+          id={`${id}-subtype`}
+          subtype={node.subtype}
+          disabled={disabled}
+          onChange={(subtype) => updateNode(node.id, { subtype })}
+        />
+      )}
+
       {showShares && (
         <div
           role="group"
@@ -431,6 +412,43 @@ function NodeSimulation({
         />
       )}
     </>
+  )
+}
+
+function SubtypeField({
+  id,
+  subtype,
+  disabled,
+  onChange,
+}: {
+  id: string
+  subtype: Subtype | undefined
+  disabled: boolean
+  onChange(subtype: Subtype | undefined): void
+}) {
+  return (
+    <div className="flex flex-col gap-2">
+      <FieldLabel htmlFor={id} label="Subtype" tip={FIELD_TIPS.subtype} />
+      <Select
+        value={subtype ?? NO_SUBTYPE}
+        disabled={disabled}
+        onValueChange={(value) =>
+          onChange(value === NO_SUBTYPE ? undefined : (value as Subtype))
+        }
+      >
+        <SelectTrigger id={id} className="w-full rounded-md">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value={NO_SUBTYPE}>Not set</SelectItem>
+          {SUBTYPES.map((s) => (
+            <SelectItem key={s} value={s}>
+              {SUBTYPE_LABELS[s]}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
   )
 }
 

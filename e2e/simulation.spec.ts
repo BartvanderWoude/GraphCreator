@@ -25,21 +25,23 @@ const SIMULATION = path.join(
 )
 const SIMULATION_TEXT = readFileSync(SIMULATION, 'utf8')
 
-const SIGNS_YAML = `schema: graphcreator/0.1
+const SIGNS_YAML = `schema: graphcreator/0.2
 name: Signs
 nodes:
   - name: A
-    var_type: continuous
+    type: quantitative
+    subtype: continuous
     pos: [200, 150]
   - name: B
-    var_type: continuous
+    type: quantitative
+    subtype: continuous
     pos: [520, 150]
   - name: C
-    var_type: categorical
+    type: nominal
     levels: [x, y, z]
     pos: [200, 390]
   - name: D
-    var_type: categorical
+    type: nominal
     levels: [p, q, r]
     pos: [520, 390]
 edges:
@@ -51,18 +53,19 @@ edges:
     to: D
 `
 
-const CAUSES_YAML = `schema: graphcreator/0.1
+const CAUSES_YAML = `schema: graphcreator/0.2
 name: Causes
 nodes:
   - name: Diet
-    var_type: categorical
+    type: nominal
     levels: [A, B, C]
     pos: [200, 150]
   - name: Body weight
-    var_type: continuous
+    type: quantitative
+    subtype: continuous
     pos: [520, 150]
   - name: Diabetes
-    var_type: categorical
+    type: nominal
     levels: ["no", "yes"]
     pos: [200, 390]
 edges:
@@ -144,7 +147,7 @@ async function saveText(page: Page): Promise<string> {
 }
 
 async function choose(page: Page, name: string, option: string) {
-  await panel(page).getByRole('combobox', { name }).click()
+  await panel(page).getByRole('combobox', { name, exact: true }).click()
   await page.getByRole('option', { name: option, exact: true }).click()
 }
 
@@ -230,11 +233,70 @@ test('the Simulation section is closed by default, marks set details and stays o
   ).toHaveText('Medium')
 })
 
+test('a quantitative node has a Subtype that is saved, marks the section, is undone in one step and goes with the type', async ({
+  page,
+}) => {
+  const undo = rail(page).getByRole('button', { name: 'Undo', exact: true })
+  const subtype = panel(page).getByRole('combobox', {
+    name: 'Subtype',
+    exact: true,
+  })
+  await addNodeAt(page, 200, 200)
+  await openSection(page)
+  await expect(panel(page)).toContainText(
+    'Add causes or levels to describe how to simulate this variable.',
+  )
+  await expect(subtype).toHaveCount(0)
+
+  await choose(page, 'Type', 'Quantitative')
+  await expect(subtype).toHaveText('Not set')
+  await expect(panel(page)).not.toContainText(
+    'Add causes or levels to describe how to simulate this variable.',
+  )
+  await expect(
+    panel(page).getByRole('button', { name: 'About subtype' }),
+  ).toBeVisible()
+
+  await subtype.click()
+  await expect(page.getByRole('option')).toHaveText([
+    'Not set',
+    'Continuous',
+    'Discrete',
+  ])
+  await page.getByRole('option', { name: 'Discrete', exact: true }).click()
+  await expect(subtype).toHaveText('Discrete')
+  await expect
+    .poll(() => stored(page))
+    .toContain('    type: quantitative\n    subtype: discrete\n')
+  expect(await saveText(page)).toContain(
+    '    type: quantitative\n    subtype: discrete\n',
+  )
+
+  await trigger(page).click()
+  await expect(trigger(page)).toHaveAttribute('aria-expanded', 'false')
+  await expect(trigger(page)).toHaveAccessibleName('Simulation set')
+
+  await undo.click()
+  await expect.poll(() => stored(page)).not.toContain('subtype:')
+  await expect.poll(() => stored(page)).toContain('type: quantitative')
+  await expect(trigger(page)).toHaveAccessibleName('Simulation')
+  await rail(page).getByRole('button', { name: 'Redo', exact: true }).click()
+  await expect.poll(() => stored(page)).toContain('subtype: discrete')
+  await expect(trigger(page)).toHaveAccessibleName('Simulation set')
+
+  await choose(page, 'Type', 'Ordinal')
+  await expect.poll(() => stored(page)).not.toContain('subtype:')
+  await expect.poll(() => stored(page)).toContain('type: ordinal')
+  await expect(trigger(page)).toHaveAccessibleName('Simulation')
+  await openSection(page)
+  await expect(subtype).toHaveCount(0)
+})
+
 test('Add shares gives equal shares, a share edit updates the total, and the file has them', async ({
   page,
 }) => {
   await addNodeAt(page, 200, 200)
-  await choose(page, 'Type', 'Categorical')
+  await choose(page, 'Type', 'Nominal')
   await openSection(page)
   await expect(panel(page)).toContainText(
     'Add causes or levels to describe how to simulate this variable.',
@@ -414,7 +476,7 @@ test('a single sign shows +, per-level signs show ±, and two nominal ends have 
 
   await selectEdge(page, 'C', 'D')
   await expect(panel(page)).toContainText(
-    'A sign is not available, because both variables are categorical with more than two levels.',
+    'A sign is not available, because both variables are nominal with more than two levels.',
   )
   await expect(panel(page).getByRole('radiogroup')).toHaveCount(0)
   await expect(
@@ -439,7 +501,7 @@ test('a sign that no longer fits shows Clear sign, and its warning selects the e
   await circle(page, 'C').click()
   await choose(page, 'Type', 'Ordinal')
   const warning =
-    'The edge from "A" to "C" has a sign per level, but neither "A" nor "C" is categorical with more than two levels. Give one sign instead.'
+    'The edge from "A" to "C" has a sign per level, but neither "A" nor "C" is nominal with more than two levels. Give one sign instead.'
   await clickEmptyCanvas(page)
   await topBar(page).getByRole('button', { name: '1 warning' }).click()
   const dialog = page.getByRole('dialog', { name: 'Warnings' })
@@ -466,7 +528,7 @@ test('a sign that no longer fits shows Clear sign, and its warning selects the e
   await expect.poll(() => stored(page)).not.toContain('sign:')
 })
 
-test('a categorical cause gets a sign per level, the first included', async ({
+test('a nominal cause gets a sign per level, the first included', async ({
   page,
 }) => {
   await pasteAndOpen(page, CAUSES_YAML)

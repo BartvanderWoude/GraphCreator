@@ -1,14 +1,14 @@
 import { adjustedIs, edgeNamed, practiceGraph, roleIs } from './helpers'
 import type { Lesson, LessonContext } from './types'
 
-const YAML = `schema: graphcreator/0.1
+const YAML = `schema: graphcreator/0.2
 name: An unmeasured confounder
 nodes:
-  - { name: Maternal smoking, role: exposure, var_type: categorical, levels: [no, yes], pos: [0, 0] }
-  - { name: Birth weight, role: outcome, var_type: continuous, unit: g, pos: [300, 0] }
-  - { name: SES, var_type: ordinal, levels: [low, mid, high], pos: [0, -180] }
-  - { name: Diet, var_type: ordinal, levels: [poor, fair, good], pos: [300, -180] }
-  - { name: Genetic factors, role: latent, var_type: continuous, pos: [300, 160] }
+  - { name: Maternal smoking, role: exposure, type: nominal, levels: [no, yes], pos: [0, 0] }
+  - { name: Birth weight, role: outcome, type: quantitative, subtype: continuous, unit: g, pos: [300, 0] }
+  - { name: SES, type: ordinal, levels: [low, mid, high], pos: [0, -180] }
+  - { name: Diet, type: ordinal, levels: [poor, fair, good], pos: [300, -180] }
+  - { name: Genetic factors, role: latent, type: quantitative, subtype: continuous, pos: [300, 160] }
 edges:
   - { from: SES, to: Maternal smoking }
   - { from: SES, to: Diet }

@@ -190,7 +190,7 @@ function load(text: string): { graph: Graph; id: (name: string) => string } {
 }
 
 describe('dagitty-R reference', () => {
-  it('records the dagitty version and covers every gallery file', () => {
+  it('records the DAGitty version and covers every gallery file', () => {
     expect(reference.dagitty).toMatch(/^\d+\.\d+/)
     expect(galleryFiles).toHaveLength(14)
     expect(Object.keys(reference.graphs).sort()).toEqual(

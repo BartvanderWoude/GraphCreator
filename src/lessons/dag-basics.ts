@@ -1,13 +1,13 @@
 import { practiceGraph } from './helpers'
 import type { Lesson } from './types'
 
-const PRACTICE = `schema: graphcreator/0.1
+const PRACTICE = `schema: graphcreator/0.2
 name: Smoking and birth weight
 nodes:
-  - { name: Maternal smoking, role: exposure, var_type: categorical, levels: [no, yes], pos: [0, 0] }
-  - { name: Birth weight, role: outcome, var_type: continuous, unit: g, pos: [300, 0] }
-  - { name: SES, var_type: ordinal, levels: [low, mid, high], pos: [150, -140] }
-  - { name: Gestational age, var_type: continuous, unit: weeks, pos: [150, 140] }
+  - { name: Maternal smoking, role: exposure, type: nominal, levels: [no, yes], pos: [0, 0] }
+  - { name: Birth weight, role: outcome, type: quantitative, subtype: continuous, unit: g, pos: [300, 0] }
+  - { name: SES, type: ordinal, levels: [low, mid, high], pos: [150, -140] }
+  - { name: Gestational age, type: quantitative, subtype: continuous, unit: weeks, pos: [150, 140] }
 edges:
   - { from: SES, to: Maternal smoking }
   - { from: SES, to: Birth weight }

@@ -73,7 +73,8 @@ export function toDot(graph: Graph): string {
     }
     if (node.name !== id) add('label', node.name)
     if (node.role !== 'other') add('gc_role', node.role)
-    add('gc_var_type', node.varType)
+    add('gc_type', node.type)
+    add('gc_subtype', node.subtype)
     if (node.levels && node.levels.length > 0) {
       add('gc_levels', encodeList(node.levels))
     }
@@ -254,6 +255,8 @@ interface ParsedNode {
   stated: boolean
   label?: Id
   role?: string
+  type?: string
+  subtype?: string
   varType?: string
   levels?: string
   description?: string
@@ -373,6 +376,12 @@ function parseTokens(tokens: Token[]): Parsed {
           break
         case 'gc_role':
           node.role = attr.value
+          break
+        case 'gc_type':
+          node.type = attr.value
+          break
+        case 'gc_subtype':
+          node.subtype = attr.value
           break
         case 'gc_var_type':
           node.varType = attr.value
@@ -539,6 +548,8 @@ export function parseDot(text: string): Result<Graph> {
       line: p.line,
     }
     if (p.role !== undefined) node.role = p.role
+    if (p.type !== undefined) node.type = p.type
+    if (p.subtype !== undefined) node.subtype = p.subtype
     if (p.varType !== undefined) node.varType = p.varType
     if (p.levels !== undefined) node.levels = decodeList(p.levels)
     if (p.description !== undefined) node.description = p.description

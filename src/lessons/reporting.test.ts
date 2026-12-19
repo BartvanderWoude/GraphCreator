@@ -45,7 +45,7 @@ describe('reporting lesson', () => {
   it('loads lesson 11’s graph with the roles, evidence, note and latent node of LESSONS.md', () => {
     const base = described(practiceGraph(practiceYaml('adjustment') ?? ''))
     expect(docSection('reporting')).toContain(
-      'Practice graph: the lesson 11 graph with SES and Maternal age `adjusted`, evidence `["PMID:123"]` and note `Well established` on SES → Maternal smoking, and a latent `Genetic factors` (`var_type: continuous`, `pos: [400, 160]`) with an edge to Birth weight.',
+      'Practice graph: the lesson 11 graph with SES and Maternal age `adjusted`, evidence `["PMID:123"]` and note `Well established` on SES → Maternal smoking, and a latent `Genetic factors` (`type: quantitative`, `subtype: continuous`, `pos: [400, 160]`) with an edge to Birth weight.',
     )
     expect(described(sample)).toEqual({
       nodes: [
@@ -57,7 +57,8 @@ describe('reporting lesson', () => {
         {
           name: 'Genetic factors',
           role: 'latent',
-          varType: 'continuous',
+          type: 'quantitative',
+          subtype: 'continuous',
           pos: { x: 400, y: 160 },
         },
       ],

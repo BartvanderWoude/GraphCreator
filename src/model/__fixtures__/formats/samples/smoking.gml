@@ -6,7 +6,7 @@ graph [
     label "Maternal_smoking"
     name "Maternal smoking"
     role "exposure"
-    var_type "categorical"
+    type "nominal"
     levels "never"
     levels "former"
     levels "current"
@@ -21,7 +21,8 @@ graph [
     label "Birth_weight"
     name "Birth weight"
     role "outcome"
-    var_type "continuous"
+    type "quantitative"
+    subtype "continuous"
     unit "g"
     graphics [
       x 348
@@ -32,7 +33,7 @@ graph [
     id 2
     label "SES"
     name "SES"
-    var_type "ordinal"
+    type "ordinal"
     levels "low"
     levels "mid"
     levels "high"

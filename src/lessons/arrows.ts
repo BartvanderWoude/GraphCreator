@@ -1,13 +1,13 @@
 import { edgeNamed, hasEvent, practiceGraph, selectedEdgeIs } from './helpers'
 import type { Lesson, LessonContext } from './types'
 
-const PRACTICE = `schema: graphcreator/0.1
+const PRACTICE = `schema: graphcreator/0.2
 name: Smoking and birth weight
 nodes:
-  - { name: Maternal smoking, role: exposure, var_type: categorical, levels: [never, former, current], pos: [0, 0] }
-  - { name: Birth weight, role: outcome, var_type: continuous, unit: g, pos: [300, 0] }
-  - { name: SES, var_type: ordinal, levels: [low, mid, high], pos: [150, -140] }
-  - { name: Genetic factors, role: latent, var_type: continuous, pos: [150, 140] }
+  - { name: Maternal smoking, role: exposure, type: nominal, levels: [never, former, current], pos: [0, 0] }
+  - { name: Birth weight, role: outcome, type: quantitative, subtype: continuous, unit: g, pos: [300, 0] }
+  - { name: SES, type: ordinal, levels: [low, mid, high], pos: [150, -140] }
+  - { name: Genetic factors, role: latent, type: quantitative, subtype: continuous, pos: [150, 140] }
 edges:
   - { from: SES, to: Maternal smoking }
   - { from: SES, to: Birth weight }
@@ -68,7 +68,7 @@ export const arrowsLesson: Lesson = {
     },
     {
       title: 'Done',
-      body: 'Evidence and notes are kept in the GraphCreator file, and in GML, DOT and networkx JSON. A dagitty file keeps them only when you include GraphCreator details.',
+      body: 'Evidence and notes are kept in the GraphCreator file, and in GML, DOT and networkx JSON. A DAGitty file keeps them only when you include GraphCreator details.',
     },
   ],
 }

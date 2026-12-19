@@ -2,15 +2,15 @@ import type { Graph } from '@/model/graph'
 import { adjustedIs, practiceGraph } from './helpers'
 import type { Lesson } from './types'
 
-export const EXTENDED_EXAMPLE_YAML = `schema: graphcreator/0.1
+export const EXTENDED_EXAMPLE_YAML = `schema: graphcreator/0.2
 name: Smoking and birth weight, extended
 nodes:
-  - { name: Maternal smoking, role: exposure, var_type: categorical, levels: [no, yes], pos: [0, 0] }
-  - { name: Birth weight, role: outcome, var_type: continuous, unit: g, pos: [400, 0] }
-  - { name: SES, var_type: ordinal, levels: [low, mid, high], pos: [100, -180] }
-  - { name: Diet, var_type: ordinal, levels: [poor, fair, good], pos: [300, -180] }
-  - { name: Maternal age, var_type: continuous, unit: years, pos: [200, -70] }
-  - { name: Gestational age, var_type: continuous, unit: weeks, pos: [200, 130] }
+  - { name: Maternal smoking, role: exposure, type: nominal, levels: [no, yes], pos: [0, 0] }
+  - { name: Birth weight, role: outcome, type: quantitative, subtype: continuous, unit: g, pos: [400, 0] }
+  - { name: SES, type: ordinal, levels: [low, mid, high], pos: [100, -180] }
+  - { name: Diet, type: ordinal, levels: [poor, fair, good], pos: [300, -180] }
+  - { name: Maternal age, type: quantitative, subtype: continuous, unit: years, pos: [200, -70] }
+  - { name: Gestational age, type: quantitative, subtype: continuous, unit: weeks, pos: [200, 130] }
 edges:
   - { from: SES, to: Maternal smoking }
   - { from: SES, to: Diet }

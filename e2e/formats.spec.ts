@@ -91,9 +91,9 @@ test('Include GraphCreator details adds the gc.* attributes and is kept after a 
   page,
 }) => {
   await openFile(page, SMOKING)
-  await saveAs(page, 'dagitty…')
-  const dialog = page.getByRole('dialog', { name: 'Save as dagitty' })
-  const code = dialog.getByRole('textbox', { name: 'dagitty code' })
+  await saveAs(page, 'DAGitty…')
+  const dialog = page.getByRole('dialog', { name: 'Save as DAGitty' })
+  const code = dialog.getByRole('textbox', { name: 'DAGitty code' })
   const details = dialog.getByRole('checkbox', {
     name: 'Include GraphCreator details',
   })
@@ -103,15 +103,15 @@ test('Include GraphCreator details adds the gc.* attributes and is kept after a 
   await details.click()
   await expect(code).toHaveValue(sample('smoking.details.dagitty.txt'))
   await expect(dialog).toContainText(
-    'are added as gc.* attributes. dagitty keeps them but does not use them.',
+    'are added as gc.* attributes. DAGitty keeps them but does not use them.',
   )
 
   await expect.poll(() => stored(page)).toContain('Maternal smoking')
   await page.reload()
   await expect(nodes(page)).toHaveCount(4)
-  await saveAs(page, 'dagitty…')
+  await saveAs(page, 'DAGitty…')
   await expect(details).toBeChecked()
-  await expect(code).toHaveValue(/gc\.var_type="ordinal"/)
+  await expect(code).toHaveValue(/gc\.type="ordinal"/)
 })
 
 for (const { label, ext } of FORMATS.slice(0, 3)) {
@@ -128,7 +128,7 @@ for (const { label, ext } of FORMATS.slice(0, 3)) {
     )
     await expect
       .poll(() => stored(page))
-      .toContain('var_type: ordinal\n    levels: [low, mid, high]')
+      .toContain('type: ordinal\n    levels: [low, mid, high]')
     expect(await stored(page)).toContain(
       'evidence: ["PMID:123", "doi:10.1000/xyz"]',
     )

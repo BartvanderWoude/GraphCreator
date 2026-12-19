@@ -169,7 +169,7 @@ test('New and Open… are disabled during the lesson; Save and Save as… work',
   ).toBeVisible()
 
   await button('Save as…').click()
-  for (const item of ['GraphCreator…', 'dagitty…']) {
+  for (const item of ['GraphCreator…', 'DAGitty…']) {
     await expect(
       page.getByRole('menuitem', { name: item }),
     ).not.toHaveAttribute('aria-disabled', 'true')

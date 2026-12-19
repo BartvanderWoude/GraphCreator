@@ -1,4 +1,4 @@
-import type { EdgeSign, Form, Strength, VarType } from '@/model/schema'
+import type { EdgeSign, Form, NodeType, Strength } from '@/model/schema'
 import { signBadge } from '@/model/simulation'
 
 export type DisplayKey =
@@ -47,11 +47,10 @@ export function arrowSizePx(width: number): number {
   return 6 + 2 * width
 }
 
-export const TYPE_LETTERS: Record<VarType, string> = {
-  categorical: 'C',
+export const TYPE_LETTERS: Record<NodeType, string> = {
+  quantitative: 'Q',
   ordinal: 'O',
-  continuous: 'N',
-  discrete: 'D',
+  nominal: 'N',
 }
 
 export type GlyphSegment =

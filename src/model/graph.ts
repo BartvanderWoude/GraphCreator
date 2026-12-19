@@ -2,12 +2,13 @@ import { findPath } from './cycle'
 import type { Result } from './result'
 import {
   isLeveledType,
-  isNumericType,
+  isQuantitative,
   type EdgeSign,
   type Form,
+  type NodeType,
   type Role,
   type Strength,
-  type VarType,
+  type Subtype,
 } from './schema'
 
 export { findCycle, findPath } from './cycle'
@@ -17,14 +18,24 @@ export interface Position {
   y: number
 }
 
+export interface NodeCode {
+  system: string
+  code: string
+  display?: string
+  version?: string
+}
+
 export interface GNode {
   id: string
   name: string
   role: Role
-  varType?: VarType
+  type?: NodeType
+  subtype?: Subtype
   levels?: string[]
   description?: string
+  codes?: NodeCode[]
   unit?: string
+  unitLabel?: string
   shares?: number[]
   form?: Form
   pos: Position
@@ -84,6 +95,18 @@ function optionalText(value: string | undefined): string | undefined {
   return value === undefined || value.trim() === '' ? undefined : value
 }
 
+function cleanCodes(codes: NodeCode[] | undefined): NodeCode[] | undefined {
+  if (codes === undefined || codes.length === 0) return undefined
+  return codes.map((c) => {
+    const code: NodeCode = { system: c.system.trim(), code: c.code.trim() }
+    const display = optionalText(c.display)
+    if (display !== undefined) code.display = display
+    const version = optionalText(c.version)
+    if (version !== undefined) code.version = version
+    return code
+  })
+}
+
 export function addNode(
   graph: Graph,
   init: { pos: Position; name?: string },
@@ -138,17 +161,27 @@ export function updateNode(
         next.description = optionalText(patch.description)
       if ('unit' in patch) next.unit = optionalText(patch.unit)
       if ('levels' in patch && !('shares' in patch)) delete next.shares
-      if (!isLeveledType(next.varType)) {
+      if (!isLeveledType(next.type)) {
         delete next.levels
         delete next.shares
       }
       if (next.levels === undefined) delete next.shares
-      if (!isNumericType(next.varType)) delete next.unit
+      if ('unitLabel' in patch) next.unitLabel = optionalText(patch.unitLabel)
+      if (!isQuantitative(next.type)) {
+        delete next.unit
+        delete next.unitLabel
+        delete next.subtype
+      }
+      if (next.unit === undefined) delete next.unitLabel
+      if ('codes' in patch) next.codes = cleanCodes(patch.codes)
       for (const key of [
-        'varType',
+        'type',
+        'subtype',
         'levels',
         'description',
+        'codes',
         'unit',
+        'unitLabel',
         'shares',
         'form',
       ] as const) {

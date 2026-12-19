@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { DISPLAY_KEYS } from '@/lib/display'
 import { ANALYSIS_KEYS } from '@/store/uiStore'
-import { FORMS, SIGNS, STRENGTHS, VAR_TYPES } from '@/model/schema'
+import { FORMS, NODE_TYPES, SIGNS, STRENGTHS, SUBTYPES } from '@/model/schema'
 import {
   ANALYSIS_TEXT,
   ANALYSIS_TITLES,
+  CODES,
   DISPLAY_LABELS,
   DISPLAY_TIPS,
   DISPLAY_TITLE,
@@ -19,6 +20,8 @@ import {
   GRAPH_LOCK,
   LEGEND_LABELS,
   MARK_LABELS,
+  SUBTYPE_LABELS,
+  TYPE_LABELS,
 } from './copy'
 
 describe('joinNames', () => {
@@ -109,9 +112,11 @@ describe('ANALYSIS_TEXT templates', () => {
 describe('simulation texts (phase 49)', () => {
   const TERMS: Record<keyof typeof FIELD_TIPS, string> = {
     role: 'Role',
-    varType: 'Variable type',
+    type: 'Type',
+    subtype: 'Subtype',
     levels: 'Levels',
     unit: 'Unit',
+    codes: 'Codes',
     evidence: 'Evidence',
     note: 'Note',
     simulation: 'Simulation',
@@ -232,11 +237,37 @@ describe('display texts (spec 4.18)', () => {
       'Functional form: Smooth',
       'Functional form: Threshold',
     ])
-    expect(VAR_TYPES.map((t) => MARK_LABELS.type(t))).toEqual([
-      'Variable type: Categorical',
+    expect(NODE_TYPES.map((t) => MARK_LABELS.type(t))).toEqual([
+      'Variable type: Quantitative',
       'Variable type: Ordinal',
-      'Variable type: Continuous',
-      'Variable type: Discrete',
+      'Variable type: Nominal',
     ])
   })
+
+  it('labels the types and subtypes', () => {
+    expect(NODE_TYPES.map((t) => TYPE_LABELS[t])).toEqual([
+      'Quantitative',
+      'Ordinal',
+      'Nominal',
+    ])
+    expect(SUBTYPES.map((t) => SUBTYPE_LABELS[t])).toEqual([
+      'Continuous',
+      'Discrete',
+    ])
+  })
+})
+
+describe('CODES notes', () => {
+  it.each(['sentNote', 'dialogSentNote'] as const)(
+    'the %s says that LOINC codes may go to HL7',
+    (key) => {
+      expect(CODES[key]).toContain('US National Library of Medicine')
+      expect(CODES[key]).toContain('Do not enter patient data.')
+      expect(
+        CODES[key].endsWith(
+          "LOINC codes may also be sent to HL7's terminology server.",
+        ),
+      ).toBe(true)
+    },
+  )
 })

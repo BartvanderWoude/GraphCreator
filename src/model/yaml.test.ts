@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import type { Graph } from './graph'
 import type { Issue, Result } from './result'
-import { fileSlug, parseYaml, toYaml } from './yaml'
+import { fromVarType } from './schema'
+import { fileSlug, parseYaml, toYaml, upgradeFile } from './yaml'
 
 const fixtures: Record<string, string> = import.meta.glob(
   './__fixtures__/*.dag.yaml',
@@ -40,7 +41,7 @@ describe('parseYaml', () => {
       id: 'n1',
       name: 'Maternal smoking',
       role: 'exposure',
-      varType: 'categorical',
+      type: 'nominal',
       levels: ['never', 'former', 'current'],
       description: 'Self-reported during pregnancy',
       pos: { x: 0, y: 0 },
@@ -76,7 +77,7 @@ describe('parseYaml', () => {
   it('defaults a missing role to other and drops empty optional text', () => {
     const { value: g } = ok(
       parseYaml(
-        'schema: graphcreator/0.1\nname: ""\nnodes:\n  - name: " A "\n    var_type: continuous\n    description: ""\n    pos: [1, 2]\n',
+        'schema: graphcreator/0.2\nname: ""\nnodes:\n  - name: " A "\n    type: quantitative\n    subtype: continuous\n    description: ""\n    pos: [1, 2]\n',
       ),
     )
     expect(g).toEqual({
@@ -85,7 +86,8 @@ describe('parseYaml', () => {
           id: 'n1',
           name: 'A',
           role: 'other',
-          varType: 'continuous',
+          type: 'quantitative',
+          subtype: 'continuous',
           pos: { x: 1, y: 2 },
         },
       ],
@@ -96,7 +98,7 @@ describe('parseYaml', () => {
   it('lays out the graph when a position is missing', () => {
     const r = ok(
       parseYaml(
-        'schema: graphcreator/0.1\nnodes:\n  - name: A\n    var_type: continuous\n    pos: [500, 500]\n  - name: B\n    var_type: continuous\nedges:\n  - from: A\n    to: B\n',
+        'schema: graphcreator/0.2\nnodes:\n  - name: A\n    type: quantitative\n    subtype: continuous\n    pos: [500, 500]\n  - name: B\n    type: quantitative\n    subtype: continuous\nedges:\n  - from: A\n    to: B\n',
       ),
     )
     expect(messages(r.warnings)).toEqual([
@@ -117,7 +119,7 @@ describe('parseYaml', () => {
 
   it('reports YAML syntax errors with a line number', () => {
     const errs = errors(
-      parseYaml('schema: graphcreator/0.1\nnodes: [a, b\nx: y: z\n'),
+      parseYaml('schema: graphcreator/0.2\nnodes: [a, b\nx: y: z\n'),
     )
     expect(errs.length).toBeGreaterThan(0)
     expect(errs[0].message).toMatch(/^The file is not valid YAML: .+\.$/)
@@ -126,7 +128,7 @@ describe('parseYaml', () => {
 
   it('reports duplicate keys as syntax errors', () => {
     const errs = errors(
-      parseYaml('schema: graphcreator/0.1\nname: a\nname: b\n'),
+      parseYaml('schema: graphcreator/0.2\nname: a\nname: b\n'),
     )
     expect(errs[0].line).toBe(3)
   })
@@ -162,8 +164,8 @@ describe('parseYaml', () => {
         },
         {
           message:
-            'Node "SES": var_type must be one of categorical, ordinal, continuous, discrete.',
-          path: 'nodes.0.var_type',
+            'Node "SES": type must be one of quantitative, ordinal, nominal.',
+          path: 'nodes.0.type',
           line: 6,
         },
         {
@@ -185,7 +187,7 @@ describe('parseYaml', () => {
   it('describes type problems in plain words', () => {
     const errs = errors(
       parseYaml(
-        'schema: graphcreator/0.1\nname: 3\nnodes:\n  - name: A\n    levels: [a, 4]\n    pos: [1]\n  - 7\nedges: {}\n',
+        'schema: graphcreator/0.2\nname: 3\nnodes:\n  - name: A\n    levels: [a, 4]\n    pos: [1]\n  - 7\nedges: {}\n',
       ),
     )
     expect(messages(errs)).toEqual(
@@ -212,7 +214,7 @@ describe('parseYaml', () => {
   it('gives the missing name a path and line', () => {
     const missing = errors(parseYaml(fixture('bad-refs.dag.yaml'))).at(-1)!
     expect(missing.path).toBe('edges.0.to')
-    expect(missing.line).toBe(18)
+    expect(missing.line).toBe(20)
   })
 
   it('reports a cycle with its path', () => {
@@ -225,9 +227,9 @@ describe('parseYaml', () => {
     expect(
       messages(errors(parseYaml(fixture('levels-on-continuous.dag.yaml')))),
     ).toEqual([
-      'Node "Birth weight" has levels, but only categorical and ordinal variables can have levels.',
-      'Node "SES" has a unit, but only continuous and discrete variables can have a unit.',
-      'Node "Genetic factors" has levels, but only categorical and ordinal variables can have levels.',
+      'Node "Birth weight" has levels, but only ordinal and nominal variables can have levels.',
+      'Node "SES" has a unit, but only quantitative variables can have a unit.',
+      'Node "Genetic factors" has levels, but only ordinal and nominal variables can have levels.',
     ])
   })
 })
@@ -240,7 +242,7 @@ describe('toYaml', () => {
 
   it('round-trips the minimal file', () => {
     const g = ok(parseYaml(fixture('minimal.dag.yaml'))).value
-    expect(toYaml(g)).toBe('schema: graphcreator/0.1\nnodes: []\nedges: []\n')
+    expect(toYaml(g)).toBe('schema: graphcreator/0.2\nnodes: []\nedges: []\n')
   })
 
   it('omits defaults, rounds positions and quotes awkward strings', () => {
@@ -256,7 +258,8 @@ describe('toYaml', () => {
           id: 'b',
           name: 'Age: years',
           role: 'adjusted',
-          varType: 'discrete',
+          type: 'quantitative',
+          subtype: 'discrete',
           unit: 'years',
           pos: { x: 0, y: 0 },
         },
@@ -266,13 +269,14 @@ describe('toYaml', () => {
     const text = toYaml(g)
     expect(text).toBe(
       [
-        'schema: graphcreator/0.1',
+        'schema: graphcreator/0.2',
         'nodes:',
         '  - name: "1"',
         '    pos: [11, 0]',
         '  - name: "Age: years"',
         '    role: adjusted',
-        '    var_type: discrete',
+        '    type: quantitative',
+        '    subtype: discrete',
         '    unit: years',
         '    pos: [0, 0]',
         'edges:',
@@ -295,7 +299,8 @@ describe('toYaml', () => {
           id: 'n1',
           name: 'A',
           role: 'other',
-          varType: 'continuous',
+          type: 'quantitative',
+          subtype: 'continuous',
           description,
           pos: { x: 0, y: 0 },
         },
@@ -330,7 +335,7 @@ describe('simulation details (spec 4.16)', () => {
       id: 'n1',
       name: 'Diabetes',
       role: 'other',
-      varType: 'categorical',
+      type: 'nominal',
       levels: ['no', 'yes'],
       shares: [0.88, 0.12],
       pos: { x: 0, y: 0 },
@@ -378,7 +383,7 @@ describe('simulation details (spec 4.16)', () => {
   it('reads an empty sign map as no sign', () => {
     const { value: g } = ok(
       parseYaml(
-        'schema: graphcreator/0.1\nnodes:\n  - name: A\n    var_type: continuous\n    pos: [0, 0]\n  - name: B\n    var_type: continuous\n    pos: [1, 0]\nedges:\n  - from: A\n    to: B\n    sign: {}\n',
+        'schema: graphcreator/0.2\nnodes:\n  - name: A\n    type: quantitative\n    subtype: continuous\n    pos: [0, 0]\n  - name: B\n    type: quantitative\n    subtype: continuous\n    pos: [1, 0]\nedges:\n  - from: A\n    to: B\n    sign: {}\n',
       ),
     )
     expect(g.edges[0]).toEqual({
@@ -408,7 +413,7 @@ describe('simulation details (spec 4.16)', () => {
           id: 'a',
           name: 'A',
           role: 'other',
-          varType: 'categorical',
+          type: 'nominal',
           levels: ['O', 'B', 'AB'],
           pos: { x: 0, y: 0 },
         },
@@ -416,7 +421,8 @@ describe('simulation details (spec 4.16)', () => {
           id: 'b',
           name: 'B',
           role: 'other',
-          varType: 'continuous',
+          type: 'quantitative',
+          subtype: 'continuous',
           pos: { x: 0, y: 0 },
         },
       ],
@@ -433,7 +439,7 @@ describe('simulation details (spec 4.16)', () => {
     expect(toYaml(parentLevels)).toContain(
       '    sign: {B: negative, AB: positive}\n',
     )
-    parentLevels.nodes[0].varType = 'ordinal'
+    parentLevels.nodes[0].type = 'ordinal'
     expect(toYaml(parentLevels)).toContain(
       '    sign: {AB: positive, B: negative}\n',
     )
@@ -446,7 +452,7 @@ describe('simulation details (spec 4.16)', () => {
           id: 'a',
           name: 'A',
           role: 'exposure',
-          varType: 'ordinal',
+          type: 'ordinal',
           levels: ['low', 'high'],
           shares: [-0, 1],
           description: 'Text',
@@ -457,7 +463,8 @@ describe('simulation details (spec 4.16)', () => {
           id: 'b',
           name: 'B',
           role: 'other',
-          varType: 'continuous',
+          type: 'quantitative',
+          subtype: 'continuous',
           unit: 'kg',
           form: 'linear',
           pos: { x: 0, y: 0 },
@@ -477,18 +484,19 @@ describe('simulation details (spec 4.16)', () => {
     }
     expect(toYaml(g)).toBe(
       [
-        'schema: graphcreator/0.1',
+        'schema: graphcreator/0.2',
         'nodes:',
         '  - name: A',
         '    role: exposure',
-        '    var_type: ordinal',
+        '    type: ordinal',
         '    levels: [low, high]',
         '    shares: [0, 1]',
         '    description: Text',
         '    form: smooth',
         '    pos: [0, 0]',
         '  - name: B',
-        '    var_type: continuous',
+        '    type: quantitative',
+        '    subtype: continuous',
         '    unit: kg',
         '    form: linear',
         '    pos: [0, 0]',
@@ -505,14 +513,15 @@ describe('simulation details (spec 4.16)', () => {
   })
 
   const base = [
-    'schema: graphcreator/0.1',
+    'schema: graphcreator/0.2',
     'nodes:',
     '  - name: SES',
-    '    var_type: ordinal',
+    '    type: ordinal',
     '    levels: [low, mid, high]',
     '    pos: [0, 0]',
     '  - name: A',
-    '    var_type: continuous',
+    '    type: quantitative',
+    '    subtype: continuous',
     '    pos: [1, 0]',
     'edges:',
     '  - from: SES',
@@ -631,7 +640,7 @@ describe('YAML 1.1 safety', () => {
           id: 'a',
           name: text,
           role: 'other',
-          varType: 'categorical',
+          type: 'nominal',
           levels: [text, 'mid', 'last'],
           description: text,
           pos: { x: 0, y: 0 },
@@ -640,7 +649,8 @@ describe('YAML 1.1 safety', () => {
           id: 'b',
           name: 'Child',
           role: 'other',
-          varType: 'continuous',
+          type: 'quantitative',
+          subtype: 'continuous',
           pos: { x: 0, y: 0 },
         },
       ],
@@ -688,7 +698,8 @@ describe('YAML 1.1 safety', () => {
           id: 'a',
           name: 'A',
           role: 'other',
-          varType: 'continuous',
+          type: 'quantitative',
+          subtype: 'continuous',
           unit: '1:30',
           pos: { x: 0, y: 0 },
         },
@@ -712,7 +723,7 @@ describe('the graph lock (spec 4.17)', () => {
 
   it('reads locked: false as no lock, and writes nothing for it', () => {
     const text =
-      'schema: graphcreator/0.1\nlocked: false\nnodes: []\nedges: []\n'
+      'schema: graphcreator/0.2\nlocked: false\nnodes: []\nedges: []\n'
     const g = ok(parseYaml(text)).value
     expect(g.locked).toBeUndefined()
     expect(toYaml(g)).not.toContain('locked')
@@ -725,8 +736,531 @@ describe('the graph lock (spec 4.17)', () => {
   })
 
   it('refuses a locked value that is not a boolean', () => {
-    const result = parseYaml('schema: graphcreator/0.1\nlocked: yes please\n')
+    const result = parseYaml('schema: graphcreator/0.2\nlocked: yes please\n')
     expect(result.ok).toBe(false)
     expect(result.ok === false && result.errors[0].path).toBe('locked')
+  })
+})
+
+describe('medical codes (codes spec 3.1)', () => {
+  const example = [
+    'schema: graphcreator/0.2',
+    'name: Metformin and HbA1c',
+    'nodes:',
+    '  - name: Age',
+    '    type: quantitative',
+    '    subtype: continuous',
+    '    unit: a',
+    '    unit_label: years',
+    '    pos: [0, 0]',
+    '  - name: Type 2 diabetes',
+    '    type: nominal',
+    '    levels: ["no", "yes"]',
+    '    codes:',
+    '      - {system: snomed, code: "44054006", display: Diabetes mellitus type 2}',
+    '      - {system: icd-10-gm, code: E11}',
+    '    pos: [0, 160]',
+    '  - name: Metformin use',
+    '    role: exposure',
+    '    type: nominal',
+    '    levels: ["no", "yes"]',
+    '    codes:',
+    '      - {system: atc, code: A10BA02, display: Metformin}',
+    '    pos: [300, 0]',
+    '  - name: HbA1c',
+    '    role: outcome',
+    '    type: quantitative',
+    '    subtype: continuous',
+    '    codes:',
+    '      - {system: loinc, code: 4548-4, display: Hemoglobin A1c/Hemoglobin.total in Blood}',
+    '    unit: "%"',
+    '    pos: [300, 160]',
+    'edges:',
+    '  - from: Type 2 diabetes',
+    '    to: Metformin use',
+    '  - from: Metformin use',
+    '    to: HbA1c',
+    '  - from: Age',
+    '    to: HbA1c',
+    '',
+  ].join('\n')
+
+  const file = (...nodeLines: string[]) =>
+    ['schema: graphcreator/0.2', 'nodes:', ...nodeLines, 'edges: []', ''].join(
+      '\n',
+    )
+
+  it('reads the codes and the unit label of the example', () => {
+    const g = ok(parseYaml(example)).value
+    expect(g.nodes[0]).toEqual({
+      id: 'n1',
+      name: 'Age',
+      role: 'other',
+      type: 'quantitative',
+      subtype: 'continuous',
+      unit: 'a',
+      unitLabel: 'years',
+      pos: { x: 0, y: 0 },
+    })
+    expect(g.nodes[1].codes).toEqual([
+      {
+        system: 'snomed',
+        code: '44054006',
+        display: 'Diabetes mellitus type 2',
+      },
+      { system: 'icd-10-gm', code: 'E11' },
+    ])
+    expect(g.nodes[2].codes).toEqual([
+      { system: 'atc', code: 'A10BA02', display: 'Metformin' },
+    ])
+    expect(g.nodes[3].codes).toEqual([
+      {
+        system: 'loinc',
+        code: '4548-4',
+        display: 'Hemoglobin A1c/Hemoglobin.total in Blood',
+      },
+    ])
+    expect(g.nodes[3].unit).toBe('%')
+    expect(g.nodes[3].unitLabel).toBeUndefined()
+    expect(g.nodes[0].codes).toBeUndefined()
+  })
+
+  it('round-trips the example exactly', () => {
+    const out = toYaml(ok(parseYaml(example)).value)
+    expect(out).toBe(example)
+    expect(toYaml(ok(parseYaml(out)).value)).toBe(out)
+  })
+
+  it('writes node keys and code keys in the order of the spec', () => {
+    const g: Graph = {
+      nodes: [
+        {
+          id: 'n1',
+          pos: { x: 0, y: 0 },
+          form: 'linear',
+          unitLabel: 'grams',
+          unit: 'g',
+          codes: [
+            {
+              version: '2.83',
+              display: 'Body weight',
+              code: '29463-7',
+              system: 'loinc',
+            },
+            { code: '27113001', system: 'http://snomed.info/sct' },
+          ],
+          description: 'Measured at intake',
+          type: 'quantitative',
+          subtype: 'continuous',
+          role: 'outcome',
+          name: 'Weight',
+        },
+      ],
+      edges: [],
+    }
+    const out = toYaml(g)
+    expect(out).toBe(
+      [
+        'schema: graphcreator/0.2',
+        'nodes:',
+        '  - name: Weight',
+        '    role: outcome',
+        '    type: quantitative',
+        '    subtype: continuous',
+        '    description: Measured at intake',
+        '    codes:',
+        '      - {system: loinc, code: 29463-7, display: Body weight, version: "2.83"}',
+        '      - {system: http://snomed.info/sct, code: "27113001"}',
+        '    unit: g',
+        '    unit_label: grams',
+        '    form: linear',
+        '    pos: [0, 0]',
+        'edges: []',
+        '',
+      ].join('\n'),
+    )
+    expect(ok(parseYaml(out)).value.nodes[0]).toEqual({
+      id: 'n1',
+      name: 'Weight',
+      role: 'outcome',
+      type: 'quantitative',
+      subtype: 'continuous',
+      description: 'Measured at intake',
+      codes: [
+        {
+          system: 'loinc',
+          code: '29463-7',
+          display: 'Body weight',
+          version: '2.83',
+        },
+        { system: 'http://snomed.info/sct', code: '27113001' },
+      ],
+      unit: 'g',
+      unitLabel: 'grams',
+      form: 'linear',
+      pos: { x: 0, y: 0 },
+    })
+  })
+
+  it('quotes all-digit codes so a YAML 1.1 reader keeps them as text', () => {
+    const g: Graph = {
+      nodes: [
+        {
+          id: 'n1',
+          name: 'A',
+          role: 'other',
+          codes: [
+            { system: 'snomed', code: '44054006' },
+            { system: 'snomed', code: '0123456', display: '1e3' },
+          ],
+          pos: { x: 0, y: 0 },
+        },
+      ],
+      edges: [],
+    }
+    const out = toYaml(g)
+    expect(out).toContain('      - {system: snomed, code: "44054006"}\n')
+    expect(out).toContain(
+      '      - {system: snomed, code: "0123456", display: "1e3"}\n',
+    )
+    expect(ok(parseYaml(out)).value.nodes[0].codes).toEqual(g.nodes[0].codes)
+  })
+
+  it('keeps labels with YAML punctuation intact', () => {
+    const codes = [
+      {
+        system: 'loinc',
+        code: '4548-4',
+        display: 'Ratio: a, b {c} [d] # "e"',
+      },
+    ]
+    const g: Graph = {
+      nodes: [
+        { id: 'n1', name: 'A', role: 'other', codes, pos: { x: 0, y: 0 } },
+      ],
+      edges: [],
+    }
+    const out = toYaml(g)
+    expect(out.split('\n')[4]).toMatch(/^ {6}- \{system: loinc, .*\}$/)
+    expect(ok(parseYaml(out)).value.nodes[0].codes).toEqual(codes)
+  })
+
+  it('trims codes and drops empty optional texts', () => {
+    const g = ok(
+      parseYaml(
+        file(
+          '  - name: A',
+          '    type: quantitative',
+          '    subtype: continuous',
+          '    codes:',
+          '      - {system: " loinc ", code: " 4548-4 ", display: "  ", version: ""}',
+          '    unit: g',
+          '    unit_label: "  "',
+          '    pos: [0, 0]',
+          '  - name: B',
+          '    codes: []',
+          '    pos: [0, 100]',
+        ),
+      ),
+    ).value
+    expect(g.nodes[0].codes).toEqual([{ system: 'loinc', code: '4548-4' }])
+    expect('unitLabel' in g.nodes[0]).toBe(false)
+    expect('codes' in g.nodes[1]).toBe(false)
+    const out = toYaml(g)
+    expect(out).toContain('      - {system: loinc, code: 4548-4}\n')
+    expect(out).not.toContain('display')
+    expect(out).not.toContain('unit_label')
+    expect(out.match(/codes:/g)).toHaveLength(1)
+  })
+
+  it('does not write an empty codes list', () => {
+    const g: Graph = {
+      nodes: [
+        { id: 'n1', name: 'A', role: 'other', codes: [], pos: { x: 0, y: 0 } },
+      ],
+      edges: [],
+    }
+    expect(toYaml(g)).not.toContain('codes')
+  })
+
+  it('writes a file without the new keys byte for byte as before', () => {
+    let count = 0
+    for (const [path, text] of Object.entries(fixtures)) {
+      if (path.endsWith('/minimal.dag.yaml')) continue
+      const result = parseYaml(text)
+      if (!result.ok) continue
+      expect(text, path).not.toMatch(/codes|unit_label/)
+      expect(toYaml(result.value), path).toBe(text)
+      count++
+    }
+    expect(count).toBeGreaterThanOrEqual(3)
+  })
+
+  it('refuses an unknown key inside a code, naming the node', () => {
+    const errs = errors(
+      parseYaml(
+        file(
+          '  - name: HbA1c',
+          '    codes:',
+          '      - {system: loinc, code: 4548-4, label: Hemoglobin A1c}',
+          '    pos: [0, 0]',
+        ),
+      ),
+    )
+    expect(messages(errs)).toEqual([
+      'Node "HbA1c": unknown field "label" in item 1 of codes.',
+    ])
+    expect(errs[0].path).toBe('nodes.0.codes.0.label')
+    expect(errs[0].line).toBe(5)
+  })
+
+  it('describes a malformed code in the existing wording', () => {
+    const errs = errors(
+      parseYaml(
+        file(
+          '  - name: Diabetes',
+          '    codes:',
+          '      - {system: snomed}',
+          '      - {system: snomed, code: 44054006}',
+          '    pos: [0, 0]',
+          '  - name: B',
+          '    codes: E11',
+          '    unit_label: 5',
+          '    pos: [0, 100]',
+        ),
+      ),
+    )
+    expect(messages(errs)).toEqual([
+      'Node "Diabetes": codes.0.code is missing.',
+      'Node "Diabetes": codes.1.code must be text.',
+      'Node "B": codes must be a list.',
+      'Node "B": unit_label must be text.',
+    ])
+  })
+})
+
+describe('format 0.2 and the upgrade of 0.1 files (codes spec 3.8)', () => {
+  const oldFixtures: Record<string, string> = import.meta.glob(
+    './__fixtures__/v0.1/*.dag.yaml',
+    { query: '?raw', import: 'default', eager: true },
+  )
+  const old = (name: string) => oldFixtures[`./__fixtures__/v0.1/${name}`]
+
+  const oldFile = (node: Record<string, unknown>) => ({
+    schema: 'graphcreator/0.1',
+    nodes: [node],
+    edges: [],
+  })
+
+  it.each([
+    ['categorical', { type: 'nominal' }],
+    ['ordinal', { type: 'ordinal' }],
+    ['continuous', { type: 'quantitative', subtype: 'continuous' }],
+    ['discrete', { type: 'quantitative', subtype: 'discrete' }],
+  ])('maps the old type %s', (varType, mapped) => {
+    expect(fromVarType(varType)).toEqual(mapped)
+    expect(
+      upgradeFile(
+        oldFile({
+          name: 'A',
+          role: 'exposure',
+          var_type: varType,
+          pos: [0, 0],
+        }),
+      ),
+    ).toEqual({
+      schema: 'graphcreator/0.2',
+      nodes: [{ name: 'A', role: 'exposure', ...mapped, pos: [0, 0] }],
+      edges: [],
+    })
+  })
+
+  it('puts the new keys where var_type was', () => {
+    const file = upgradeFile(
+      oldFile({ name: 'A', var_type: 'discrete', unit: 'g', pos: [0, 0] }),
+    ) as { nodes: Record<string, unknown>[] }
+    expect(Object.keys(file.nodes[0])).toEqual([
+      'name',
+      'type',
+      'subtype',
+      'unit',
+      'pos',
+    ])
+  })
+
+  it('knows no other old type', () => {
+    for (const value of ['binary', 'quantitative', 'nominal', '', 1, null]) {
+      expect(fromVarType(value)).toBe(null)
+    }
+  })
+
+  it('upgrades a node without var_type and leaves other data alone', () => {
+    expect(upgradeFile(oldFile({ name: 'A' }))).toEqual({
+      schema: 'graphcreator/0.2',
+      nodes: [{ name: 'A' }],
+      edges: [],
+    })
+    const current = { schema: 'graphcreator/0.2', nodes: [{ var_type: 'x' }] }
+    expect(upgradeFile(current)).toBe(current)
+    expect(upgradeFile(null)).toBe(null)
+    expect(upgradeFile(['schema'])).toEqual(['schema'])
+    expect(upgradeFile({ schema: 'graphcreator/0.1', nodes: 'x' })).toEqual({
+      schema: 'graphcreator/0.2',
+      nodes: 'x',
+    })
+  })
+
+  it('reads a 0.1 file with the new types', () => {
+    const { value, warnings } = ok(
+      parseYaml(
+        'schema: graphcreator/0.1\nnodes:\n  - name: A\n    var_type: discrete\n    unit: "1"\n    pos: [0, 0]\n  - name: B\n    var_type: categorical\n    levels: ["no", "yes"]\n    pos: [200, 0]\nedges: []\n',
+      ),
+    )
+    expect(value.nodes.map((n) => [n.name, n.type, n.subtype])).toEqual([
+      ['A', 'quantitative', 'discrete'],
+      ['B', 'nominal', undefined],
+    ])
+    expect(warnings).toEqual([])
+    expect(toYaml(value)).toBe(
+      'schema: graphcreator/0.2\nnodes:\n  - name: A\n    type: quantitative\n    subtype: discrete\n    unit: "1"\n    pos: [0, 0]\n  - name: B\n    type: nominal\n    levels: ["no", "yes"]\n    pos: [200, 0]\nedges: []\n',
+    )
+  })
+
+  it('fails a 0.1 file with an unknown old type as an unknown key', () => {
+    expect(
+      errors(
+        parseYaml(
+          'schema: graphcreator/0.1\nnodes:\n  - name: A\n    var_type: binary\n',
+        ),
+      ),
+    ).toEqual([
+      {
+        message: 'Node "A": unknown field "var_type".',
+        path: 'nodes.0.var_type',
+        line: 4,
+      },
+    ])
+  })
+
+  it('fails a 0.2 file with var_type', () => {
+    expect(
+      errors(
+        parseYaml(
+          'schema: graphcreator/0.2\nnodes:\n  - name: A\n    var_type: continuous\n',
+        ),
+      ),
+    ).toEqual([
+      {
+        message: 'Node "A": unknown field "var_type".',
+        path: 'nodes.0.var_type',
+        line: 4,
+      },
+    ])
+  })
+
+  it('fails a 0.1 file with type or subtype as unknown keys', () => {
+    expect(
+      errors(
+        parseYaml(
+          'schema: graphcreator/0.1\nnodes:\n  - name: A\n    type: quantitative\n  - name: B\n    var_type: continuous\n    subtype: discrete\n',
+        ),
+      ),
+    ).toEqual([
+      {
+        message: 'Node "A": unknown field "type".',
+        path: 'nodes.0.type',
+        line: 4,
+      },
+      {
+        message: 'Node "B": unknown field "subtype".',
+        path: 'nodes.1.subtype',
+        line: 7,
+      },
+    ])
+  })
+
+  it('checks the subtype values', () => {
+    expect(
+      messages(
+        errors(
+          parseYaml(
+            'schema: graphcreator/0.2\nnodes:\n  - name: A\n    type: quantitative\n    subtype: count\n',
+          ),
+        ),
+      ),
+    ).toEqual(['Node "A": subtype must be one of continuous, discrete.'])
+    expect(
+      messages(
+        errors(
+          parseYaml(
+            'schema: graphcreator/0.2\nnodes:\n  - name: A\n    type: ordinal\n    subtype: discrete\n    levels: [a, b]\n',
+          ),
+        ),
+      ),
+    ).toEqual([
+      'Node "A" has a subtype, but only quantitative variables can have a subtype.',
+    ])
+  })
+
+  it('writes type and subtype after role and before levels', () => {
+    const g: Graph = {
+      nodes: [
+        {
+          id: 'n1',
+          name: 'A',
+          role: 'outcome',
+          type: 'quantitative',
+          subtype: 'continuous',
+          description: 'd',
+          unit: 'g',
+          pos: { x: 0, y: 0 },
+        },
+        {
+          id: 'n2',
+          name: 'B',
+          role: 'exposure',
+          type: 'ordinal',
+          levels: ['lo', 'hi'],
+          pos: { x: 0, y: 0 },
+        },
+      ],
+      edges: [],
+    }
+    expect(toYaml(g)).toBe(
+      'schema: graphcreator/0.2\nnodes:\n  - name: A\n    role: outcome\n    type: quantitative\n    subtype: continuous\n    description: d\n    unit: g\n    pos: [0, 0]\n  - name: B\n    role: exposure\n    type: ordinal\n    levels: [lo, hi]\n    pos: [0, 0]\nedges: []\n',
+    )
+  })
+
+  it('opens the week-old smoking file and writes it back as 0.2', () => {
+    const text = old('smoking.dag.yaml')
+    expect(text).toMatch(/^schema: graphcreator\/0\.1\n/)
+    const { value, warnings } = ok(parseYaml(text))
+    expect(warnings).toEqual(
+      ok(parseYaml(fixture('smoking.dag.yaml'))).warnings,
+    )
+    expect(value.nodes.map((n) => [n.name, n.type, n.subtype])).toEqual([
+      ['Maternal smoking', 'nominal', undefined],
+      ['Birth weight', 'quantitative', 'continuous'],
+      ['SES', 'ordinal', undefined],
+      ['Genetic factors', undefined, undefined],
+    ])
+    expect(toYaml(value)).toBe(fixture('smoking.dag.yaml'))
+  })
+
+  it('opens the week-old simulation file and writes it back as 0.2', () => {
+    const text = old('simulation.dag.yaml')
+    expect(text).toMatch(/^schema: graphcreator\/0\.1\n/)
+    const { value, warnings } = ok(parseYaml(text))
+    expect(warnings).toEqual([])
+    expect(value.nodes.map((n) => [n.name, n.type, n.subtype])).toEqual([
+      ['Diabetes', 'nominal', undefined],
+      ['Wound class', 'nominal', undefined],
+      ['SSI', 'nominal', undefined],
+    ])
+    const written = toYaml(value)
+    expect(written).toMatch(/^schema: graphcreator\/0\.2\n/)
+    expect(written).not.toContain('var_type')
+    expect(written.match(/ {4}type: nominal\n/g)).toHaveLength(3)
+    expect(written).toBe(toYaml(ok(parseYaml(written)).value))
   })
 })

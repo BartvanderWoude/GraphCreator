@@ -32,7 +32,7 @@ export const EXPORT_FILES: Record<
     extension: '.dag.yaml',
     mime: 'application/yaml',
   },
-  dagitty: { label: 'dagitty', extension: '.dagitty.txt', mime: 'text/plain' },
+  dagitty: { label: 'DAGitty', extension: '.dagitty.txt', mime: 'text/plain' },
   gml: { label: 'GML', extension: '.gml', mime: 'text/plain' },
   dot: { label: 'DOT', extension: '.dot', mime: 'text/vnd.graphviz' },
   networkx: {

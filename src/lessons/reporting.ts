@@ -39,7 +39,8 @@ export function reportingGraph(): Graph {
   })
   graph = updateNode(added.graph, added.node.id, {
     role: 'latent',
-    varType: 'continuous',
+    type: 'quantitative',
+    subtype: 'continuous',
   })
   const result = addEdge(graph, added.node.id, node(graph, 'Birth weight').id)
   if (!result.ok) throw new Error(result.errors[0].message)

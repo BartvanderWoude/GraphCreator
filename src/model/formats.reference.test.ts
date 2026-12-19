@@ -154,7 +154,8 @@ function checkMetadata(
   keys: {
     name: string
     role: string
-    varType: string
+    type: string
+    subtype: string
     levels: string
     description: string
     unit: string
@@ -169,7 +170,8 @@ function checkMetadata(
     const attrs = tool.nodes[id]
     expect(attrs[keys.name] ?? id, id).toBe(node.name)
     expect(attrs[keys.role] ?? 'other', id).toBe(node.role)
-    expect(attrs[keys.varType], id).toBe(node.varType)
+    expect(attrs[keys.type], id).toBe(node.type)
+    expect(attrs[keys.subtype], id).toBe(node.subtype)
     expect(decode(attrs[keys.levels]), id).toEqual(node.levels)
     expect(attrs[keys.description], id).toBe(node.description)
     expect(attrs[keys.unit], id).toBe(node.unit)
@@ -185,7 +187,8 @@ function checkMetadata(
 const NX_KEYS = {
   name: 'name',
   role: 'role',
-  varType: 'var_type',
+  type: 'type',
+  subtype: 'subtype',
   levels: 'levels',
   description: 'description',
   unit: 'unit',
@@ -240,7 +243,8 @@ describe('reference.json (what the real tools read)', () => {
           {
             name: 'label',
             role: 'gc_role',
-            varType: 'gc_var_type',
+            type: 'gc_type',
+            subtype: 'gc_subtype',
             levels: 'gc_levels',
             description: 'gc_description',
             unit: 'gc_unit',

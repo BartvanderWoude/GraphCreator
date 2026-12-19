@@ -1,15 +1,16 @@
-schema: graphcreator/0.1
+schema: graphcreator/0.2
 name: Größe & "quotes"
 nodes:
   - name: Größe β
     role: exposure
-    var_type: ordinal
+    type: ordinal
     levels: ["a;b", 'back\slash', c]
     description: Says "hi" & <bye>
     pos: [0, 0]
   - name: 1st visit
     role: outcome
-    var_type: continuous
+    type: quantitative
+    subtype: continuous
     unit: kg/m²
     pos: [200, 0]
   - name: node

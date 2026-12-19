@@ -1,7 +1,14 @@
+import {
+  checkCodeFormat,
+  codeKey,
+  isKnownSystem,
+  isSystemUri,
+  systemLabel,
+} from './codes'
 import { findCycle } from './cycle'
 import type { GEdge, GNode, Graph } from './graph'
 import type { Issue } from './result'
-import { isLeveledType, isNumericType } from './schema'
+import { isLeveledType, isQuantitative } from './schema'
 import {
   sharesTotal,
   signLevelMap,
@@ -31,28 +38,40 @@ export function validateGraph(graph: Graph): {
     }
     seenNames.add(name)
 
-    if (node.levels !== undefined && !isLeveledType(node.varType)) {
+    if (node.levels !== undefined && !isLeveledType(node.type)) {
       errors.push({
-        message: `Node "${name}" has levels, but only categorical and ordinal variables can have levels.`,
+        message: `Node "${name}" has levels, but only ordinal and nominal variables can have levels.`,
       })
     }
-    if (node.unit !== undefined && !isNumericType(node.varType)) {
+    if (
+      (node.unit !== undefined || node.unitLabel !== undefined) &&
+      !isQuantitative(node.type)
+    ) {
       errors.push({
-        message: `Node "${name}" has a unit, but only continuous and discrete variables can have a unit.`,
+        message: `Node "${name}" has a unit, but only quantitative variables can have a unit.`,
       })
+    }
+    if (node.subtype !== undefined && !isQuantitative(node.type)) {
+      errors.push({
+        message: `Node "${name}" has a subtype, but only quantitative variables can have a subtype.`,
+      })
+    }
+    if (node.unitLabel !== undefined && node.unit === undefined) {
+      errors.push({ message: `Node "${name}" has a unit label but no unit.` })
     }
     errors.push(...shareErrors(node, name))
+    errors.push(...codeErrors(node, name))
 
-    if (node.varType === undefined) {
+    if (node.type === undefined) {
       warnings.push({
         message: `Node "${name}" has no variable type.`,
         nodeId: node.id,
       })
-    } else if (isLeveledType(node.varType)) {
+    } else if (isLeveledType(node.type)) {
       const levels = node.levels ?? []
       if (levels.length < 2) {
         warnings.push({
-          message: `Node "${name}" is ${node.varType} but has fewer than two levels.`,
+          message: `Node "${name}" is ${node.type} but has fewer than two levels.`,
           nodeId: node.id,
         })
       }
@@ -121,9 +140,9 @@ function shareErrors(node: GNode, name: string): Issue[] {
   if (shares === undefined) return []
   const errors: Issue[] = []
   const levels = node.levels ?? []
-  if (!isLeveledType(node.varType) || levels.length === 0) {
+  if (!isLeveledType(node.type) || levels.length === 0) {
     errors.push({
-      message: `Node "${name}" has shares, but only categorical and ordinal variables with levels can have shares.`,
+      message: `Node "${name}" has shares, but only ordinal and nominal variables with levels can have shares.`,
     })
   } else if (shares.length !== levels.length) {
     errors.push({
@@ -134,6 +153,50 @@ function shareErrors(node: GNode, name: string): Issue[] {
     errors.push({ message: `Node "${name}" has a negative share.` })
   }
   return errors
+}
+
+function codeErrors(node: GNode, name: string): Issue[] {
+  const errors: Issue[] = []
+  const seen = new Set<string>()
+  const reported = new Set<string>()
+  for (const code of node.codes ?? []) {
+    if (!isKnownSystem(code.system) && !isSystemUri(code.system)) {
+      errors.push({
+        message: `Node "${name}" has a code with system "${code.system}", which is not a known code system or a URI.`,
+      })
+    }
+    if (code.code.trim() === '') {
+      errors.push({ message: `Node "${name}" has a code without a code.` })
+      continue
+    }
+    const key = codeKey(code)
+    if (seen.has(key) && !reported.has(key)) {
+      errors.push({
+        message: `Node "${name}" has the code ${systemLabel(code.system)} ${code.code} more than once.`,
+      })
+      reported.add(key)
+    }
+    seen.add(key)
+  }
+  return errors
+}
+
+function codeWarnings(node: GNode, name: string): Issue[] {
+  const warnings: Issue[] = []
+  const seen = new Set<string>()
+  for (const code of node.codes ?? []) {
+    const key = codeKey(code)
+    if (code.code.trim() === '' || seen.has(key)) continue
+    seen.add(key)
+    const reason = checkCodeFormat(code)
+    if (reason !== null) {
+      warnings.push({
+        message: `The ${systemLabel(code.system)} code "${code.code}" of "${name}" ${reason}.`,
+        nodeId: node.id,
+      })
+    }
+  }
+  return warnings
 }
 
 function percent(total: number): string {
@@ -166,6 +229,7 @@ function nodeDetailWarnings(graph: Graph, node: GNode): Issue[] {
       })
     }
   }
+  warnings.push(...codeWarnings(node, name))
   return warnings
 }
 
@@ -185,7 +249,7 @@ function signWarnings(graph: Graph, edge: GEdge): Issue[] {
   if (shape === 'none') {
     return [
       warn(
-        `has a sign, but "${from.name}" and "${to.name}" are both categorical with more than two levels, so a sign has no clear meaning.`,
+        `has a sign, but "${from.name}" and "${to.name}" are both nominal with more than two levels, so a sign has no clear meaning.`,
       ),
     ]
   }
@@ -193,7 +257,7 @@ function signWarnings(graph: Graph, edge: GEdge): Issue[] {
     if (typeof sign === 'string') return []
     return [
       warn(
-        `has a sign per level, but neither "${from.name}" nor "${to.name}" is categorical with more than two levels. Give one sign instead.`,
+        `has a sign per level, but neither "${from.name}" nor "${to.name}" is nominal with more than two levels. Give one sign instead.`,
       ),
     ]
   }
@@ -204,7 +268,7 @@ function signWarnings(graph: Graph, edge: GEdge): Issue[] {
   if (map === undefined) {
     return [
       warn(
-        `has one sign, but "${levelsNode.name}" is categorical with more than two levels. Give a sign per level instead.`,
+        `has one sign, but "${levelsNode.name}" is nominal with more than two levels. Give a sign per level instead.`,
       ),
     ]
   }

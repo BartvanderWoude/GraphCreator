@@ -1,9 +1,9 @@
-schema: graphcreator/0.1
+schema: graphcreator/0.2
 nodse:
   - name: A
 nodes:
   - name: SES
-    var_type: ordinall
+    type: ordinall
     colour: red
   - role: exposure
 edges:

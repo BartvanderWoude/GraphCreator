@@ -14,7 +14,7 @@ import {
 } from './helpers'
 import type { LessonContext, LessonStep } from './types'
 
-const YAML = `schema: graphcreator/0.1
+const YAML = `schema: graphcreator/0.2
 name: Confounding by SES
 nodes:
   - { name: Maternal smoking, role: exposure, pos: [0, 0] }
@@ -57,12 +57,12 @@ describe('practiceGraph', () => {
   })
 
   it('throws with the first message on a bad text', () => {
-    expect(() => practiceGraph('schema: graphcreator/0.1\nnodes: 3\n')).toThrow(
+    expect(() => practiceGraph('schema: graphcreator/0.2\nnodes: 3\n')).toThrow(
       /^Practice graph does not parse: \S/,
     )
     expect(() =>
       practiceGraph(
-        'schema: graphcreator/0.1\nnodes:\n  - { name: A }\nedges:\n  - { from: A, to: B }\n',
+        'schema: graphcreator/0.2\nnodes:\n  - { name: A }\nedges:\n  - { from: A, to: B }\n',
       ),
     ).toThrow('Practice graph does not parse: ')
   })

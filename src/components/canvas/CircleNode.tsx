@@ -13,12 +13,12 @@ import {
 } from '@/lib/display'
 import { cn } from '@/lib/utils'
 import { NODE_DIAMETER_PX, nodeLabel } from '@/model/nodeSize'
-import type { Form, VarType } from '@/model/schema'
+import type { Form, NodeType } from '@/model/schema'
 import type { CircleFlowNode } from './types'
 
 const TYPE_OF_LETTER = new Map(
-  (Object.entries(TYPE_LETTERS) as [VarType, string][]).map(
-    ([varType, letter]) => [letter, varType],
+  (Object.entries(TYPE_LETTERS) as [NodeType, string][]).map(
+    ([type, letter]) => [letter, type],
   ),
 )
 

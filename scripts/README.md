@@ -60,6 +60,28 @@ sudo apt install liblapack-dev libblas-dev gfortran
 Rscript -e 'install.packages("https://cran.r-project.org/src/contrib/Archive/bnlearn/bnlearn_4.9.4.tar.gz", repos = NULL, type = "source")'
 ```
 
+Run it in an English locale: R sorts node names by the locale, and the reference was made with `en_US.UTF-8`.
+
 ```bash
-~/.venvs/graphcreator-formats/bin/python scripts/check-formats.py
+LC_ALL=en_US.UTF-8 ~/.venvs/graphcreator-formats/bin/python scripts/check-formats.py
 ```
+
+## `build-common-loinc.mjs`
+
+Writes `src/data/commonLoinc.json`, the list of common lab tests that orders the code suggestions ([CODES_SPEC.md](../docs/CODES_SPEC.md) 3.7). Nobody edits that file by hand.
+
+It needs Node and the system tool `pdftotext` (package `poppler-utils`), and no LOINC account.
+
+```bash
+node scripts/build-common-loinc.mjs
+```
+
+The script reads LOINC's "Top 2000+ Lab Observations" in both editions: the US edition with its ranks from NLM's "LOINC Mapper's Guide to Top 2000++ US Lab Tests" (a PDF), and the SI edition from the Swiss lab-order guide's copy of LOINC's value set, whose order is the rank. For every code it asks NLM's search for the name, the example unit and LOINC's synonyms; codes NLM does not know or calls deprecated are dropped. Then it asks HL7's terminology server tx.fhir.org for each code's scale (LOINC's `SCALE_TYP`), at most 4 requests at a time, and writes the code's `type` from it; when tx.fhir.org gives no scale, the type comes from the synonyms, and otherwise it stays `null`. It prints how many entries got each type and from which source. Run it again when LOINC publishes new lists.
+
+The script cannot import TypeScript, so it carries its own copies of the two mappings `typeFromScale` and `typeFromSynonyms` of `src/model/codes.ts` (CODES_SPEC.md 3.8). When one of them changes in `codes.ts`, change the script's copy the same way and run the script again.
+
+```bash
+node scripts/build-common-loinc.mjs fixtures
+```
+
+This records NLM's answers for the node names of the acceptance table (CODES_SPEC.md 4.9) in `src/model/__fixtures__/loincSearch/`, for `commonCodes.test.ts`. It asks as the app's search does, for names and units only, so every recorded code has the type `null`. Run it again only when the table changes; new answers can change what the tests expect.

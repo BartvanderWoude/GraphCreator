@@ -43,7 +43,7 @@ const FORMATS: { value: ImageFormat; label: string }[] = [
   { value: 'svg', label: 'SVG' },
   { value: 'png', label: 'PNG' },
   { value: 'pdf', label: 'PDF' },
-  { value: 'tikz', label: 'TikZ' },
+  { value: 'tikz', label: 'LaTeX (TikZ)' },
 ]
 
 const THEMES: { value: ImageTheme; label: string }[] = [

@@ -1,6 +1,13 @@
 import type { DisplayKey } from '@/lib/display'
 import { MAX_SETS, PATH_LIMIT, type PathKind } from '@/model/analysis/types'
-import type { Form, Role, Sign, Strength, VarType } from '@/model/schema'
+import type {
+  Form,
+  NodeType,
+  Role,
+  Sign,
+  Strength,
+  Subtype,
+} from '@/model/schema'
 import type { AnalysisKey } from '@/store/uiStore'
 
 export const ROLE_LABELS: Record<Role, string> = {
@@ -23,20 +30,27 @@ export const ROLE_DESCRIPTIONS: Record<Role, string> = {
   other: 'Any other variable in the model.',
 }
 
-export const VAR_TYPE_LABELS: Record<VarType, string> = {
-  categorical: 'Categorical',
+export const TYPE_LABELS: Record<NodeType, string> = {
+  quantitative: 'Quantitative',
   ordinal: 'Ordinal',
+  nominal: 'Nominal',
+}
+
+export const SUBTYPE_LABELS: Record<Subtype, string> = {
   continuous: 'Continuous',
   discrete: 'Discrete',
 }
 
 export const FIELD_TIPS = {
   role: "Role: the part this variable plays in your causal question. The circle's color shows the role on the canvas.",
-  varType:
-    'Variable type: how the variable is measured. Categorical and ordinal variables have levels; continuous and discrete variables can have a unit.',
+  type: 'Type: how the variable is measured, as LOINC describes it. Ordinal and nominal variables have levels; quantitative variables can have a unit.',
+  subtype:
+    'Subtype: whether a quantitative variable takes any value (continuous) or whole numbers, such as a count (discrete). Optional.',
   levels:
-    'Levels: the values a categorical or ordinal variable can take. For ordinal variables, list them from lowest to highest.',
-  unit: 'Unit: the unit a continuous or discrete variable is measured in, such as g or years.',
+    'Levels: the values an ordinal or nominal variable can take. For ordinal variables, list them from lowest to highest.',
+  unit: 'Unit: the unit a quantitative variable is measured in, written the standard way (UCUM), such as g, a for years or mg/dL. The label is your own wording.',
+  codes:
+    'Codes: the standard medical codes this variable stands for, such as a LOINC code for a lab value. Others use them to match the variable to their own data.',
   evidence:
     'Evidence: references that support this edge, such as PMID:123 or doi:10.1000/xyz. One reference per line.',
   note: 'Note: why you drew this edge, or what is uncertain about it.',
@@ -45,7 +59,7 @@ export const FIELD_TIPS = {
   shares:
     'Shares: how common each level is in the population, such as 12% with diabetes. For a variable with causes, the overall shares you expect.',
   form: "Functional form: how this variable's causes combine. Linear effects add up, smooth effects curve, threshold effects switch at cut-offs.",
-  sign: 'Sign: whether the cause raises (positive) or lowers (negative) the effect. A categorical cause gets one sign per level, compared with the average over its levels.',
+  sign: 'Sign: whether the cause raises (positive) or lowers (negative) the effect. A nominal cause gets one sign per level, compared with the average over its levels.',
   strength:
     'Strength: how large the effect is, from small to large. A simulator turns these bands into effect sizes.',
 } as const satisfies Record<string, string>
@@ -169,6 +183,75 @@ export const GRAPH_LOCK = {
   reason: 'Not available while the graph is locked.',
 } as const
 
+export const CODES = {
+  title: 'Codes',
+  suggestedFor: (name: string) => `Suggested for "${name}"`,
+  add: 'Add',
+  addSuggested: (code: string) => `Add ${code}`,
+  more: 'More…',
+  findCode: 'Find a code',
+  removeCode: (name: string) => `Remove code ${name}`,
+  makePrimary: 'Make primary',
+  sentNote:
+    "Names and search words are sent to the US National Library of Medicine to find codes. Do not enter patient data. LOINC codes may also be sent to HL7's terminology server.",
+  statusOk: 'Checked',
+  statusPending: 'Checking…',
+  statusUnchecked:
+    'Could not reach the code service, so this code is not checked.',
+  statusFormatOnly:
+    'Checked for its form only; this code system cannot be looked up.',
+
+  dialogTitle: (name: string) => `Find a code for "${name}"`,
+  dialogIntro:
+    'A code says which standard measurement this variable is, so others can match it to their own data.',
+  searchLabel: 'Search for a measurement',
+  resultsTitle: 'Measurements',
+  kindNumeric: 'number',
+  kindCoded: 'choice from a list',
+  noResults: (terms: string) =>
+    `No measurements found for "${terms}". Try other words, or enter a code by hand.`,
+  unreachable:
+    'Could not reach the code service. Check your connection and try again.',
+  knowTheCode: 'Know the code already?',
+  byHand: 'Enter a code by hand',
+  backToSearch: 'Back to search',
+  system: 'System',
+  otherSystem: 'Other (URI)',
+  systemUri: 'System URI',
+  code: 'Code',
+  label: 'Label (optional)',
+  addCode: 'Add code',
+  formatProblem: (reason: string) => `This ${reason}.`,
+  duplicate: 'This variable already has that code.',
+  systemUriProblem: 'A system URI starts with http:// or https://.',
+  dialogSentNote:
+    "Search words are sent to the US National Library of Medicine. Do not enter patient data. LOINC codes may also be sent to HL7's terminology server.",
+  added: (code: string) => `Added LOINC ${code}.`,
+  addedByHand: (system: string, code: string) => `Added ${system} ${code}.`,
+  addedTypeAndUnit: (code: string, type: string, unit: string) =>
+    `Added LOINC ${code}. Set the type to ${type} and the unit to ${unit}.`,
+  addedType: (code: string, type: string) =>
+    `Added LOINC ${code}. Set the type to ${type}.`,
+  addedUnit: (code: string, unit: string) =>
+    `Added LOINC ${code}. Set the unit to ${unit}.`,
+
+  unitTitle: 'Unit',
+  unitCode: 'UCUM code',
+  unitLabel: 'Label (optional)',
+  unitPlaceholder: 'e.g. g, a, mg/dL',
+  unitFix: (ucum: string, label: string) =>
+    `Use "${ucum}" and keep "${label}" as the label`,
+  unitNoFix: 'Not a UCUM unit. Type a name, such as milligram, to find one.',
+  unitNoResults: (terms: string) => `No unit found for "${terms}".`,
+  unitUnchecked:
+    'Could not reach the unit service, so this unit is not checked.',
+
+  loincNotice:
+    'This material contains content from LOINC (http://loinc.org). LOINC is copyright © Regenstrief Institute, Inc. and the LOINC Committee and is available at no cost under the license at http://loinc.org/license.',
+  ucumNotice:
+    'UCUM codes: Copyright © Regenstrief Institute, Inc. All rights reserved. Licensed under the UCUM License (https://ucum.org/license).',
+} as const
+
 export const DISPLAY_TITLE = 'Display'
 
 export const DISPLAY_LABELS: Record<DisplayKey, string> = {
@@ -190,7 +273,7 @@ export const DISPLAY_TIPS: Record<'title' | DisplayKey, string> = {
   forms:
     'Forms: a small badge on each variable with a functional form: a line for linear, a curve for smooth, a step for threshold.',
   types:
-    'Variable types: a small letter on each typed variable: C categorical, O ordinal, N continuous, D discrete.',
+    'Variable types: a small letter on each typed variable: Q quantitative, O ordinal, N nominal.',
   dashedLatent:
     'Dashed latent: latent variables get a dashed outline, a common way to mark unmeasured variables.',
 }
@@ -214,5 +297,5 @@ export const EXPORT_DESCRIPTION =
 
 export const MARK_LABELS = {
   form: (form: Form) => `Functional form: ${FORM_LABELS[form]}`,
-  type: (varType: VarType) => `Variable type: ${VAR_TYPE_LABELS[varType]}`,
+  type: (type: NodeType) => `Variable type: ${TYPE_LABELS[type]}`,
 } as const

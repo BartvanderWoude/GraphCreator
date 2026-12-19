@@ -114,7 +114,7 @@ describe('graphStore', () => {
     store().replaceGraph(sample())
     const graph = expectReplaced(() =>
       store().updateNode('n1', {
-        varType: 'ordinal',
+        type: 'ordinal',
         levels: ['low', 'high'],
         description: ' ',
       }),
@@ -123,7 +123,7 @@ describe('graphStore', () => {
       id: 'n1',
       name: 'A',
       role: 'exposure',
-      varType: 'ordinal',
+      type: 'ordinal',
       levels: ['low', 'high'],
       pos: { x: 0, y: 0 },
     })
@@ -265,7 +265,14 @@ describe('graphStore undo history', () => {
   const recording: [string, () => void][] = [
     ['addNodeAt', () => void store().addNodeAt({ x: 1, y: 2 })],
     ['renameNode', () => void store().renameNode('n1', 'Smoking')],
-    ['updateNode', () => store().updateNode('n1', { varType: 'continuous' })],
+    [
+      'updateNode',
+      () =>
+        store().updateNode('n1', {
+          type: 'quantitative',
+          subtype: 'continuous',
+        }),
+    ],
     ['moveNode', () => store().moveNode('n1', { x: 9, y: 9 })],
     [
       'moveNodes',
@@ -350,7 +357,7 @@ describe('graphStore undo history', () => {
             id: 'n4',
             name: 'D',
             role: 'other',
-            varType: 'ordinal',
+            type: 'ordinal',
             levels: ['low', 'high'],
             pos: { x: 0, y: 200 },
           },
@@ -644,7 +651,7 @@ describe('graphStore setLevels (phase 49)', () => {
           id: 'n1',
           name: 'Wound class',
           role: 'other',
-          varType: 'categorical',
+          type: 'nominal',
           levels: ['clean', 'dirty', 'mixed'],
           shares: [0.6, 0.3, 0.1],
           pos: { x: 0, y: 0 },
@@ -702,7 +709,7 @@ describe('graphStore simulation patches (phase 49)', () => {
   it('updateNode takes shares and form, updateEdge sign and strength', () => {
     store().replaceGraph(sample())
     store().updateNode('n1', {
-      varType: 'categorical',
+      type: 'nominal',
       levels: ['no', 'yes'],
       shares: [0.88, 0.12],
       form: 'linear',

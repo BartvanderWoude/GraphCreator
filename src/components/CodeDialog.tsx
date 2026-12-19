@@ -34,26 +34,26 @@ const COPY: Record<
     note: 'The GraphCreator file keeps everything: roles, variable types, levels, descriptions, units, evidence, positions and simulation details.',
   },
   dagitty: {
-    title: 'Save as dagitty',
-    code: 'dagitty code',
-    note: 'Variable types, levels, descriptions, units and evidence are not included in dagitty files. Simulation details are not included either. Save as GraphCreator to keep them.',
+    title: 'Save as DAGitty',
+    code: 'DAGitty code',
+    note: 'Variable types, levels, descriptions, units and evidence are not included in DAGitty files. Simulation details are not included either. Save as GraphCreator to keep them.',
     detailsNote:
-      'Variable types, levels, descriptions, units and evidence are added as gc.* attributes. dagitty keeps them but does not use them. Simulation details are not included.',
+      'Variable types, levels, descriptions, units and evidence are added as gc.* attributes. DAGitty keeps them but does not use them. Simulation details are not included. Codes and unit labels are not included.',
   },
   gml: {
     title: 'Save as GML',
     code: 'GML code',
-    note: 'The GML file keeps roles, variable types, levels, descriptions, units, evidence and positions, but not simulation details. Node labels are names safe for R and Python, such as Maternal_smoking; DoWhy and networkx use them as variable names.',
+    note: 'The GML file keeps roles, variable types, levels, descriptions, units, evidence and positions, but not simulation details. Node labels are names safe for R and Python, such as Maternal_smoking; DoWhy and networkx use them as variable names. Codes and unit labels are not included.',
   },
   dot: {
     title: 'Save as DOT',
     code: 'DOT code',
-    note: 'The DOT file keeps roles, variable types, levels, descriptions, units, evidence and positions as attributes, and the role colors for Graphviz, but not simulation details. Node ids are names safe for R and Python, such as Maternal_smoking.',
+    note: 'The DOT file keeps roles, variable types, levels, descriptions, units, evidence and positions as attributes, and the role colors for Graphviz, but not simulation details. Node ids are names safe for R and Python, such as Maternal_smoking. Codes and unit labels are not included.',
   },
   networkx: {
     title: 'Save as networkx JSON',
     code: 'networkx JSON code',
-    note: 'The networkx JSON keeps everything except simulation details. Read it in Python with networkx.node_link_graph(data, edges="edges"). Node ids are names safe for R and Python, such as Maternal_smoking.',
+    note: 'The networkx JSON keeps everything except simulation details. Read it in Python with networkx.node_link_graph(data, edges="edges"). Node ids are names safe for R and Python, such as Maternal_smoking. Codes and unit labels are not included.',
   },
   bnlearn: {
     title: 'Save as bnlearn',

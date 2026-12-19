@@ -411,9 +411,9 @@ describe('imageScene', () => {
     function display(): Graph {
       const g = graph(
         [
-          { ...node('A', 0, 0), varType: 'categorical', form: 'linear' },
+          { ...node('A', 0, 0), type: 'nominal', form: 'linear' },
           { ...node('B', 300, 0, 'outcome'), form: 'smooth' },
-          { ...node('L', 0, 300, 'latent'), varType: 'ordinal' },
+          { ...node('L', 0, 300, 'latent'), type: 'ordinal' },
           node('D', 300, 300),
         ],
         [
@@ -521,7 +521,7 @@ describe('imageScene', () => {
         EXPORT_MARGIN_PX + r - r / Math.SQRT2,
       )
       const expected: [{ x: number; y: number }, string][] = [
-        [at(0, 'top-left'), 'C'],
+        [at(0, 'top-left'), 'N'],
         [at(0, 'top-right'), 'linear'],
         [at(1, 'top-right'), 'smooth'],
         [at(2, 'top-left'), 'O'],
@@ -560,7 +560,7 @@ describe('imageScene', () => {
       expect(imageScene(display(), { forms: true }).marks).toHaveLength(2)
       expect(
         imageScene(display(), { types: true }).marks.map((m) => m.text!.text),
-      ).toEqual(['C', 'O'])
+      ).toEqual(['N', 'O'])
       expect(scene.width).toBe(imageScene(display()).width)
     })
 
@@ -602,8 +602,8 @@ describe('imageScene', () => {
         'Large effect',
         'Linear',
         'Smooth',
-        'Categorical',
         'Ordinal',
+        'Nominal',
       ])
       expect(legend.height).toBe(2 * LEGEND_PX.padding + 14 * LEGEND_PX.row)
       expect(legend.width).toBeCloseTo(226.2)
@@ -616,7 +616,7 @@ describe('imageScene', () => {
       })
       for (const row of [...legend.items, ...legend.rows])
         expect(row.text.x).toBe(column + 24 + LEGEND_PX.gap)
-      const [positive, , , noSign, small, , large, linear, , categorical] =
+      const [positive, , , noSign, small, , large, linear, , , nominal] =
         legend.rows
       expect(positive.line).toMatchObject({
         x1: column,
@@ -649,8 +649,8 @@ describe('imageScene', () => {
       expect(linear.mark!.path!.segments).toEqual(
         placeGlyph(FORM_GLYPHS.linear, column + 12, middle(10), 8),
       )
-      expect(categorical.mark!.text).toMatchObject({ text: 'C' })
-      expect(categorical.mark!.text!.size).toBeCloseTo(8.8)
+      expect(nominal.mark!.text).toMatchObject({ text: 'N' })
+      expect(nominal.mark!.text!.size).toBeCloseTo(8.8)
     })
 
     it('merges rows that look the same', () => {
