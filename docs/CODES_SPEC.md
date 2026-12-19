@@ -509,7 +509,7 @@ The general rules of SPEC.md section 8 apply to every phase: read both documents
 
 Phases: 80. Parallel: single phase. Integration check after the wave: all checks.
 
-#### Phase 80: Code contracts [x] (commit hash to add)
+#### Phase 80: Code contracts [x] (c2f9a97)
 
 - **Goal:** every type, signature and text the later phases code against exists and compiles; behaviour is stubbed.
 - **Depends on:** none.
