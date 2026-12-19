@@ -175,12 +175,15 @@ export const CODES = {
   title: 'Codes',
   suggestedFor: (name: string) => `Suggested for "${name}"`,
   add: 'Add',
+  addSuggested: (code: string) => `Add ${code}`,
   more: 'More…',
   findCode: 'Find a code',
-  remove: 'Remove code',
+  removeCode: (name: string) => `Remove code ${name}`,
   makePrimary: 'Make primary',
   sentNote:
     'Names and search words are sent to the US National Library of Medicine to find codes. Do not enter patient data.',
+  statusOk: 'Checked',
+  statusPending: 'Checking…',
   statusUnchecked:
     'Could not reach the code service, so this code is not checked.',
   statusFormatOnly:
@@ -207,9 +210,12 @@ export const CODES = {
   label: 'Label (optional)',
   addCode: 'Add code',
   formatProblem: (reason: string) => `This ${reason}.`,
+  duplicate: 'This variable already has that code.',
+  systemUriProblem: 'A system URI starts with http:// or https://.',
   dialogSentNote:
     'Search words are sent to the US National Library of Medicine. Do not enter patient data.',
   added: (code: string) => `Added LOINC ${code}.`,
+  addedByHand: (system: string, code: string) => `Added ${system} ${code}.`,
   addedTypeAndUnit: (code: string, type: string, unit: string) =>
     `Added LOINC ${code}. Set the type to ${type} and the unit to ${unit}.`,
   addedType: (code: string, type: string) =>
@@ -217,12 +223,14 @@ export const CODES = {
   addedUnit: (code: string, unit: string) =>
     `Added LOINC ${code}. Set the unit to ${unit}.`,
 
+  unitTitle: 'Unit',
   unitCode: 'UCUM code',
   unitLabel: 'Label (optional)',
   unitPlaceholder: 'e.g. g, a, mg/dL',
   unitFix: (ucum: string, label: string) =>
     `Use "${ucum}" and keep "${label}" as the label`,
   unitNoFix: 'Not a UCUM unit. Type a name, such as milligram, to find one.',
+  unitNoResults: (terms: string) => `No unit found for "${terms}".`,
   unitUnchecked:
     'Could not reach the unit service, so this unit is not checked.',
 

@@ -139,6 +139,7 @@ test('the dialog searches, adds a code by hand and refuses a duplicate', async (
   await expect(
     codes(page).getByRole('listitem', { name: 'SNOMED CT 44054006' }),
   ).toBeVisible()
+  await expect(page.getByText('Added SNOMED CT 44054006.')).toBeVisible()
   await expect
     .poll(() => stored(page))
     .toContain(
@@ -150,6 +151,9 @@ test('the dialog searches, adds a code by hand and refuses a duplicate', async (
   await dialog.getByRole('combobox', { name: 'System' }).click()
   await page.getByRole('option', { name: 'SNOMED CT', exact: true }).click()
   await dialog.getByRole('textbox', { name: 'Code' }).fill('44054006')
+  await expect(dialog.getByRole('status')).toHaveText(
+    'This variable already has that code.',
+  )
   await expect(dialog.getByRole('button', { name: 'Add code' })).toBeDisabled()
 })
 
@@ -210,6 +214,10 @@ test('the unit box finds UCUM units by name', async ({ page }) => {
     .getByRole('button', { name: 'mg/dL milligram per deciliter' })
     .click()
   await expect(unit).toHaveValue('mg/dL')
+  await unit.fill('zzz')
+  await expect(panel(page).getByRole('status')).toHaveText(
+    'No unit found for "zzz".',
+  )
   await expect.poll(() => stored(page)).toContain('unit: mg/dL\n')
 })
 

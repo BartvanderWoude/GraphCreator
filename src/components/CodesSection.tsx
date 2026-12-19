@@ -144,7 +144,7 @@ export function CodesSection({ node }: { node: GNode }) {
                   variant="outline"
                   size="sm"
                   className="shrink-0 rounded-md"
-                  aria-label={`${CODES.add} ${item.code}`}
+                  aria-label={CODES.addSuggested(item.code)}
                   onClick={() => addLoincCode(node, item)}
                 >
                   {CODES.add}
@@ -208,6 +208,8 @@ const MARK_TONES: Record<CodeStatus, string> = {
 
 function markText(status: CodeStatus, warnings: string[]): string | null {
   if (status === 'warning') return warnings.join(' ') || null
+  if (status === 'ok') return CODES.statusOk
+  if (status === 'pending') return CODES.statusPending
   if (status === 'unchecked') return CODES.statusUnchecked
   if (status === 'format-only') return CODES.statusFormatOnly
   return null
@@ -329,7 +331,7 @@ function CodeRow({
           variant="ghost"
           size="icon-sm"
           className="shrink-0 rounded-md text-muted-foreground"
-          aria-label={`${CODES.remove} ${name}`}
+          aria-label={CODES.removeCode(name)}
           onClick={onRemove}
         >
           <XIcon strokeWidth={1.75} />

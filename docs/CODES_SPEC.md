@@ -654,7 +654,6 @@ Phases: 88. Parallel: single phase. Integration check after the wave: all checks
 - **A LOINC code written with the URI system** (`http://loinc.org` instead of `loinc`) is not looked up.
 - **FORMAT.md:** its example carries a SNOMED CT label (see GitHub issue #16), and its older bullet "Compared with a clean wound (the first level)…" reads against the no-reference-level rule; both are left for a later pass.
 - **Search ranking:** NLM ranks by its own relevance. For the node name "HbA1c" the first suggestions are `86910-7` (a goal value) and `59261-8`, and the common `4548-4` is not among the first seven; "hemoglobin a1c" finds it. Ideas: search with the node's description as well, prefer codes NLM marks as common, or bundle a short list of common lab codes (GitHub issue #17).
-- **Texts still made up in the components:** phase 88 left the missing texts as they were (names for the checked and checking marks, the reason "Add code" is disabled for a duplicate, a line for a system URI that is not a URI, a toast for a code added by hand, a line when the unit search finds nothing). They belong in `CODES` in `src/lib/copy.ts`.
 - **Console noise when NLM is down:** a failed request shows as a browser console error; the app itself copes.
 - **Ordinal against categorical:** NLM does not expose LOINC's scale, so the type check cannot tell them apart.
 - **ICD-10-GM pattern:** the format check accepts the common forms; special suffixes beyond `!`, `*` and `+` would show a false warning.

@@ -42,6 +42,7 @@ export function UnitField({
   const [seenUnit, setSeenUnit] = useState(unit)
   const [seenLabel, setSeenLabel] = useState(unitLabel)
   const [results, setResults] = useState<UcumItem[]>([])
+  const [noMatch, setNoMatch] = useState<string | null>(null)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const request = useRef<AbortController | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -85,6 +86,7 @@ export function UnitField({
           if (request.current !== controller) return
           request.current = null
           setResults(answer.ok ? answer.value : [])
+          setNoMatch(answer.ok && answer.value.length === 0 ? terms : null)
         },
         () => {
           if (request.current === controller) request.current = null
@@ -94,6 +96,7 @@ export function UnitField({
 
   const changeDraft = (next: string) => {
     setDraft(next)
+    setNoMatch(null)
     if (readOnly) return
     if (timer.current !== null) clearTimeout(timer.current)
     timer.current = null
@@ -112,6 +115,7 @@ export function UnitField({
   const closeList = () => {
     stopSearch()
     setResults([])
+    setNoMatch(null)
   }
 
   const commit = () => {
@@ -139,8 +143,8 @@ export function UnitField({
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-center gap-1">
-        <Label htmlFor={id}>Unit</Label>
-        <InfoTip label="Unit" text={FIELD_TIPS.unit} />
+        <Label htmlFor={id}>{CODES.unitTitle}</Label>
+        <InfoTip label={CODES.unitTitle} text={FIELD_TIPS.unit} />
       </div>
       <div className="grid grid-cols-2 gap-2">
         <div className="flex min-w-0 flex-col gap-1">
@@ -225,6 +229,11 @@ export function UnitField({
           ))}
         </ul>
       )}
+      {!readOnly && !showList && noMatch !== null && (
+        <p role="status" className={HINT}>
+          {CODES.unitNoResults(noMatch)}
+        </p>
+      )}
       {mark === 'unknown' &&
         !readOnly &&
         (suggestion !== null ? (
@@ -251,36 +260,40 @@ export function UnitField({
 function StatusMark({ status }: { status: LookupStatus }) {
   const place =
     'absolute top-1/2 right-2 flex size-4 -translate-y-1/2 items-center justify-center'
-  if (status === 'unchecked') {
+  if (status !== 'unknown') {
+    const text =
+      status === 'unchecked'
+        ? CODES.unitUnchecked
+        : status === 'ok'
+          ? CODES.statusOk
+          : CODES.statusPending
+    const Icon =
+      status === 'unchecked'
+        ? CircleHelpIcon
+        : status === 'ok'
+          ? CheckIcon
+          : EllipsisIcon
     return (
       <span
         role="img"
         data-status={status}
-        aria-label={CODES.unitUnchecked}
-        title={CODES.unitUnchecked}
-        className={cn(place, 'text-muted-foreground')}
+        aria-label={text}
+        title={text}
+        className={cn(
+          place,
+          status === 'ok' ? 'text-accent-foreground' : 'text-muted-foreground',
+        )}
       >
-        <CircleHelpIcon aria-hidden className="size-4" strokeWidth={1.75} />
+        <Icon aria-hidden className="size-4" strokeWidth={1.75} />
       </span>
     )
   }
-  const Icon =
-    status === 'ok'
-      ? CheckIcon
-      : status === 'unknown'
-        ? TriangleAlertIcon
-        : EllipsisIcon
+  const Icon = TriangleAlertIcon
   return (
     <span
       aria-hidden
       data-status={status}
-      className={cn(
-        place,
-        'pointer-events-none',
-        status === 'ok' && 'text-accent-foreground',
-        status === 'unknown' && 'text-warning-fg',
-        status === 'pending' && 'text-muted-foreground',
-      )}
+      className={cn(place, 'pointer-events-none text-warning-fg')}
     >
       <Icon className="size-4" strokeWidth={1.75} />
     </span>

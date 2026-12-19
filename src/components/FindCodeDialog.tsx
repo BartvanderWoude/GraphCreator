@@ -1,4 +1,5 @@
 import { useEffect, useId, useState, type FormEvent } from 'react'
+import { toast } from 'sonner'
 import { addLoincCode, hasCode } from '@/components/addLoincCode'
 import { Button } from '@/components/ui/button'
 import {
@@ -24,6 +25,7 @@ import {
   isSystemUri,
   loincKind,
   SYSTEM_LABELS,
+  systemLabel,
 } from '@/model/codes'
 import type { GNode, NodeCode } from '@/model/graph'
 import { CODE_SYSTEMS } from '@/model/schema'
@@ -230,6 +232,13 @@ function ByHandForm({ node, onAdded }: { node: GNode; onAdded(): void }) {
   const problem =
     entry.code !== '' && uriOk && !other ? checkCodeFormat(entry) : null
   const canAdd = entry.code !== '' && uriOk && !duplicate
+  const uriProblem = uri.trim() !== '' && !uriOk
+  const showDuplicate = entry.code !== '' && uriOk && duplicate
+  const codeNote = showDuplicate
+    ? CODES.duplicate
+    : problem
+      ? CODES.formatProblem(problem)
+      : null
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
@@ -238,6 +247,7 @@ function ByHandForm({ node, onAdded }: { node: GNode; onAdded(): void }) {
     updateNode(node.id, {
       codes: [...(node.codes ?? []), { ...entry, display: label.trim() }],
     })
+    toast(CODES.addedByHand(systemLabel(entry.system), entry.code))
     onAdded()
   }
 
@@ -270,9 +280,19 @@ function ByHandForm({ node, onAdded }: { node: GNode; onAdded(): void }) {
             value={uri}
             autoComplete="off"
             spellCheck={false}
-            aria-invalid={uri.trim() !== '' && !uriOk}
+            aria-invalid={uriProblem}
+            aria-describedby={uriProblem ? `${id}-uri-problem` : undefined}
             onChange={(e) => setUri(e.target.value)}
           />
+          {uriProblem && (
+            <p
+              id={`${id}-uri-problem`}
+              role="status"
+              className="text-[13px] leading-[1.4] text-warning-fg"
+            >
+              {CODES.systemUriProblem}
+            </p>
+          )}
         </div>
       )}
 
@@ -284,16 +304,16 @@ function ByHandForm({ node, onAdded }: { node: GNode; onAdded(): void }) {
           value={code}
           autoComplete="off"
           spellCheck={false}
-          aria-describedby={problem ? `${id}-problem` : undefined}
+          aria-describedby={codeNote ? `${id}-problem` : undefined}
           onChange={(e) => setCode(e.target.value)}
         />
-        {problem && (
+        {codeNote && (
           <p
             id={`${id}-problem`}
             role="status"
             className="text-[13px] leading-[1.4] text-warning-fg"
           >
-            {CODES.formatProblem(problem)}
+            {codeNote}
           </p>
         )}
       </div>
