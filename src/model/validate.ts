@@ -1,3 +1,10 @@
+import {
+  checkCodeFormat,
+  codeKey,
+  isKnownSystem,
+  isSystemUri,
+  systemLabel,
+} from './codes'
 import { findCycle } from './cycle'
 import type { GEdge, GNode, Graph } from './graph'
 import type { Issue } from './result'
@@ -36,12 +43,19 @@ export function validateGraph(graph: Graph): {
         message: `Node "${name}" has levels, but only categorical and ordinal variables can have levels.`,
       })
     }
-    if (node.unit !== undefined && !isNumericType(node.varType)) {
+    if (
+      (node.unit !== undefined || node.unitLabel !== undefined) &&
+      !isNumericType(node.varType)
+    ) {
       errors.push({
         message: `Node "${name}" has a unit, but only continuous and discrete variables can have a unit.`,
       })
     }
+    if (node.unitLabel !== undefined && node.unit === undefined) {
+      errors.push({ message: `Node "${name}" has a unit label but no unit.` })
+    }
     errors.push(...shareErrors(node, name))
+    errors.push(...codeErrors(node, name))
 
     if (node.varType === undefined) {
       warnings.push({
@@ -136,6 +150,50 @@ function shareErrors(node: GNode, name: string): Issue[] {
   return errors
 }
 
+function codeErrors(node: GNode, name: string): Issue[] {
+  const errors: Issue[] = []
+  const seen = new Set<string>()
+  const reported = new Set<string>()
+  for (const code of node.codes ?? []) {
+    if (!isKnownSystem(code.system) && !isSystemUri(code.system)) {
+      errors.push({
+        message: `Node "${name}" has a code with system "${code.system}", which is not a known code system or a URI.`,
+      })
+    }
+    if (code.code.trim() === '') {
+      errors.push({ message: `Node "${name}" has a code without a code.` })
+      continue
+    }
+    const key = codeKey(code)
+    if (seen.has(key) && !reported.has(key)) {
+      errors.push({
+        message: `Node "${name}" has the code ${systemLabel(code.system)} ${code.code} more than once.`,
+      })
+      reported.add(key)
+    }
+    seen.add(key)
+  }
+  return errors
+}
+
+function codeWarnings(node: GNode, name: string): Issue[] {
+  const warnings: Issue[] = []
+  const seen = new Set<string>()
+  for (const code of node.codes ?? []) {
+    const key = codeKey(code)
+    if (code.code.trim() === '' || seen.has(key)) continue
+    seen.add(key)
+    const reason = checkCodeFormat(code)
+    if (reason !== null) {
+      warnings.push({
+        message: `The ${systemLabel(code.system)} code "${code.code}" of "${name}" ${reason}.`,
+        nodeId: node.id,
+      })
+    }
+  }
+  return warnings
+}
+
 function percent(total: number): string {
   const rounded = Math.round(total * 1000) / 10
   return `${rounded === 0 ? 0 : rounded}%`
@@ -166,6 +224,7 @@ function nodeDetailWarnings(graph: Graph, node: GNode): Issue[] {
       })
     }
   }
+  warnings.push(...codeWarnings(node, name))
   return warnings
 }
 

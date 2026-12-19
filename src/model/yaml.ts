@@ -10,7 +10,7 @@ import {
   type Node as YamlNode,
 } from 'yaml'
 import type { core } from 'zod'
-import type { GEdge, GNode, Graph } from './graph'
+import type { GEdge, GNode, Graph, NodeCode } from './graph'
 import { newId } from './graph'
 import { autoLayout } from './layout'
 import type { Issue, Result } from './result'
@@ -152,6 +152,8 @@ function zodIssues(issue: core.$ZodIssue, raw: unknown, lines: Lines): Issue[] {
       if (path.length === 0) message = `Unknown field "${key}" at top level.`
       else if (subject && field.length === 0)
         message = `${subject}: unknown field "${key}".`
+      else if (subject)
+        message = `${subject}: unknown field "${key}" in ${name}.`
       else message = `Unknown field "${key}" in ${dotted}.`
       return {
         message,
@@ -283,6 +285,18 @@ export function parseYaml(text: string): Result<Graph> {
     if (description !== undefined) node.description = description
     const unit = optionalText(n.unit)
     if (unit !== undefined) node.unit = unit
+    const unitLabel = optionalText(n.unit_label)
+    if (unitLabel !== undefined) node.unitLabel = unitLabel
+    if (n.codes !== undefined && n.codes.length > 0) {
+      node.codes = n.codes.map((c) => {
+        const code: NodeCode = { system: c.system.trim(), code: c.code.trim() }
+        const display = optionalText(c.display)
+        if (display !== undefined) code.display = display
+        const version = optionalText(c.version)
+        if (version !== undefined) code.version = version
+        return code
+      })
+    }
     nodes.push(node)
     if (!idByName.has(node.name)) idByName.set(node.name, node.id)
   }
@@ -417,6 +431,22 @@ export function toYaml(graph: Graph): string {
     }
     return seq
   }
+  const codeList = (codes: NodeCode[]) => {
+    const seq = doc.createNode(
+      codes.map((c) => {
+        const out: Record<string, unknown> = { system: c.system, code: c.code }
+        if (c.display !== undefined) out.display = c.display
+        if (c.version !== undefined) out.version = c.version
+        return out
+      }),
+    )
+    if (isSeq(seq)) {
+      for (const item of seq.items) {
+        if (isMap(item)) item.flow = true
+      }
+    }
+    return seq
+  }
 
   const file: Record<string, unknown> = { schema: SCHEMA_ID }
   if (graph.name !== undefined) file.name = graph.name
@@ -428,7 +458,11 @@ export function toYaml(graph: Graph): string {
     if (n.levels !== undefined) out.levels = flow(n.levels)
     if (n.shares !== undefined) out.shares = flow(n.shares.map(noNegativeZero))
     if (n.description !== undefined) out.description = n.description
+    if (n.codes !== undefined && n.codes.length > 0) {
+      out.codes = codeList(n.codes)
+    }
     if (n.unit !== undefined) out.unit = n.unit
+    if (n.unitLabel !== undefined) out.unit_label = n.unitLabel
     if (n.form !== undefined) out.form = n.form
     out.pos = flow([roundPx(n.pos.x), roundPx(n.pos.y)])
     return out

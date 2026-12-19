@@ -2371,7 +2371,7 @@ The display options of 4.18 are switched in the side panel, so the canvas shows 
 
 ## 8. Implementation phases
 
-Phases form a dependency graph and are grouped into waves. Every phase in a wave depends only on phases in earlier waves and owns a disjoint set of files, so a wave can run in parallel (one sub agent per phase, "run wave N") or phase by phase. Each phase is one commit and leaves the full test suite passing. Status: `[ ]` to do, `[x]` done (with the commit hash).
+Phases form a dependency graph and are grouped into waves. Every phase in a wave depends only on phases in earlier waves and owns a disjoint set of files, so a wave can run in parallel (one sub agent per phase, "run wave N") or phase by phase. A wave is one commit and leaves the full test suite passing; phases are not committed one by one. Status: `[ ]` to do, `[x]` done (with the commit hash; several older phases carry their own hash from when phases were committed separately).
 
 General rules for every phase:
 

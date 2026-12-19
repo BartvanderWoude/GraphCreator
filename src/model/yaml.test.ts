@@ -730,3 +730,293 @@ describe('the graph lock (spec 4.17)', () => {
     expect(result.ok === false && result.errors[0].path).toBe('locked')
   })
 })
+
+describe('medical codes (codes spec 3.1)', () => {
+  const example = [
+    'schema: graphcreator/0.1',
+    'name: Metformin and HbA1c',
+    'nodes:',
+    '  - name: Age',
+    '    var_type: continuous',
+    '    unit: a',
+    '    unit_label: years',
+    '    pos: [0, 0]',
+    '  - name: Type 2 diabetes',
+    '    var_type: categorical',
+    '    levels: ["no", "yes"]',
+    '    codes:',
+    '      - {system: snomed, code: "44054006", display: Diabetes mellitus type 2}',
+    '      - {system: icd-10-gm, code: E11}',
+    '    pos: [0, 160]',
+    '  - name: Metformin use',
+    '    role: exposure',
+    '    var_type: categorical',
+    '    levels: ["no", "yes"]',
+    '    codes:',
+    '      - {system: atc, code: A10BA02, display: Metformin}',
+    '    pos: [300, 0]',
+    '  - name: HbA1c',
+    '    role: outcome',
+    '    var_type: continuous',
+    '    codes:',
+    '      - {system: loinc, code: 4548-4, display: Hemoglobin A1c/Hemoglobin.total in Blood}',
+    '    unit: "%"',
+    '    pos: [300, 160]',
+    'edges:',
+    '  - from: Type 2 diabetes',
+    '    to: Metformin use',
+    '  - from: Metformin use',
+    '    to: HbA1c',
+    '  - from: Age',
+    '    to: HbA1c',
+    '',
+  ].join('\n')
+
+  const file = (...nodeLines: string[]) =>
+    ['schema: graphcreator/0.1', 'nodes:', ...nodeLines, 'edges: []', ''].join(
+      '\n',
+    )
+
+  it('reads the codes and the unit label of the example', () => {
+    const g = ok(parseYaml(example)).value
+    expect(g.nodes[0]).toEqual({
+      id: 'n1',
+      name: 'Age',
+      role: 'other',
+      varType: 'continuous',
+      unit: 'a',
+      unitLabel: 'years',
+      pos: { x: 0, y: 0 },
+    })
+    expect(g.nodes[1].codes).toEqual([
+      {
+        system: 'snomed',
+        code: '44054006',
+        display: 'Diabetes mellitus type 2',
+      },
+      { system: 'icd-10-gm', code: 'E11' },
+    ])
+    expect(g.nodes[2].codes).toEqual([
+      { system: 'atc', code: 'A10BA02', display: 'Metformin' },
+    ])
+    expect(g.nodes[3].codes).toEqual([
+      {
+        system: 'loinc',
+        code: '4548-4',
+        display: 'Hemoglobin A1c/Hemoglobin.total in Blood',
+      },
+    ])
+    expect(g.nodes[3].unit).toBe('%')
+    expect(g.nodes[3].unitLabel).toBeUndefined()
+    expect(g.nodes[0].codes).toBeUndefined()
+  })
+
+  it('round-trips the example exactly', () => {
+    const out = toYaml(ok(parseYaml(example)).value)
+    expect(out).toBe(example)
+    expect(toYaml(ok(parseYaml(out)).value)).toBe(out)
+  })
+
+  it('writes node keys and code keys in the order of the spec', () => {
+    const g: Graph = {
+      nodes: [
+        {
+          id: 'n1',
+          pos: { x: 0, y: 0 },
+          form: 'linear',
+          unitLabel: 'grams',
+          unit: 'g',
+          codes: [
+            {
+              version: '2.83',
+              display: 'Body weight',
+              code: '29463-7',
+              system: 'loinc',
+            },
+            { code: '27113001', system: 'http://snomed.info/sct' },
+          ],
+          description: 'Measured at intake',
+          varType: 'continuous',
+          role: 'outcome',
+          name: 'Weight',
+        },
+      ],
+      edges: [],
+    }
+    const out = toYaml(g)
+    expect(out).toBe(
+      [
+        'schema: graphcreator/0.1',
+        'nodes:',
+        '  - name: Weight',
+        '    role: outcome',
+        '    var_type: continuous',
+        '    description: Measured at intake',
+        '    codes:',
+        '      - {system: loinc, code: 29463-7, display: Body weight, version: "2.83"}',
+        '      - {system: http://snomed.info/sct, code: "27113001"}',
+        '    unit: g',
+        '    unit_label: grams',
+        '    form: linear',
+        '    pos: [0, 0]',
+        'edges: []',
+        '',
+      ].join('\n'),
+    )
+    expect(ok(parseYaml(out)).value.nodes[0]).toEqual({
+      id: 'n1',
+      name: 'Weight',
+      role: 'outcome',
+      varType: 'continuous',
+      description: 'Measured at intake',
+      codes: [
+        {
+          system: 'loinc',
+          code: '29463-7',
+          display: 'Body weight',
+          version: '2.83',
+        },
+        { system: 'http://snomed.info/sct', code: '27113001' },
+      ],
+      unit: 'g',
+      unitLabel: 'grams',
+      form: 'linear',
+      pos: { x: 0, y: 0 },
+    })
+  })
+
+  it('quotes all-digit codes so a YAML 1.1 reader keeps them as text', () => {
+    const g: Graph = {
+      nodes: [
+        {
+          id: 'n1',
+          name: 'A',
+          role: 'other',
+          codes: [
+            { system: 'snomed', code: '44054006' },
+            { system: 'snomed', code: '0123456', display: '1e3' },
+          ],
+          pos: { x: 0, y: 0 },
+        },
+      ],
+      edges: [],
+    }
+    const out = toYaml(g)
+    expect(out).toContain('      - {system: snomed, code: "44054006"}\n')
+    expect(out).toContain(
+      '      - {system: snomed, code: "0123456", display: "1e3"}\n',
+    )
+    expect(ok(parseYaml(out)).value.nodes[0].codes).toEqual(g.nodes[0].codes)
+  })
+
+  it('keeps labels with YAML punctuation intact', () => {
+    const codes = [
+      {
+        system: 'loinc',
+        code: '4548-4',
+        display: 'Ratio: a, b {c} [d] # "e"',
+      },
+    ]
+    const g: Graph = {
+      nodes: [
+        { id: 'n1', name: 'A', role: 'other', codes, pos: { x: 0, y: 0 } },
+      ],
+      edges: [],
+    }
+    const out = toYaml(g)
+    expect(out.split('\n')[4]).toMatch(/^ {6}- \{system: loinc, .*\}$/)
+    expect(ok(parseYaml(out)).value.nodes[0].codes).toEqual(codes)
+  })
+
+  it('trims codes and drops empty optional texts', () => {
+    const g = ok(
+      parseYaml(
+        file(
+          '  - name: A',
+          '    var_type: continuous',
+          '    codes:',
+          '      - {system: " loinc ", code: " 4548-4 ", display: "  ", version: ""}',
+          '    unit: g',
+          '    unit_label: "  "',
+          '    pos: [0, 0]',
+          '  - name: B',
+          '    codes: []',
+          '    pos: [0, 100]',
+        ),
+      ),
+    ).value
+    expect(g.nodes[0].codes).toEqual([{ system: 'loinc', code: '4548-4' }])
+    expect('unitLabel' in g.nodes[0]).toBe(false)
+    expect('codes' in g.nodes[1]).toBe(false)
+    const out = toYaml(g)
+    expect(out).toContain('      - {system: loinc, code: 4548-4}\n')
+    expect(out).not.toContain('display')
+    expect(out).not.toContain('unit_label')
+    expect(out.match(/codes:/g)).toHaveLength(1)
+  })
+
+  it('does not write an empty codes list', () => {
+    const g: Graph = {
+      nodes: [
+        { id: 'n1', name: 'A', role: 'other', codes: [], pos: { x: 0, y: 0 } },
+      ],
+      edges: [],
+    }
+    expect(toYaml(g)).not.toContain('codes')
+  })
+
+  it('writes a file without the new keys byte for byte as before', () => {
+    let count = 0
+    for (const [path, text] of Object.entries(fixtures)) {
+      if (path.endsWith('/minimal.dag.yaml')) continue
+      const result = parseYaml(text)
+      if (!result.ok) continue
+      expect(text, path).not.toMatch(/codes|unit_label/)
+      expect(toYaml(result.value), path).toBe(text)
+      count++
+    }
+    expect(count).toBeGreaterThanOrEqual(3)
+  })
+
+  it('refuses an unknown key inside a code, naming the node', () => {
+    const errs = errors(
+      parseYaml(
+        file(
+          '  - name: HbA1c',
+          '    codes:',
+          '      - {system: loinc, code: 4548-4, label: Hemoglobin A1c}',
+          '    pos: [0, 0]',
+        ),
+      ),
+    )
+    expect(messages(errs)).toEqual([
+      'Node "HbA1c": unknown field "label" in item 1 of codes.',
+    ])
+    expect(errs[0].path).toBe('nodes.0.codes.0.label')
+    expect(errs[0].line).toBe(5)
+  })
+
+  it('describes a malformed code in the existing wording', () => {
+    const errs = errors(
+      parseYaml(
+        file(
+          '  - name: Diabetes',
+          '    codes:',
+          '      - {system: snomed}',
+          '      - {system: snomed, code: 44054006}',
+          '    pos: [0, 0]',
+          '  - name: B',
+          '    codes: E11',
+          '    unit_label: 5',
+          '    pos: [0, 100]',
+        ),
+      ),
+    )
+    expect(messages(errs)).toEqual([
+      'Node "Diabetes": codes.0.code is missing.',
+      'Node "Diabetes": codes.1.code must be text.',
+      'Node "B": codes must be a list.',
+      'Node "B": unit_label must be text.',
+    ])
+  })
+})

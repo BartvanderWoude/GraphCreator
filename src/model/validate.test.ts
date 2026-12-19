@@ -141,6 +141,250 @@ describe('validateGraph', () => {
   })
 })
 
+describe('validateGraph: codes and unit labels (codes spec 4.1)', () => {
+  const errorsOf = (...nodes: GNode[]) =>
+    messages(validateGraph({ nodes, edges: [] }).errors)
+
+  it('reports nothing for well-formed codes and a labelled unit', () => {
+    const g: Graph = {
+      nodes: [
+        node('Age', { unit: 'a', unitLabel: 'years' }),
+        node('HbA1c', {
+          unit: '%',
+          codes: [
+            {
+              system: 'loinc',
+              code: '4548-4',
+              display: 'Hemoglobin A1c/Hemoglobin.total in Blood',
+            },
+          ],
+        }),
+        node('Diabetes', {
+          ...cat('no', 'yes'),
+          codes: [
+            { system: 'snomed', code: '44054006' },
+            { system: 'icd-10-gm', code: 'E11' },
+            { system: 'icd-10', code: 'E11' },
+            { system: 'atc', code: 'A10BA02' },
+            { system: 'https://example.org/codes', code: 'anything' },
+          ],
+        }),
+      ],
+      edges: [],
+    }
+    expect(validateGraph(g)).toEqual({ errors: [], warnings: [] })
+  })
+
+  it('reports a system that is neither a known name nor a URI', () => {
+    expect(
+      errorsOf(
+        node('A', {
+          codes: [
+            { system: 'lonic', code: '4548-4' },
+            { system: 'LOINC', code: '4548-4' },
+            { system: 'http://', code: '4548-4' },
+            { system: 'http://loinc.org', code: '4548-4' },
+          ],
+        }),
+      ),
+    ).toEqual([
+      'Node "A" has a code with system "lonic", which is not a known code system or a URI.',
+      'Node "A" has a code with system "LOINC", which is not a known code system or a URI.',
+      'Node "A" has a code with system "http://", which is not a known code system or a URI.',
+    ])
+  })
+
+  it('reports a code that is empty after trimming', () => {
+    expect(
+      errorsOf(
+        node('A', {
+          codes: [
+            { system: 'loinc', code: '' },
+            { system: 'snomed', code: '  ' },
+          ],
+        }),
+      ),
+    ).toEqual([
+      'Node "A" has a code without a code.',
+      'Node "A" has a code without a code.',
+    ])
+  })
+
+  it('reports the same system and code twice on one node, once', () => {
+    expect(
+      errorsOf(
+        node('A', {
+          codes: [
+            { system: 'loinc', code: '4548-4' },
+            { system: 'icd-10-gm', code: 'E11' },
+            { system: 'loinc', code: '4548-4', display: 'HbA1c' },
+            { system: 'loinc', code: '4548-4' },
+            { system: 'http://loinc.org', code: '4548-4' },
+            { system: 'http://loinc.org', code: '4548-4' },
+          ],
+        }),
+      ),
+    ).toEqual([
+      'Node "A" has the code LOINC 4548-4 more than once.',
+      'Node "A" has the code http://loinc.org 4548-4 more than once.',
+    ])
+  })
+
+  it('allows the same code under two systems and on two nodes', () => {
+    expect(
+      errorsOf(
+        node('A', {
+          codes: [
+            { system: 'icd-10-gm', code: 'E11' },
+            { system: 'icd-10', code: 'E11' },
+          ],
+        }),
+        node('B', { codes: [{ system: 'icd-10-gm', code: 'E11' }] }),
+      ),
+    ).toEqual([])
+  })
+
+  it('reports a unit label without a unit', () => {
+    expect(errorsOf(node('A', { unitLabel: 'years' }))).toEqual([
+      'Node "A" has a unit label but no unit.',
+    ])
+  })
+
+  it('reports a unit label on a node that is not continuous or discrete', () => {
+    expect(
+      errorsOf(
+        node('A', { ...cat('x', 'y'), unit: 'a', unitLabel: 'years' }),
+        node('B', { varType: undefined, unit: 'a', unitLabel: 'years' }),
+        node('C', { varType: 'discrete', unit: 'a', unitLabel: 'years' }),
+      ),
+    ).toEqual([
+      'Node "A" has a unit, but only continuous and discrete variables can have a unit.',
+      'Node "B" has a unit, but only continuous and discrete variables can have a unit.',
+    ])
+  })
+
+  it('reports both errors for a lone unit label on the wrong type', () => {
+    expect(
+      errorsOf(node('A', { ...cat('x', 'y'), unitLabel: 'years' })),
+    ).toEqual([
+      'Node "A" has a unit, but only continuous and discrete variables can have a unit.',
+      'Node "A" has a unit label but no unit.',
+    ])
+  })
+
+  it('puts the code errors after the share errors', () => {
+    expect(
+      errorsOf(
+        node('A', {
+          ...cat('x', 'y'),
+          shares: [0.5],
+          codes: [{ system: 'lonic', code: '' }],
+        }),
+      ),
+    ).toEqual([
+      'Node "A" has 1 share for 2 levels.',
+      'Node "A" has a code with system "lonic", which is not a known code system or a URI.',
+      'Node "A" has a code without a code.',
+    ])
+  })
+
+  it('warns about a code that does not fit the format of its system', () => {
+    const g: Graph = {
+      nodes: [
+        node('n1', {
+          name: 'HbA1c',
+          codes: [
+            { system: 'loinc', code: '4548-5' },
+            { system: 'loinc', code: '4548' },
+            { system: 'snomed', code: '44054007' },
+            { system: 'snomed', code: '4405' },
+            { system: 'icd-10-gm', code: 'E1' },
+            { system: 'icd-10', code: 'E1' },
+            { system: 'atc', code: 'A1' },
+          ],
+        }),
+      ],
+      edges: [],
+    }
+    const result = validateGraph(g)
+    expect(result.errors).toEqual([])
+    expect(result.warnings).toEqual([
+      {
+        message: 'The LOINC code "4548-5" of "HbA1c" has a wrong check digit.',
+        nodeId: 'n1',
+      },
+      {
+        message:
+          'The LOINC code "4548" of "HbA1c" does not look like a LOINC code (digits, a dash and one digit, such as 4548-4).',
+        nodeId: 'n1',
+      },
+      {
+        message:
+          'The SNOMED CT code "44054007" of "HbA1c" has a wrong check digit.',
+        nodeId: 'n1',
+      },
+      {
+        message:
+          'The SNOMED CT code "4405" of "HbA1c" does not look like a SNOMED CT code (6 to 18 digits).',
+        nodeId: 'n1',
+      },
+      {
+        message:
+          'The ICD-10-GM code "E1" of "HbA1c" does not look like an ICD-10 code (such as E11 or E11.9).',
+        nodeId: 'n1',
+      },
+      {
+        message:
+          'The ICD-10 code "E1" of "HbA1c" does not look like an ICD-10 code (such as E11 or E11.9).',
+        nodeId: 'n1',
+      },
+      {
+        message:
+          'The ATC code "A1" of "HbA1c" does not look like an ATC code (such as A10BA02).',
+        nodeId: 'n1',
+      },
+    ])
+  })
+
+  it('gives no format warning for a URI system, an unknown system, an empty code or a repeat', () => {
+    const g: Graph = {
+      nodes: [
+        node('A', {
+          codes: [
+            { system: 'http://loinc.org', code: '4548-5' },
+            { system: 'lonic', code: '4548-5' },
+            { system: 'loinc', code: '' },
+            { system: 'atc', code: 'A1' },
+            { system: 'atc', code: 'A1' },
+          ],
+        }),
+      ],
+      edges: [],
+    }
+    expect(messages(validateGraph(g).warnings)).toEqual([
+      'The ATC code "A1" of "A" does not look like an ATC code (such as A10BA02).',
+    ])
+  })
+
+  it('puts the format warning after the other warnings of the node', () => {
+    const g: Graph = {
+      nodes: [
+        node('A', {
+          varType: undefined,
+          form: 'linear',
+          codes: [{ system: 'atc', code: 'A1' }],
+        }),
+      ],
+      edges: [],
+    }
+    expect(messages(validateGraph(g).warnings)).toEqual([
+      'Node "A" has no variable type.',
+      'Node "A" has a functional form but no causes.',
+      'The ATC code "A1" of "A" does not look like an ATC code (such as A10BA02).',
+    ])
+  })
+})
+
 describe('validateGraph: simulation details (spec 4.16)', () => {
   const example: Graph = {
     name: 'Surgical site infection',

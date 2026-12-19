@@ -1,6 +1,6 @@
 # Medical codes design
 
-**Status:** design agreed 2026-12-19; wave 36 (phase 80, the contracts) is done, waves 37–38 (phases 81–88) are not built yet. This document is the brief for the implementation sessions. It extends [SPEC.md](SPEC.md), whose sections 3–7 stay binding; where this document changes a rule of SPEC.md, it says so. Phases and waves are numbered on from SPEC.md (phase 80, wave 36). Find status with `grep -n "^### Wave\|^#### Phase" docs/CODES_SPEC.md`.
+**Status:** design agreed 2026-12-19; waves 36–37 (phases 80–87: the contracts and the parts) are done; wave 38 (phase 88, wiring the parts into the app) is not built yet, so the app does not show codes yet. This document is the brief for the implementation sessions. It extends [SPEC.md](SPEC.md), whose sections 3–7 stay binding; where this document changes a rule of SPEC.md, it says so. Phases and waves are numbered on from SPEC.md (phase 80, wave 36). Find status with `grep -n "^### Wave\|^#### Phase" docs/CODES_SPEC.md`.
 
 ## 1. Purpose
 
@@ -273,9 +273,9 @@ export const MAX_LOOKUPS_AT_ONCE = 4
 
 - Keys: `loinc` by code, `ucum` by unit, `suggestions` by the trimmed node name.
 - `ok`: NLM answered and knows the code or unit. `unknown`: NLM answered and does not. `unchecked`: NLM could not be asked. `pending`: a request is out.
-- `checkGraph` starts a lookup for every LOINC code that passes `checkCodeFormat` and every `unit` that has no entry yet or is `unchecked`. At most 4 requests run at once; the rest wait in a queue.
+- `checkGraph` starts a lookup for every LOINC code (system `loinc`) that passes `checkCodeFormat` and every `unit` that has no entry yet. An `unchecked` entry is not asked again on every edit, only after `retryUnchecked`. At most 4 requests run at once, suggestions included; the rest wait in a queue.
 - `suggestFor(name)` runs `searchLoinc(name, { max: 3 })` once per name.
-- `retryUnchecked` resets `unchecked` entries so the next `checkGraph` asks again. It is called on the browser's `online` event.
+- `retryUnchecked` removes `unchecked` entries (codes, units and suggestions) so the next `checkGraph` asks again. It is called on the browser's `online` event.
 - `setTerminologyClient` replaces the four client functions, for unit tests; `terminologyClient()` returns the current ones. The store always calls NLM through it.
 - `lookupWarnings` and `codeStatus` are pure; 4.2 gives the rules.
 
@@ -481,13 +481,21 @@ The notices appear at the foot of the Find a code dialog, in README.md and in FO
 | Where the design lives | `docs/CODES_SPEC.md` | New sections in SPEC.md | SPEC.md is over 4,000 lines; IDEAS.md allows a `docs/<TOPIC>_SPEC.md`. |
 | Lessons and locked graphs | No lookups or suggestions in a lesson; a locked graph is checked but gets no suggestions | Same behaviour everywhere | Keeps lessons free of network calls; a locked graph cannot take a new code anyway. Made while writing; open to change. |
 | When suggestions are asked | Once per committed node name | On every keystroke | Fewer requests, and half-typed names are not sent. Made while writing; open to change. |
+| Retrying failed lookups | Only after the browser comes back online (`retryUnchecked`) | On every graph change | Decided while building phase 84: retrying on each edit would hammer a service that is down. |
+| Find a code during a lesson | Hidden, together with the suggestions and the note | Open the dialog on the by-hand form | Decided while building phase 85: the dialog searches on opening, and nothing is looked up in a lesson. |
+| Make primary | Clicking a row after the first opens a menu with "Make primary" | A separate menu button per row | Decided while building phase 85; open to change. |
+| Status marks | Lucide icons with a `data-status` attribute | The text glyphs of the sketches | SPEC.md 5.7.5 asks for Lucide icons. |
+| Unit list | An inline list under the unit and label boxes | A popover | Decided while building phase 86: no new component, and choosing an entry is one commit. |
+| Unit drafts | Reset when the node's unit or label changes from outside | Keep the draft | Decided while building phase 86: otherwise a later blur overwrites an autofilled unit. |
+| Unknown-key message inside a code | `Node "N": unknown field "X" in item 1 of codes.` | The generic `Unknown field "X" in nodes.0.codes.0.` | Decided while building phase 81, so the message names the node. |
+| A unit label alone on a node without a numeric type | Both errors: the unit error and the unit-label error | One error | Decided while building phase 82: each row of 4.1 is its own condition. |
 | `version` | Stored when given, not filled in automatically | Always filled | NLM's search does not report the LOINC release per answer. |
 | Licence notices and URIs | Placeholders now, tracked as GitHub issues #14–#16 | Settle them before building | User's choice: first make the feature work and be useful, then sort out the legal wording and credits. |
 | The unit tip in `e2e/editing.spec.ts` | Phase 80 also updates the test's own copy of the tip | Leave it to phase 88 | Deviation found while building: the test hard-codes the text, so the suite failed without it. The tip was also shortened to fit the 30-word limit that `copy.test.ts` checks. |
 
 ## 8. Implementation phases
 
-Phases form a dependency graph and are grouped into waves. Every phase in a wave depends only on phases in earlier waves and owns a disjoint set of files, so a wave can run in parallel (one sub agent per phase, "run wave N") or phase by phase. Each phase is one commit and leaves the full test suite passing. Status: `[ ]` to do, `[x]` done (with the commit hash).
+Phases form a dependency graph and are grouped into waves. Every phase in a wave depends only on phases in earlier waves and owns a disjoint set of files, so a wave can run in parallel (one sub agent per phase, "run wave N") or phase by phase. A wave is one commit and leaves the full test suite passing. Status: `[ ]` to do, `[x]` done (with the wave's commit hash).
 
 The general rules of SPEC.md section 8 apply to every phase: read both documents first; change only the files the phase owns; no new shadcn/ui components and no new npm dependencies; "all checks" means `npm run typecheck`, `npm run lint`, `npm test` and `npm run test:e2e`. Code and YAML carry no comments (the lint fails on them). No unit or end-to-end test calls NLM: unit tests pass a fake `fetchFn` or use `setTerminologyClient`, and Playwright tests answer the two NLM hosts with `page.route`.
 
@@ -500,10 +508,10 @@ The general rules of SPEC.md section 8 apply to every phase: read both documents
 | 82 | Format checks and validation | 80 | 37 | `src/model/codes.ts`, `src/model/codes.test.ts`, `src/model/validate.ts`, `src/model/validate.test.ts` |
 | 83 | NLM client | 80 | 37 | `src/lib/terminology.ts`, `src/lib/terminology.test.ts` |
 | 84 | Lookup store | 80 | 37 | `src/store/lookupStore.ts`, `src/store/lookupStore.test.ts` |
-| 85 | Codes block and Find a code dialog | 80 | 37 | `src/components/CodesSection.tsx`, `src/components/FindCodeDialog.tsx` |
+| 85 | Codes block and Find a code dialog | 80 | 37 | `src/components/CodesSection.tsx`, `src/components/FindCodeDialog.tsx`, `src/components/addLoincCode.ts` |
 | 86 | Unit field | 80 | 37 | `src/components/UnitField.tsx` |
 | 87 | Reader doc and notices | 80 | 37 | `docs/FORMAT.md`, `README.md`, `docs/IDEAS.md` |
-| 88 | Integration and end-to-end tests | 81–87 | 38 | `src/components/NodeEditor.tsx`, `src/components/FileActions.tsx`, `src/components/CodeDialog.tsx`, `src/App.tsx`, `e2e/codes.spec.ts`, `e2e/fixtures.ts`, this document's status lines, `docs/SPEC.md` (Status line) |
+| 88 | Integration and end-to-end tests | 81–87 | 38 | `src/components/NodeEditor.tsx`, `src/components/FileActions.tsx`, `src/components/CodeDialog.tsx`, `src/App.tsx`, `src/lib/copy.ts` (+ test), `src/components/CodesSection.tsx`, `FindCodeDialog.tsx` and `UnitField.tsx` (the missing texts only), `e2e/codes.spec.ts`, `e2e/fixtures.ts`, this document's status lines, `docs/SPEC.md` (Status line) |
 
 ### Wave 36: Code contracts [x]
 
@@ -526,11 +534,11 @@ Phases: 80. Parallel: single phase. Integration check after the wave: all checks
 - **Done when:** all checks pass and no behaviour of the app has changed, apart from the unit tooltip's text.
 - **Out of scope:** reading or writing the new keys, any check, any network call, any UI.
 
-### Wave 37: Code parts [ ]
+### Wave 37: Code parts [x] (commit hash to add)
 
 Phases: 81–87. Parallel: yes. Integration check after the wave: all checks.
 
-#### Phase 81: YAML read and write [ ]
+#### Phase 81: YAML read and write [x]
 
 - **Goal:** the file carries `codes` and `unit_label`.
 - **Depends on:** 80.
@@ -541,7 +549,7 @@ Phases: 81–87. Parallel: yes. Integration check after the wave: all checks.
 - **Done when:** `npm test` passes.
 - **Out of scope:** validation messages of 4.1.
 
-#### Phase 82: Format checks and validation [ ]
+#### Phase 82: Format checks and validation [x]
 
 - **Goal:** codes are checked offline.
 - **Depends on:** 80.
@@ -552,7 +560,7 @@ Phases: 81–87. Parallel: yes. Integration check after the wave: all checks.
 - **Done when:** `npm test` passes.
 - **Out of scope:** anything online.
 
-#### Phase 83: NLM client [ ]
+#### Phase 83: NLM client [x]
 
 - **Goal:** the four functions of 3.5 talk to NLM.
 - **Depends on:** 80.
@@ -563,7 +571,7 @@ Phases: 81–87. Parallel: yes. Integration check after the wave: all checks.
 - **Done when:** `npm test` passes.
 - **Out of scope:** caching, queueing.
 
-#### Phase 84: Lookup store [ ]
+#### Phase 84: Lookup store [x]
 
 - **Goal:** the session cache, the queue and the lookup warnings.
 - **Depends on:** 80.
@@ -574,7 +582,7 @@ Phases: 81–87. Parallel: yes. Integration check after the wave: all checks.
 - **Done when:** `npm test` passes.
 - **Out of scope:** the subscription to `graphStore` (phase 88).
 
-#### Phase 85: Codes block and Find a code dialog [ ]
+#### Phase 85: Codes block and Find a code dialog [x]
 
 - **Goal:** the two components of 4.3 and 4.4, not yet mounted.
 - **Depends on:** 80.
@@ -585,7 +593,7 @@ Phases: 81–87. Parallel: yes. Integration check after the wave: all checks.
 - **Done when:** `npm run typecheck` and `npm run lint` pass.
 - **Out of scope:** mounting in `NodeEditor.tsx`.
 
-#### Phase 86: Unit field [ ]
+#### Phase 86: Unit field [x]
 
 - **Goal:** the component of 4.6, not yet mounted.
 - **Depends on:** 80.
@@ -596,7 +604,7 @@ Phases: 81–87. Parallel: yes. Integration check after the wave: all checks.
 - **Done when:** `npm run typecheck` and `npm run lint` pass.
 - **Out of scope:** removing the old `UnitField` from `NodeEditor.tsx`.
 
-#### Phase 87: Reader doc and notices [ ]
+#### Phase 87: Reader doc and notices [x]
 
 - **Goal:** readers of the file know the new keys.
 - **Depends on:** 80.
@@ -617,7 +625,7 @@ Phases: 88. Parallel: single phase. Integration check after the wave: all checks
 - **Depends on:** 81–87.
 - **Owns files:** see the task graph.
 - **Contracts used:** everything above.
-- **Work:** mount `UnitField` and `CodesSection` in `NodeEditor.tsx` and remove the old unit function; merge `lookupWarnings` into `FileActions.tsx`; the 4.7 sentence in `CodeDialog.tsx`; the subscription and the `online` listener in `App.tsx`; a `mockNlm(page, answers)` helper in `e2e/fixtures.ts` that routes both NLM hosts, and a default route in the shared fixture that answers every NLM request with an empty result so no existing test reaches the network.
+- **Work:** mount `UnitField` and `CodesSection` in `NodeEditor.tsx` and remove the old unit function; merge `lookupWarnings` into `FileActions.tsx`; the 4.7 sentence in `CodeDialog.tsx`; the subscription and the `online` listener in `App.tsx`; a `mockNlm(page, answers)` helper in `e2e/fixtures.ts` that routes both NLM hosts, and a default route in the shared fixture that answers every NLM request with an empty result so no existing test reaches the network. Routes match on host and path, not on the query text: the client writes commas as `%2C`. Mount the unit field as `<UnitField id node readOnly onCommit={(patch) => updateNode(node.id, patch)} />`. Add the texts the components had to make up or leave out to `CODES` and use them: names for the ok and pending marks (`Checked`, `Checking…`), `Remove code <system> <code>`, `Add <code>`, a line for a duplicate (`This variable already has that code.`), a line for a system URI that is not a URI, a toast for a code added by hand (`Added <system> <code>.`), and a line when the unit search finds nothing. The components carry `data-status` on every status mark for the tests.
 - **Tests:** `e2e/codes.spec.ts`: a node named HbA1c shows suggestions and Add fills type and unit, undone in one step; the dialog searches, adds by hand and refuses a duplicate; a wrong check digit shows a warning; an unknown LOINC code shows a warning after lookup; the unit `years` offers the fix and the fix sets `a` with the label; NLM unreachable shows "not checked" and saving still works; a saved file contains `codes` and `unit_label` and opens again; a locked graph shows codes read-only; no NLM request is made during a lesson.
 - **Done when:** all checks pass; the status lines here and in SPEC.md say the feature is implemented.
 - **Out of scope:** everything in Open issues.
@@ -641,6 +649,9 @@ Phases: 88. Parallel: single phase. Integration check after the wave: all checks
 - **SNOMED CT licence:** the app stores labels a user types. Whether the hosted app needs a BfArM affiliate licence for that, and what to tell users outside Germany, is to be settled before SNOMED CT is promoted in the app (GitHub issue #16).
 - **NLM as a dependency:** there is no availability promise, and NLM asks to be contacted above 50,000 calls a day. If usage grows or the service proves unreliable, the options are an off switch, a bundled code list or an own UCUM checker (all in IDEAS.md).
 - **Node names leave the browser:** the suggestions send them. If that proves unwelcome in hospitals, make suggestions a click ("Find a code") instead of automatic.
+- **`suggestUcum` details:** `ms` is offered `m` (the trailing-s rule), which only shows if NLM ever calls `ms` unknown; only the micro sign `µ` is matched, not the Greek letter `μ`.
+- **A LOINC code written with the URI system** (`http://loinc.org` instead of `loinc`) is not looked up.
+- **FORMAT.md:** its example carries a SNOMED CT label (see GitHub issue #16), and its older bullet "Compared with a clean wound (the first level)…" reads against the no-reference-level rule; both are left for a later pass.
 - **Ordinal against categorical:** NLM does not expose LOINC's scale, so the type check cannot tell them apart.
 - **ICD-10-GM pattern:** the format check accepts the common forms; special suffixes beyond `!`, `*` and `+` would show a false warning.
 - **Units in other formats:** dagitty, GML, DOT and networkx now export the UCUM code and lose the label.

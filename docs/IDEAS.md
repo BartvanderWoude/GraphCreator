@@ -26,7 +26,7 @@ Adjustment sets, implied independencies, path highlighting, instrumental variabl
 
 ## Medical codes
 
-Codes on nodes (LOINC searchable; SNOMED CT, ICD-10-GM, ICD-10 and ATC typed by hand), UCUM units with a label, and lookup and checks through the US National Library of Medicine are designed in [CODES_SPEC.md](CODES_SPEC.md). The design follows the FHIR pattern of several codings per concept, which the German Medical Informatics Initiative core data set and the European Health Data Space specifications also use. Deferred:
+Codes on nodes (LOINC searchable; SNOMED CT, ICD-10-GM, ICD-10 and ATC typed by hand), UCUM units with a label, and lookup and checks through the US National Library of Medicine are built ([CODES_SPEC.md](CODES_SPEC.md); [FORMAT.md](FORMAT.md) for readers). The design follows the FHIR pattern of several codings per concept, which the German Medical Informatics Initiative core data set and the European Health Data Space specifications also use. Still deferred:
 
 - Codes per level of a categorical or ordinal node (LOINC answer lists and their answer codes, SNOMED CT values), so that categories match between data sets too.
 - Search for diagnoses: NLM's ICD-10-CM list behind a "Show diagnoses" button (US edition; codes match ICD-10-GM mostly at three characters).

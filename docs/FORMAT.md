@@ -4,7 +4,7 @@ GraphCreator saves a causal DAG (directed acyclic graph) as a YAML file named `<
 
 A file describes:
 
-- the **variables** (nodes): their name, role, type, levels, unit, description and position on the canvas;
+- the **variables** (nodes): their name, role, type, levels, unit, description, standard medical codes and position on the canvas;
 - the **arrows** (edges): which variable causes which, with evidence and a note;
 - optional **simulation details**: how common each level of a variable is (shares), how a variable's causes combine (form), whether an arrow raises or lowers its effect (sign) and how strong the effect is (strength).
 
@@ -20,6 +20,10 @@ nodes:
     var_type: categorical
     levels: ["no", "yes"]
     shares: [0.88, 0.12]
+    description: Type 2 diabetes at the time of surgery.
+    codes:
+      - {system: snomed, code: "44054006", display: Diabetes mellitus type 2}
+      - {system: icd-10-gm, code: E11}
     pos: [0, 0]
   - name: Wound class
     var_type: categorical
@@ -27,6 +31,11 @@ nodes:
     shares: [0.6, 0.3, 0.1]
     form: threshold
     pos: [0, 160]
+  - name: Age
+    var_type: continuous
+    unit: a
+    unit_label: years
+    pos: [0, 320]
   - name: SSI
     role: outcome
     var_type: categorical
@@ -47,6 +56,10 @@ edges:
     to: SSI
     sign: {clean: negative, clean-contaminated: positive, contaminated: positive}
     strength: large
+  - from: Age
+    to: SSI
+    sign: positive
+    strength: small
 ```
 
 In words:
@@ -55,9 +68,12 @@ In words:
 - Diabetes raises the risk of SSI, with a medium effect.
 - Diabetes makes a clean wound less likely and a contaminated wound more likely, with a small effect. It says nothing about clean-contaminated wounds.
 - Compared with a clean wound (the first level), clean-contaminated and contaminated wounds both raise the risk of SSI, with a large effect.
+- A higher age raises the risk of SSI, with a small effect.
 - The wound class depends on its cause through cut-offs (`threshold`), and the effects of SSI's causes add up in straight lines (`linear`).
+- Diabetes carries two codes, so that another hospital can find the matching column in its own data: the SNOMED CT concept 44054006 and the ICD-10-GM code E11 (see [Codes and units](#codes-and-units)).
+- Age is measured in years. `a` is the standard (UCUM) code for a year, and `years` is the wording for people.
 
-`no` and `yes` are in quotes because YAML 1.1 readers would otherwise read them as `false` and `true` (see [Text and YAML 1.1](#text-and-yaml-11)).
+`no`, `yes` and `44054006` are in quotes because YAML 1.1 readers would otherwise read them as `false`, `true` and a number (see [Text and YAML 1.1](#text-and-yaml-11)).
 
 ## The file
 
@@ -85,9 +101,36 @@ Each item of `nodes` is a map with these keys, written in this order:
 | `levels` | list of text | no | The values of a categorical or ordinal variable, in order. Only with those two types. |
 | `shares` | list of numbers | no | How common each level is, in level order. Only with `levels`. |
 | `description` | text | no | What the variable is, in words. |
-| `unit` | text | no | The unit of a continuous or discrete variable, such as `g` or `years`. Only with those two types. |
+| `codes` | list of codes | no | The standard concepts the variable stands for (see [Codes](#codes)). The first entry is the primary one. Missing means none; an empty list is not written. |
+| `unit` | text | no | The unit of a continuous or discrete variable as a UCUM code, such as `g`, `a` or `mg/dL`. Only with those two types. A file written before codes were added may hold free text here, such as `years`. |
+| `unit_label` | text | no | The unit in everyday words, such as `years`. Only together with `unit`. |
 | `form` | `linear`, `smooth` or `threshold` | no | How the variable's causes combine. |
 | `pos` | `[x, y]`, two numbers | no | The position on GraphCreator's canvas. |
+
+### Codes
+
+Each item of `codes` is a map with these keys, in this order. GraphCreator writes it in flow style on one line:
+
+| Key | Type | Required | Meaning |
+|---|---|---|---|
+| `system` | text | yes | The code book: a short name from the table below, or a full URI starting with `http://` or `https://`. |
+| `code` | text | yes | The code, exactly as the code book writes it. Always text: a code of digits only is written in quotes, such as `"44054006"` (see [Text and YAML 1.1](#text-and-yaml-11)). |
+| `display` | text | no | The code book's official label for the code. Stored so the file can be read without looking the code up. |
+| `version` | text | no | The release of the code book the label was taken from, such as `"2.83"`. |
+
+The short names GraphCreator knows, and the system URI each stands for in FHIR:
+
+| Short name | Code book | What it names | FHIR system URI |
+|---|---|---|---|
+| `loinc` | LOINC | Measurements, scores and questionnaire items | `http://loinc.org` |
+| `snomed` | SNOMED CT | Findings, diagnoses and procedures | `http://snomed.info/sct` |
+| `icd-10-gm` | ICD-10-GM | Diagnoses, German edition | `http://fhir.de/CodeSystem/bfarm/icd-10-gm` |
+| `icd-10` | ICD-10 | Diagnoses, WHO edition | `http://hl7.org/fhir/sid/icd-10` |
+| `atc` | ATC | Drugs and drug classes | `http://www.whocc.no/atc` |
+
+A `system` may also be a full URI, for a code book without a short name. GraphCreator keeps such a URI as written and does not check its codes.
+
+UCUM, the code book for units, is not in this table: a unit is not an entry of `codes`, it has its own key `unit`. Its FHIR system URI is `http://unitsofmeasure.org`.
 
 ### Edges
 
@@ -109,7 +152,10 @@ GraphCreator refuses to open a file that breaks one of these rules, and never sa
 - Every node has a name, and no two nodes share a name. Names are compared exactly, after removing spaces at the start and end: `Age` and `age` are two different nodes.
 - `from` and `to` name existing nodes.
 - No edge points from a node to itself, no edge appears twice, and the edges form no directed cycle.
-- `levels` appear only on categorical and ordinal nodes, and `unit` only on continuous and discrete nodes.
+- `levels` appear only on categorical and ordinal nodes, and `unit` and `unit_label` only on continuous and discrete nodes.
+- `unit_label` appears only on a node that has a `unit`.
+- Every code has a `system` that is a short name from the [systems table](#codes) or a URI starting with `http://` or `https://`, and a `code` that is not empty.
+- No node has the same `system` and `code` twice.
 - `shares` appear only on nodes with `levels`, have exactly one number per level, and every number is 0 or more.
 
 Other problems are only warnings in GraphCreator, so a saved file can contain them. A reader should cope with them (see [Reading rules](#reading-rules)):
@@ -118,9 +164,10 @@ Other problems are only warnings in GraphCreator, so a saved file can contain th
 - a categorical or ordinal node with fewer than two levels, or with the same level twice;
 - shares that do not add up to 1;
 - a form on a node without causes;
+- a code that does not have the form of its code book, such as a LOINC or SNOMED CT code with a wrong check digit;
 - a sign that does not fit the types of the edge's two ends, or that names a level the node does not have.
 
-Text fields that are empty are left out of the file, as are `role: other`, empty `evidence` and an empty sign map.
+Text fields that are empty are left out of the file, as are `role: other`, empty `evidence`, empty `codes` and an empty sign map.
 
 ## Meaning
 
@@ -145,8 +192,8 @@ A node has exactly one role. Any number of nodes may be exposures or outcomes.
 |---|---|---|
 | `categorical` | Values are categories without an order, such as blood group. A yes/no variable is categorical with two levels. | `levels`, `shares` |
 | `ordinal` | Values are ordered categories, such as low, mid and high. | `levels`, `shares` |
-| `continuous` | Values are measured numbers, such as weight. | `unit` |
-| `discrete` | Values are whole numbers, such as a count. | `unit` |
+| `continuous` | Values are measured numbers, such as weight. | `unit`, `unit_label` |
+| `discrete` | Values are whole numbers, such as a count. | `unit`, `unit_label` |
 
 The order of `levels` matters for both categorical and ordinal variables:
 
@@ -216,9 +263,29 @@ A sign map is written in flow style, with its keys in the order of the levels th
 
 `sign` and `strength` are independent: an edge can have either, both or neither.
 
-### Description, unit, evidence and note
+### Codes and units
 
-`description`, `unit`, `evidence` and `note` document the model for people. They carry no simulation meaning, though a unit can help to label generated columns.
+A name such as `HbA1c` or `Diabetes` is free text, so someone at another hospital has to guess which column of their own data it stands for. `codes` and `unit` say it in the standard code books of medicine, so that a DAG drawn in one organisation can be applied to another organisation's data by code.
+
+- **`codes`** lists the standard concepts a variable stands for. A node can carry several, from different code books: the example's Diabetes node has a SNOMED CT concept and an ICD-10-GM code. The first entry is the primary one; the others are further ways to say the same thing.
+- **A code is a FHIR `Coding`.** Replace a short `system` name by its URI from the [systems table](#codes), and `system`, `code`, `display` and `version` are the fields of the same names in FHIR.
+- **`display`** is the code book's own label for the code, not the variable's name. It is there so that people can read the file without looking the code up.
+- **`unit`** is a UCUM code, the standard way to write a unit for programs: `a` for years, `mg/dL`, `kg/m2`, `mm[Hg]`. UCUM codes are case-sensitive.
+- **`unit_label`** is the same unit in the author's own words, such as `years`. Show it to people; match data by `unit`.
+
+Codes and units carry no simulation meaning, though a unit or its label can help to label generated columns.
+
+What GraphCreator checks:
+
+- The form of every LOINC, SNOMED CT, ICD-10-GM, ICD-10 and ATC code: its pattern, and its check digit where the code book has one. This is a warning, not an error.
+- LOINC codes and units are also looked up at the US National Library of Medicine while the graph is edited. A code LOINC does not know and a unit that is not UCUM are warnings as well, and the lookup needs a connection.
+- SNOMED CT, ICD and ATC codes are not looked up, and a code under a URI is not checked at all.
+
+So a code in a saved file has usually been checked, but a reader should not rely on a code existing in its code book or on a unit being valid UCUM.
+
+### Description, evidence and note
+
+`description`, `evidence` and `note` document the model for people. They carry no simulation meaning.
 
 ### Position
 
@@ -236,6 +303,9 @@ A reader that generates data from a file should follow these rules, so that ever
 - **Normalise shares.** Divide each share by their sum. Read them as decimal numbers: a share of `1` is written without a decimal point. When the sum is 0, treat the shares as missing.
 - **Ignore sign-map keys that are not levels** of the node the map is about.
 - **Treat a sign that does not fit the edge as missing:** a map where a word is expected, any sign between two nominal nodes, or a word where a map is expected — except the one-word form on a cause with exactly two levels, which signs that cause's second level. GraphCreator warns about each of the others.
+- **Convert a short system name with the table.** A `system` that is a short name stands for the URI in the [systems table](#codes); together with `code`, `display` and `version` that gives a FHIR `Coding`. Compare codes by system and code, never by `display`.
+- **Treat an unknown URI as an opaque code system.** A `system` that is a URI you do not know is still a valid code: keep it, and match it only against the same URI and code.
+- **`unit` is UCUM, but check it.** A file written before codes were added may hold free text in `unit`, such as `years`, and GraphCreator only warns about a unit that is not UCUM. A reader that needs a UCUM unit should validate it and fall back to using the text as a label. `unit_label` is for people only.
 - **Map the roles to your own concepts.** For example, `outcome` can become the target column and `latent` a hidden variable that is generated but not included in the output. `exposure`, `adjusted`, `selected` and `other` describe the causal question and carry no simulation meaning.
 - **Fill in what is missing.** Every simulation detail is optional. A node without a type, shares or form, and an edge without a sign or strength, leave the choice to the reader.
 
@@ -249,9 +319,9 @@ So that every reader sees the same text, GraphCreator writes any text in double 
 - numbers in YAML 1.1 forms, such as `1_000`, `0x1F`, `0o17`, `1:30`, `.inf` and `.nan`;
 - dates, such as `2024-01-31`.
 
-This applies to every text in the file: names, `from` and `to`, levels, sign-map keys, descriptions, units, evidence and notes. Text that YAML 1.2 already requires to be quoted is quoted as well, and evidence items are always quoted. For example, a node with levels `no` and `yes` is written `levels: ["no", "yes"]`, and PyYAML reads it as `['no', 'yes']`.
+This applies to every text in the file: names, `from` and `to`, levels, sign-map keys, descriptions, the four fields of a code, units, unit labels, evidence and notes. Text that YAML 1.2 already requires to be quoted is quoted as well, and evidence items are always quoted. For example, a node with levels `no` and `yes` is written `levels: ["no", "yes"]`, and PyYAML reads it as `['no', 'yes']`. The SNOMED CT code 44054006 is written `code: "44054006"`, and PyYAML reads it as the text `'44054006'`, not as a number.
 
-A file written by hand or by another program may not follow this. A reader that accepts such files should check that names and levels are text.
+A file written by hand or by another program may not follow this. A reader that accepts such files should check that names, levels and codes are text.
 
 ## Reading a file in Python
 
@@ -322,9 +392,18 @@ For the example file it prints:
 
 ```text
 Diabetes categorical ['no', 'yes'] [0.88, 0.12] None
+Age continuous None None None
 Wound class categorical ['clean', 'clean-contaminated', 'contaminated'] [0.6, 0.3, 0.1] threshold
 SSI categorical ['no', 'yes'] [0.92, 0.08] linear
-Diabetes -> SSI positive medium
+Diabetes -> SSI {'yes': 'positive'} medium
 Diabetes -> Wound class {'clean': 'negative', 'contaminated': 'positive'} small
-Wound class -> SSI {'clean-contaminated': 'positive', 'contaminated': 'positive'} large
+Wound class -> SSI {'clean': 'negative', 'clean-contaminated': 'positive', 'contaminated': 'positive'} large
+Age -> SSI positive small
 ```
+
+## Notices
+
+GraphCreator finds and checks LOINC codes and UCUM units, and a file can contain them.
+
+- **LOINC:** This material contains content from LOINC (http://loinc.org). LOINC is copyright © Regenstrief Institute, Inc. and the LOINC Committee and is available at no cost under the license at http://loinc.org/license.
+- **UCUM:** UCUM codes: Copyright © Regenstrief Institute, Inc. All rights reserved. Licensed under the UCUM License (https://ucum.org/license).
