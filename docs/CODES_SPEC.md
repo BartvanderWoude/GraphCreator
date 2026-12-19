@@ -1,6 +1,6 @@
 # Medical codes design
 
-**Status:** design agreed 2026-12-19; implemented (waves 36–38, phases 80–88): the contracts, the parts, and the wiring into the editor with end-to-end tests. This document is the brief for the implementation sessions. It extends [SPEC.md](SPEC.md), whose sections 3–7 stay binding; where this document changes a rule of SPEC.md, it says so. Phases and waves are numbered on from SPEC.md (phase 80, wave 36). Find status with `grep -n "^### Wave\|^#### Phase" docs/CODES_SPEC.md`.
+**Status:** design agreed 2026-12-19; waves 36–38 (phases 80–88) are implemented: the contracts, the parts, and the wiring into the editor with end-to-end tests. Better code suggestions (sections 3.7 and 4.9, agreed 2026-12-19) are designed and not built yet: waves 39–41, phases 89–93. This document is the brief for the implementation sessions. It extends [SPEC.md](SPEC.md), whose sections 3–7 stay binding; where this document changes a rule of SPEC.md, it says so. Phases and waves are numbered on from SPEC.md (phase 80, wave 36). Find status with `grep -n "^### Wave\|^#### Phase" docs/CODES_SPEC.md`.
 
 ## 1. Purpose
 
@@ -279,6 +279,80 @@ export const MAX_LOOKUPS_AT_ONCE = 4
 - `setTerminologyClient` replaces the four client functions, for unit tests; `terminologyClient()` returns the current ones. The store always calls NLM through it.
 - `lookupWarnings` and `codeStatus` are pure; 4.2 gives the rules.
 
+### 3.7 Common codes (`src/data/commonLoinc.json`, `src/lib/commonLoinc.ts`, `src/model/commonCodes.ts`)
+
+NLM's search does not put the usual code first and does not expose LOINC's ranks (4.9). The app therefore ships LOINC's own list of common lab tests, the "Top 2000+ Lab Observations", in both editions: SI (molar units such as `mmol/L`) and US (mass units such as `mg/dL`). Nobody edits this list by hand.
+
+**The data file** `src/data/commonLoinc.json` is generated and committed. It is an array, sorted by best rank, of:
+
+```json
+{ "code": "14682-9", "display": "Creatinine [Moles/volume] in Serum or Plasma", "datatype": "REAL", "unit": "umol/L", "si": 1 }
+```
+
+| Key | Type | Meaning |
+|---|---|---|
+| `code` | string | LOINC code. |
+| `display` | string | LOINC long common name, as NLM returns it. |
+| `datatype` | string or null | NLM's `datatype` (3.5). |
+| `unit` | string or null | The first of NLM's example units. |
+| `si` | number, optional | Rank in the SI edition, 1 is the most common. |
+| `us` | number, optional | Rank in the US edition. |
+
+A code in both editions has both ranks. About 2,300 entries.
+
+**The build script** `scripts/build-common-loinc.mjs` (Node, no npm dependencies; it calls the system tool `pdftotext`) writes the file:
+
+1. US edition: download `https://lhncbc.nlm.nih.gov/assets/files/LOINC_1.6_Top2000CommonLabResultsUS3.pdf` (NLM's "LOINC Mapper's Guide to Top 2000++ US Lab Tests"), turn it into text with `pdftotext -layout`, and read the columns `LOINC #` and `Rank` of every table row.
+2. SI edition: download `https://fhir.ch/ig/ch-lab-order/ValueSet-top-2000-lab-observations-si.json` (the Swiss lab-order guide's copy of LOINC's value set) and read `compose.include[].concept[].code`. The rank is the position in that list, starting at 1.
+3. For every code ask NLM's lookup (`sf=LOINC_NUM`, the request of 3.5) for `display`, `datatype` and `units`, at most 10 requests at a time. A code NLM does not know, or whose name starts with `Deprecated`, is dropped.
+4. Write the array sorted by `min(si, us)`, then by code, and print how many entries each edition gave and how many were dropped.
+
+It is run by hand (`node scripts/build-common-loinc.mjs`) when LOINC publishes new lists. `scripts/README.md` gets a paragraph on it.
+
+**The loader** `src/lib/commonLoinc.ts`:
+
+```ts
+export function loadCommonCodes(): Promise<CommonCode[]>
+export function setCommonCodes(list: CommonCode[] | null): void
+```
+
+`loadCommonCodes` loads the file once with a dynamic `import('@/data/commonLoinc.json')`, so the start-up bundle does not grow, and answers `[]` if loading fails. `setCommonCodes` replaces the list for tests (`null` goes back to the file).
+
+**The ranking module** `src/model/commonCodes.ts` (pure):
+
+```ts
+export interface CommonCode {
+  code: string
+  display: string
+  datatype: string | null
+  unit: string | null
+  si?: number
+  us?: number
+}
+export interface CodeCandidate {
+  code: string
+  display: string
+  datatype: string | null
+  units: string[]
+}
+export const SUGGESTION_POOL = 12
+
+export function searchWords(text: string): string[]
+export function matchCommon(terms: string, common: CommonCode[]): CodeCandidate[]
+export function isNoise(item: CodeCandidate): boolean
+export function closeness(display: string, words: string[]): number
+export function rankCandidates(
+  terms: string,
+  found: CodeCandidate[],
+  common: CommonCode[],
+  opts?: { keepNoise?: boolean },
+): CodeCandidate[]
+export function unitFamily(display: string): 'molar' | 'mass' | null
+export function orderForUnit(items: CodeCandidate[], unit: string | undefined): CodeCandidate[]
+```
+
+`CodeCandidate` has the shape of `LoincItem` (3.5), so a `LoincItem[]` can be passed as it is. The rules are in 4.9.
+
 ## 4. Behaviour
 
 ### 4.1 Validation (`validateGraph`, offline)
@@ -346,7 +420,7 @@ Medicine to find codes. Do not enter patient data.
 ```
 
 - **List:** one row per code: status mark, system label, code, display (cut off with the full text in a tooltip), a remove button. The first row is the primary code; a row can be moved to the top with a "Make primary" entry in its tooltip menu. Marks: `✓` ok, `!` warning (the warning text in the tooltip), `…` pending, `?` not checked (tooltip: `Could not reach the code service, so this code is not checked.`), `·` format-only (tooltip: `Checked for its form only; this code system cannot be looked up.`).
-- **Suggestions:** shown when the node has no LOINC code, the graph is not locked and no lesson is active. `suggestFor(node.name)` is called when the editor shows the node and after a rename is committed (the existing `renameNode` call), not while typing. Up to three results; while pending nothing is shown; with no results or NLM unreachable only the button `Find a code` is shown.
+- **Suggestions:** shown when the node has no LOINC code, the graph is not locked and no lesson is active. `suggestFor(node.name)` is called when the editor shows the node and after a rename is committed (the existing `renameNode` call), not while typing. Up to four results, ranked and shown as in 4.9 (three before wave 41); while pending nothing is shown; with no results or NLM unreachable only the button `Find a code` is shown.
 - **Add:** appends `{ system: 'loinc', code, display }` and applies the autofill of 4.5 in the same patch.
 - **More… / Find a code:** opens the dialog of 4.4.
 - **Locked graph:** the list is read-only, with no suggestions and no buttons, like the other fields.
@@ -424,6 +498,57 @@ SPEC.md section 1 and CLAUDE.md say that nothing about a graph is ever sent to a
 
 > **No backend.** The app is static files. Graphs live in the browser (localStorage) and in files the user downloads and opens. A graph's structure, descriptions, notes and evidence never leave the browser. To find and check codes, the browser asks the US National Library of Medicine directly: it sends codes, units, typed search words and the names of nodes opened in the editor, and nothing else ([CODES_SPEC.md](CODES_SPEC.md)).
 
+### 4.9 Suggestion ranking
+
+The same ranking serves the suggestions in the Codes block (4.3) and the result list of the dialog (4.4).
+
+**Search.** `searchLoinc` asks NLM for measurements only (`type=question`, which leaves out panels and forms) and for up to 500 results (`LOINC_SEARCH_MAX`), about 40 kB.
+
+**Candidates.** The pool is NLM's results plus `matchCommon(terms, common)`: the entries of the common list in whose `display` every search word is the start of a word. Entries are joined by code; NLM's fields win, and an NLM entry without units gets the common entry's `unit`. `searchWords` lower-cases the text and splits it on everything that is not a letter or digit.
+
+**Noise.** `isNoise` is true when `loincKind(datatype)` (3.4) is neither numeric nor coded, or when `display` matches, whatever the case: `deprecated`, `panel`, `value set`, `device`, `goal`, `narrative`, `[PhenX]`, or ends in `note`. Suggestions drop noise. The dialog passes `keepNoise: true`, which keeps those entries and sorts them after all others.
+
+**Order.** `rankCandidates` sorts by, in this order:
+
+1. codes in the common list before all others;
+2. among common codes, the lower `min(si, us)` first;
+3. the higher `closeness`: the share of the words of `display` that start with one of the search words;
+4. the shorter `display`;
+5. NLM's own order.
+
+Rule 3 is what finds measurements that are not lab tests, without any list: LOINC names them in plain words, so "Systolic blood pressure", "Body weight" or "Heart rate" is the closest name for the same search words.
+
+**Unit versions.** Two codes are a pair when their `display` is the same after `[Moles/` and `[Mass/` are both read as one token, for example "Creatinine [Moles/volume] in Serum or Plasma" and "Creatinine [Mass/volume] in Serum or Plasma". `unitFamily` says `molar`, `mass` or `null` from that bracket. After sorting, the partner of each entry is moved directly behind it (or in front of it when the partner is the molar one), so a pair is always adjacent with the molar code first. `orderForUnit(items, unit)` swaps a pair when `unit` equals the first unit of its second entry; it is applied where the node is known.
+
+**Where it runs.**
+
+- `suggestFor(name)` in the lookup store loads the common list, searches NLM, ranks, and keeps the first `SUGGESTION_POOL` (12) entries under the name. When NLM cannot be reached and `matchCommon` finds entries, those are stored with status `ok`; with none the status is `unchecked` as before.
+- `CodesSection` applies `orderForUnit` with the node's unit and shows the first four entries. Each row shows the entry's first unit, in muted text before the code, when it has one.
+- `FindCodeDialog` ranks its results with `keepNoise: true` and shows the first 25. A row whose NLM search failed shows the `matchCommon` entries when there are any, and the "could not reach" line otherwise.
+
+**Acceptance.** The rule is judged by this table, run in `commonCodes.test.ts` against NLM answers recorded in phase 89. "First" means position 1 after `rankCandidates`; a pair is given as molar, then mass.
+
+| Node name | Expected |
+|---|---|
+| HbA1c | `4548-4` first |
+| creatinine | `14682-9`, then `2160-0` |
+| glucose | `14749-6`, then `2345-7` |
+| cholesterol | `14647-2`, then `2093-3` |
+| sodium | `2951-2` first |
+| potassium | `2823-3` first |
+| hemoglobin | `718-7` first |
+| CRP | `1988-5` in the first four |
+| systolic blood pressure | `8480-6` first |
+| heart rate | `8867-4` first |
+| body weight | `29463-7` first |
+| body height | `8302-2` first |
+| body temperature | `8310-5` first |
+| BMI | `39156-5` in the first four |
+| smoking | `72166-2` in the first four |
+| alcohol | `111840-5` in the first four |
+
+A row the rule cannot meet is reported, not hidden by a special case for that name.
+
 ## 5. Changes to existing modules
 
 | File | Change |
@@ -492,6 +617,15 @@ The notices appear at the foot of the Find a code dialog, in README.md and in FO
 | `version` | Stored when given, not filled in automatically | Always filled | NLM's search does not report the LOINC release per answer. |
 | Licence notices and URIs | Placeholders now, tracked as GitHub issues #14–#16 | Settle them before building | User's choice: first make the feature work and be useful, then sort out the legal wording and credits. |
 | NLM in the end-to-end tests | Every test gets a quiet mock by default (no results, every unit valid); `mockNlm(page, answers)` in `e2e/fixtures.ts` sets real answers or `down: true` | Abort every NLM request by default | Decided while building phase 88: aborted requests log console errors, which two smoke tests count. |
+| Order of suggestions | Ship LOINC's common-test list and rank in the browser (4.9) | Re-sort NLM's results only; search tx.fhir.org instead; LOINC's own search | Researched 2026-12-19: LOINC's answer to poor search order is its common-test ranks, which NLM's free search does not expose. Re-sorting alone cannot reach codes NLM puts beyond its first results. tx.fhir.org orders better but is a community test server without an uptime promise. LOINC's own search needs a login. |
+| Editions of the common list | SI and US, merged | SI only; US only; a setting | User's choice: the tool is for everyone, so the molar and the mass version of a measurement both come first and people pick by the unit shown. |
+| What the common list holds | Code, name, data type, unit, ranks | Codes and ranks only | User's choice. Names let the app match a node name itself, also when NLM is down. Fetching 500 results and filtering by code missed common codes in a live test. LOINC allows shipping names with its notice (GitHub issue #14). |
+| Who keeps the common list | A script builds it from the two published lists | A list written by hand | User's choice: no list is maintained by hand. |
+| Vital signs and lifestyle | No list; the name-closeness rule of 4.9 | A hand-made list of about 40 codes | User's choice. Tested live: the rule puts the plain-named codes first for blood pressure, heart rate, weight, height, smoking and alcohol. |
+| Which unit version comes first | Molar, unless the node's unit matches the mass version | Mass first; by browser language | User's choice. Molar units are the standard in most countries. |
+| Number of suggestions | Four, each with its unit | Three; one row per measurement with a unit choice inside | User's choice: two measurements with both unit versions fit. |
+| Sources of the common list | Public copies: NLM's PDF (US), the Swiss lab-order guide's value set (SI) | LOINC's own downloads | They need no LOINC login, so the script runs unattended. |
+| A mark for common codes | None; the order is the signal | A "common" badge | Keeps the rows quiet. |
 | The unit tip in `e2e/editing.spec.ts` | Phase 80 also updates the test's own copy of the tip | Leave it to phase 88 | Deviation found while building: the test hard-codes the text, so the suite failed without it. The tip was also shortened to fit the 30-word limit that `copy.test.ts` checks. |
 
 ## 8. Implementation phases
@@ -513,6 +647,11 @@ The general rules of SPEC.md section 8 apply to every phase: read both documents
 | 86 | Unit field | 80 | 37 | `src/components/UnitField.tsx` |
 | 87 | Reader doc and notices | 80 | 37 | `docs/FORMAT.md`, `README.md`, `docs/IDEAS.md` |
 | 88 | Integration and end-to-end tests | 81–87 | 38 | `src/components/NodeEditor.tsx`, `src/components/FileActions.tsx`, `src/components/CodeDialog.tsx`, `src/App.tsx`, `src/lib/copy.ts` (+ test), `src/components/CodesSection.tsx`, `FindCodeDialog.tsx` and `UnitField.tsx` (the missing texts only), `e2e/codes.spec.ts`, `e2e/fixtures.ts`, this document's status lines, `docs/SPEC.md` (Status line) |
+| 89 | Common list and ranking contracts | 88 | 39 | `scripts/build-common-loinc.mjs`, `scripts/README.md`, `src/data/commonLoinc.json`, `src/lib/commonLoinc.ts`, `src/model/commonCodes.ts`, `src/model/__fixtures__/loincSearch/*.json`, `tsconfig.app.json`, `.prettierignore` |
+| 90 | Ranking | 89 | 40 | `src/model/commonCodes.ts`, `src/model/commonCodes.test.ts` |
+| 91 | Wider NLM search | 89 | 40 | `src/lib/terminology.ts`, `src/lib/terminology.test.ts` |
+| 92 | Reader doc for the common list | 89 | 40 | `README.md`, `docs/FORMAT.md`, `docs/IDEAS.md` |
+| 93 | Ranked suggestions in the editor | 90–92 | 41 | `src/store/lookupStore.ts` (+ test), `src/components/CodesSection.tsx`, `src/components/FindCodeDialog.tsx`, `src/lib/copy.ts` (+ test), `e2e/codes.spec.ts`, `e2e/fixtures.ts`, this document's status lines |
 
 ### Wave 36: Code contracts [x]
 
@@ -631,6 +770,83 @@ Phases: 88. Parallel: single phase. Integration check after the wave: all checks
 - **Done when:** all checks pass; the status lines here and in SPEC.md say the feature is implemented.
 - **Out of scope:** everything in Open issues.
 
+### Wave 39: Common list and contracts [ ]
+
+Phases: 89. Parallel: single phase. Integration check after the wave: all checks.
+
+#### Phase 89: Common list and ranking contracts [ ]
+
+- **Goal:** the common list exists as data, the loader works, the ranking functions exist as stubs, and recorded NLM answers are in the repo for the tests of phase 90.
+- **Depends on:** 88.
+- **Owns files:** see the task graph.
+- **Contracts used:** `LoincItem` and the lookup request of 3.5; `loincKind` of 3.4.
+- **Work:**
+  - `scripts/build-common-loinc.mjs` as in 3.7; run it and commit `src/data/commonLoinc.json`. Check that the SI source is in rank order (its first codes are `14682-9`, `718-7`, `2823-3`); if it is not, stop and report.
+  - `src/lib/commonLoinc.ts` as in 3.7, real. Add `"resolveJsonModule": true` to `tsconfig.app.json` if the import needs it, and the data file and the fixtures to `.prettierignore`.
+  - `src/model/commonCodes.ts` with every export of 3.7: `searchWords` real; `matchCommon` returning `[]`; `isNoise` returning `false`; `closeness` returning `0`; `rankCandidates` returning `found` unchanged; `unitFamily` returning `null`; `orderForUnit` returning `items` unchanged.
+  - Fixtures: for every node name of the table in 4.9, the answer of `searchLoinc(name, { max: 500 })` with `type=question`, stored as `src/model/__fixtures__/loincSearch/<name with dashes>.json` holding a `LoincItem[]`. A small script step or a one-off run may produce them; they are data, not code.
+  - `scripts/README.md`: what the build script does and when to run it.
+- **Tests:** none new; the data file is checked by a short test in phase 90.
+- **Done when:** all checks pass; the data file has between 2,000 and 2,600 entries; every expected code of the table in 4.9 that is a lab test is in the data file (report any that is not); the app behaves as before.
+- **Out of scope:** any ranking, any change to the client, the store or the components.
+
+### Wave 40: Ranking parts [ ]
+
+Phases: 90, 91, 92. Parallel: yes. Integration check after the wave: all checks.
+
+#### Phase 90: Ranking [ ]
+
+- **Goal:** `commonCodes.ts` ranks as 4.9 says.
+- **Depends on:** 89.
+- **Owns files:** `src/model/commonCodes.ts`, `src/model/commonCodes.test.ts`.
+- **Contracts used:** the signatures of 3.7; `loincKind` from `src/model/codes.ts`; the fixtures and the data file of phase 89 (read-only).
+- **Work:** real bodies for `matchCommon`, `isNoise`, `closeness`, `rankCandidates`, `unitFamily`, `orderForUnit`, following 4.9 rule by rule.
+- **Tests:** `commonCodes.test.ts`: `searchWords` and `closeness` on small inputs; `isNoise` for each noise word and data type; pairs are adjacent with the molar code first; `orderForUnit` swaps only the matching pair; `keepNoise` sorts noise last; with `found` empty the common matches still come back in rank order; the acceptance table of 4.9, one case per row, against the fixtures and the real data file; the data file itself (every entry has a code and a display, ranks are positive whole numbers, no code twice).
+- **Done when:** all checks pass. A table row the rule cannot meet is reported with the order it produced; it is not fixed with a rule for one name.
+- **Out of scope:** the store, the components, the client.
+
+#### Phase 91: Wider NLM search [ ]
+
+- **Goal:** `searchLoinc` returns measurements only and can return 500 of them.
+- **Depends on:** 89.
+- **Owns files:** `src/lib/terminology.ts`, `src/lib/terminology.test.ts`.
+- **Contracts used:** 3.5.
+- **Work:** export `LOINC_SEARCH_MAX = 500`; `searchLoinc` caps `max` at it and adds `type=question` to the search request (parameter order `terms, type, maxList, df, ef`); `lookupLoinc` is unchanged and sends no `type`, so a panel code typed by hand is still found. Section 3.5 of this document is updated by phase 93, not here.
+- **Tests:** `terminology.test.ts`: the search URL carries `type=question` and the capped `maxList`; the lookup URL is unchanged.
+- **Done when:** all checks pass.
+- **Out of scope:** ranking, the callers.
+
+#### Phase 92: Reader doc for the common list [ ]
+
+- **Goal:** readers know the app ships a list of common LOINC codes and where it comes from.
+- **Depends on:** 89.
+- **Owns files:** `README.md`, `docs/FORMAT.md`, `docs/IDEAS.md`.
+- **Work:** `README.md`: one paragraph in the medical-codes part: suggestions are ordered with LOINC's list of common lab tests, which ships with the app, with the LOINC notice already there. `docs/FORMAT.md`: no format change; add nothing unless it mentions how suggestions work. `docs/IDEAS.md`, under "Medical codes": remove "a bundled list of common LOINC codes for offline search" from the switch bullet, and add the ideas set aside here: a hand-made list of scores and questionnaires; a setting for the preferred unit system; the node's description as extra search words; a second search service as fallback.
+- **Tests:** none.
+- **Done when:** `npx prettier --check README.md` passes and the links work.
+- **Out of scope:** the licence wording (GitHub issue #14).
+
+### Wave 41: Ranked suggestions [ ]
+
+Phases: 93. Parallel: single phase. Integration check after the wave: all checks.
+
+#### Phase 93: Ranked suggestions in the editor [ ]
+
+- **Goal:** the editor and the dialog show ranked codes with their units.
+- **Depends on:** 90–92.
+- **Owns files:** see the task graph.
+- **Contracts used:** 3.7 and 4.9; `LOINC_SEARCH_MAX`; `loadCommonCodes`, `setCommonCodes`.
+- **Work:**
+  - `lookupStore.ts`: `suggestFor` as in 4.9 (load the list, search with `max: LOINC_SEARCH_MAX`, rank, keep `SUGGESTION_POOL`; local matches when NLM fails). Its own `SUGGESTION_COUNT` goes.
+  - `CodesSection.tsx`: `MAX_SUGGESTIONS` becomes 4; apply `orderForUnit(items, node.unit)`; show the unit on each row.
+  - `FindCodeDialog.tsx`: search with `max: LOINC_SEARCH_MAX`, rank with `keepNoise: true`, show 25; local matches when NLM fails.
+  - `copy.ts` only if a new text is needed; none is expected.
+  - `e2e/fixtures.ts`: `mockNlm` honours `maxList` and may return its answers in a poor order. `e2e/codes.spec.ts`: a node named HbA1c gets `4548-4` as its first suggestion although the mock lists it last; a node named creatinine gets the molar and the mass code as the first two rows, each with its unit, and the mass one first once the node's unit is `mg/dL`; with NLM down a node named creatinine still gets suggestions; the dialog lists a deprecated code last. Existing tests keep passing.
+  - This document: 3.5 gets `LOINC_SEARCH_MAX` and `type=question`; 3.6 the new `suggestFor`; the status lines; the "Search ranking" entry of Open issues. Close GitHub issue #17 in the wave's commit message or by hand.
+- **Tests:** `lookupStore.test.ts`: ranking is applied, the pool size, the offline case, one search per name as before. The end-to-end cases above.
+- **Done when:** all checks pass, and a run of the built app against the real NLM service shows `4548-4` first for a node named HbA1c.
+- **Out of scope:** everything in Open issues and IDEAS.md.
+
 ## 9. Tests
 
 | File | Checks |
@@ -641,7 +857,8 @@ Phases: 88. Parallel: single phase. Integration check after the wave: all checks
 | `src/model/validate.test.ts` | The errors and the warning of 4.1. |
 | `src/lib/terminology.test.ts` | Request URLs, parsing, failure cases. |
 | `src/store/lookupStore.test.ts` | Cache, queue, retry, every lookup warning, status marks. |
-| `e2e/codes.spec.ts` | The flows listed in phase 88, with NLM mocked. |
+| `src/model/commonCodes.test.ts` | Words, closeness, noise, unit pairs, the acceptance table of 4.9, the shape of the data file. |
+| `e2e/codes.spec.ts` | The flows listed in phases 88 and 93, with NLM mocked. |
 
 ## 10. Open issues
 
@@ -653,7 +870,10 @@ Phases: 88. Parallel: single phase. Integration check after the wave: all checks
 - **`suggestUcum` details:** `ms` is offered `m` (the trailing-s rule), which only shows if NLM ever calls `ms` unknown; only the micro sign `µ` is matched, not the Greek letter `μ`.
 - **A LOINC code written with the URI system** (`http://loinc.org` instead of `loinc`) is not looked up.
 - **FORMAT.md:** its example carries a SNOMED CT label (see GitHub issue #16), and its older bullet "Compared with a clean wound (the first level)…" reads against the no-reference-level rule; both are left for a later pass.
-- **Search ranking:** NLM ranks by its own relevance. For the node name "HbA1c" the first suggestions are `86910-7` (a goal value) and `59261-8`, and the common `4548-4` is not among the first seven; "hemoglobin a1c" finds it. Ideas: search with the node's description as well, prefer codes NLM marks as common, or bundle a short list of common lab codes (GitHub issue #17).
+- **Search ranking:** designed in 3.7 and 4.9, not built yet (waves 39–41, GitHub issue #17). Until then the editor shows NLM's first three results in NLM's order.
+- **Age of the common lists:** LOINC says the ranks of the SI edition are frozen until it has new frequency data, and the US guide is from 2017. They are still the best public signal. The SI list is read from the Swiss lab-order guide's copy; if that copy goes away, LOINC's own download (free login) is the source.
+- **The common list ships LOINC names:** allowed with LOINC's notice; the exact wording is GitHub issue #14.
+- **Vague node names:** tested live, "BMI" and "temperature" put the usual code second or third, and "pregnant" finds survey questions; "Body temperature" and "Pregnancy status" find the right code. The acceptance table of 4.9 measures this.
 - **Console noise when NLM is down:** a failed request shows as a browser console error; the app itself copes.
 - **Ordinal against categorical:** NLM does not expose LOINC's scale, so the type check cannot tell them apart.
 - **ICD-10-GM pattern:** the format check accepts the common forms; special suffixes beyond `!`, `*` and `+` would show a false warning.
