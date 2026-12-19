@@ -1,11 +1,13 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { LockIcon, Trash2Icon } from 'lucide-react'
 import { cn } from 'cn'
+import { CodesSection } from '@/components/CodesSection'
 import { InfoTip } from '@/components/InfoTip'
 import { ListEditor } from '@/components/ListEditor'
 import { RolePicker } from '@/components/RolePicker'
 import { SharesEditor } from '@/components/SharesEditor'
 import { SimulationSection } from '@/components/SimulationSection'
+import { UnitField } from '@/components/UnitField'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -213,9 +215,9 @@ export function NodeEditor({ node }: { node: GNode }) {
       {isNumericType(node.varType) && (
         <UnitField
           id={`${id}-unit`}
-          unit={node.unit}
+          node={node}
           readOnly={locked}
-          onCommit={(unit) => updateNode(node.id, { unit })}
+          onCommit={(patch) => updateNode(node.id, patch)}
         />
       )}
 
@@ -230,6 +232,8 @@ export function NodeEditor({ node }: { node: GNode }) {
           onBlur={commitDescription}
         />
       </div>
+
+      <CodesSection node={node} />
 
       <SimulationSection marked={hasSimulationDetails(node)}>
         <NodeSimulation id={`${id}-sim`} node={node} disabled={locked} />
@@ -296,43 +300,6 @@ function FieldLabel({
     <div className="flex items-center gap-1">
       <Label htmlFor={htmlFor}>{label}</Label>
       <InfoTip label={tipLabel} text={tip} />
-    </div>
-  )
-}
-
-function UnitField({
-  id,
-  unit,
-  readOnly,
-  onCommit,
-}: {
-  id: string
-  unit: string | undefined
-  readOnly: boolean
-  onCommit(unit: string): void
-}) {
-  const [draft, setDraft] = useState(unit ?? '')
-  const commit = () => {
-    if (draft !== (unit ?? '')) onCommit(draft)
-  }
-  return (
-    <div className="flex flex-col gap-2">
-      <FieldLabel htmlFor={id} label="Unit" tip={FIELD_TIPS.unit} />
-      <Input
-        id={id}
-        className={cn('rounded-md', readOnly && READ_ONLY)}
-        value={draft}
-        readOnly={readOnly}
-        placeholder="e.g. g, years"
-        onChange={(e) => setDraft(e.target.value)}
-        onBlur={commit}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter') {
-            e.preventDefault()
-            commit()
-          }
-        }}
-      />
     </div>
   )
 }

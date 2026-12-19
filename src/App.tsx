@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { ReactFlowProvider } from '@xyflow/react'
 import { Canvas } from '@/components/Canvas'
 import { CanvasControls } from '@/components/CanvasControls'
@@ -12,9 +13,40 @@ import { Sidebar } from '@/components/Sidebar'
 import { useToolShortcuts } from '@/components/useToolShortcuts'
 import { WelcomeDialog } from '@/components/WelcomeDialog'
 import { Toaster } from '@/components/ui/sonner'
+import { useGraphStore } from '@/store/graphStore'
+import { useLessonStore } from '@/store/lessonStore'
+import { useLookupStore } from '@/store/lookupStore'
+
+function checkCodes(): void {
+  if (useLessonStore.getState().active !== null) return
+  useLookupStore.getState().checkGraph(useGraphStore.getState().graph)
+}
+
+function useCodeLookups(): void {
+  useEffect(() => {
+    checkCodes()
+    const stopGraph = useGraphStore.subscribe((state, before) => {
+      if (state.graph !== before.graph) checkCodes()
+    })
+    const stopLesson = useLessonStore.subscribe((state, before) => {
+      if (state.active === null && before.active !== null) checkCodes()
+    })
+    const retry = () => {
+      useLookupStore.getState().retryUnchecked()
+      checkCodes()
+    }
+    window.addEventListener('online', retry)
+    return () => {
+      stopGraph()
+      stopLesson()
+      window.removeEventListener('online', retry)
+    }
+  }, [])
+}
 
 function App() {
   useToolShortcuts()
+  useCodeLookups()
   return (
     <ReactFlowProvider>
       <FileActionsProvider>

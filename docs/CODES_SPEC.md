@@ -1,6 +1,6 @@
 # Medical codes design
 
-**Status:** design agreed 2026-12-19; waves 36–37 (phases 80–87: the contracts and the parts) are done; wave 38 (phase 88, wiring the parts into the app) is not built yet, so the app does not show codes yet. This document is the brief for the implementation sessions. It extends [SPEC.md](SPEC.md), whose sections 3–7 stay binding; where this document changes a rule of SPEC.md, it says so. Phases and waves are numbered on from SPEC.md (phase 80, wave 36). Find status with `grep -n "^### Wave\|^#### Phase" docs/CODES_SPEC.md`.
+**Status:** design agreed 2026-12-19; implemented (waves 36–38, phases 80–88): the contracts, the parts, and the wiring into the editor with end-to-end tests. This document is the brief for the implementation sessions. It extends [SPEC.md](SPEC.md), whose sections 3–7 stay binding; where this document changes a rule of SPEC.md, it says so. Phases and waves are numbered on from SPEC.md (phase 80, wave 36). Find status with `grep -n "^### Wave\|^#### Phase" docs/CODES_SPEC.md`.
 
 ## 1. Purpose
 
@@ -491,6 +491,7 @@ The notices appear at the foot of the Find a code dialog, in README.md and in FO
 | A unit label alone on a node without a numeric type | Both errors: the unit error and the unit-label error | One error | Decided while building phase 82: each row of 4.1 is its own condition. |
 | `version` | Stored when given, not filled in automatically | Always filled | NLM's search does not report the LOINC release per answer. |
 | Licence notices and URIs | Placeholders now, tracked as GitHub issues #14–#16 | Settle them before building | User's choice: first make the feature work and be useful, then sort out the legal wording and credits. |
+| NLM in the end-to-end tests | Every test gets a quiet mock by default (no results, every unit valid); `mockNlm(page, answers)` in `e2e/fixtures.ts` sets real answers or `down: true` | Abort every NLM request by default | Decided while building phase 88: aborted requests log console errors, which two smoke tests count. |
 | The unit tip in `e2e/editing.spec.ts` | Phase 80 also updates the test's own copy of the tip | Leave it to phase 88 | Deviation found while building: the test hard-codes the text, so the suite failed without it. The tip was also shortened to fit the 30-word limit that `copy.test.ts` checks. |
 
 ## 8. Implementation phases
@@ -534,7 +535,7 @@ Phases: 80. Parallel: single phase. Integration check after the wave: all checks
 - **Done when:** all checks pass and no behaviour of the app has changed, apart from the unit tooltip's text.
 - **Out of scope:** reading or writing the new keys, any check, any network call, any UI.
 
-### Wave 37: Code parts [x] (commit hash to add)
+### Wave 37: Code parts [x] (d3a7922)
 
 Phases: 81–87. Parallel: yes. Integration check after the wave: all checks.
 
@@ -615,11 +616,11 @@ Phases: 81–87. Parallel: yes. Integration check after the wave: all checks.
 - **Done when:** the Python example in FORMAT.md still runs on the new example file.
 - **Out of scope:** a JSON Schema.
 
-### Wave 38: Codes integration [ ]
+### Wave 38: Codes integration [x]
 
 Phases: 88. Parallel: single phase. Integration check after the wave: all checks.
 
-#### Phase 88: Integration and end-to-end tests [ ]
+#### Phase 88: Integration and end-to-end tests [x]
 
 - **Goal:** the feature works in the app.
 - **Depends on:** 81–87.
@@ -652,6 +653,9 @@ Phases: 88. Parallel: single phase. Integration check after the wave: all checks
 - **`suggestUcum` details:** `ms` is offered `m` (the trailing-s rule), which only shows if NLM ever calls `ms` unknown; only the micro sign `µ` is matched, not the Greek letter `μ`.
 - **A LOINC code written with the URI system** (`http://loinc.org` instead of `loinc`) is not looked up.
 - **FORMAT.md:** its example carries a SNOMED CT label (see GitHub issue #16), and its older bullet "Compared with a clean wound (the first level)…" reads against the no-reference-level rule; both are left for a later pass.
+- **Search ranking:** NLM ranks by its own relevance. For the node name "HbA1c" the first suggestions are `86910-7` (a goal value) and `59261-8`, and the common `4548-4` is not among the first seven; "hemoglobin a1c" finds it. Ideas: search with the node's description as well, prefer codes NLM marks as common, or bundle a short list of common lab codes (GitHub issue #17).
+- **Texts still made up in the components:** phase 88 left the missing texts as they were (names for the checked and checking marks, the reason "Add code" is disabled for a duplicate, a line for a system URI that is not a URI, a toast for a code added by hand, a line when the unit search finds nothing). They belong in `CODES` in `src/lib/copy.ts`.
+- **Console noise when NLM is down:** a failed request shows as a browser console error; the app itself copes.
 - **Ordinal against categorical:** NLM does not expose LOINC's scale, so the type check cannot tell them apart.
 - **ICD-10-GM pattern:** the format check accepts the common forms; special suffixes beyond `!`, `*` and `+` would show a false warning.
 - **Units in other formats:** dagitty, GML, DOT and networkx now export the UCUM code and lose the label.

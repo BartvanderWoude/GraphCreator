@@ -5,8 +5,85 @@ export { expect }
 export const AUTOSAVE_KEY = 'graphcreator:current'
 export const WELCOMED_KEY = 'graphcreator:welcomed'
 
+export interface NlmLoinc {
+  code: string
+  display: string
+  datatype?: string
+  units?: string[]
+}
+
+export interface NlmAnswers {
+  loinc?: NlmLoinc[]
+  ucum?: { code: string; name: string }[]
+  validUnits?: string[]
+  anyUnitValid?: boolean
+  down?: boolean
+}
+
+const NLM_TABLES = 'https://clinicaltables.nlm.nih.gov/**'
+const NLM_UCUM = 'https://ucum.nlm.nih.gov/**'
+
+export async function mockNlm(page: Page, answers: NlmAnswers = {}) {
+  const requests: string[] = []
+  const loinc = answers.loinc ?? []
+  const ucum = answers.ucum ?? []
+  const valid = new Set(answers.validUnits ?? [])
+  await page.unroute(NLM_TABLES)
+  await page.unroute(NLM_UCUM)
+  await page.route(NLM_TABLES, async (route) => {
+    const url = new URL(route.request().url())
+    requests.push(url.href)
+    if (answers.down) return route.abort()
+    const terms = (url.searchParams.get('terms') ?? '').toLowerCase()
+    if (url.pathname.includes('/loinc_items/')) {
+      const exact = url.searchParams.get('sf') === 'LOINC_NUM'
+      const hits = loinc.filter((item) =>
+        exact
+          ? item.code.toLowerCase() === terms
+          : `${item.code} ${item.display}`.toLowerCase().includes(terms),
+      )
+      return route.fulfill({
+        json: [
+          hits.length,
+          hits.map((h) => h.code),
+          {
+            datatype: hits.map((h) => h.datatype ?? null),
+            units: hits.map((h) =>
+              h.units ? h.units.map((unit) => ({ unit })) : null,
+            ),
+          },
+          hits.map((h) => [h.code, h.display]),
+        ],
+      })
+    }
+    const hits = ucum.filter((u) =>
+      `${u.code} ${u.name}`.toLowerCase().includes(terms),
+    )
+    return route.fulfill({
+      json: [
+        hits.length,
+        hits.map((h) => h.code),
+        null,
+        hits.map((h) => [h.code, h.name]),
+      ],
+    })
+  })
+  await page.route(NLM_UCUM, async (route) => {
+    const url = new URL(route.request().url())
+    requests.push(url.href)
+    if (answers.down) return route.abort()
+    const unit = decodeURIComponent(url.pathname.split('/').pop() ?? '')
+    return route.fulfill({
+      contentType: 'text/plain',
+      body: answers.anyUnitValid || valid.has(unit) ? 'true' : 'false',
+    })
+  })
+  return requests
+}
+
 export const test = base.extend({
   page: async ({ page }, provide) => {
+    await mockNlm(page, { anyUnitValid: true })
     await page.addInitScript(
       (key) => localStorage.setItem(key, '1'),
       WELCOMED_KEY,

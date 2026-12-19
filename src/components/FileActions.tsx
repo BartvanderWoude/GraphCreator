@@ -24,6 +24,7 @@ import type { ExportFormat } from '@/model/fileFormat'
 import { emptyGraph, type Graph } from '@/model/graph'
 import type { Issue } from '@/model/result'
 import { validateGraph } from '@/model/validate'
+import { lookupWarnings, useLookupStore } from '@/store/lookupStore'
 import { useGraphStore } from '@/store/graphStore'
 import { lessonEvent } from '@/store/lessonEvents'
 
@@ -39,7 +40,15 @@ export function FileActionsProvider({ children }: { children: ReactNode }) {
   const replaceGraph = useGraphStore((s) => s.replaceGraph)
   const view = useCanvasActions()
 
-  const warnings = useMemo(() => validateGraph(graph).warnings, [graph])
+  const loinc = useLookupStore((s) => s.loinc)
+  const ucum = useLookupStore((s) => s.ucum)
+  const warnings = useMemo(
+    () => [
+      ...validateGraph(graph).warnings,
+      ...lookupWarnings(graph, { loinc, ucum }),
+    ],
+    [graph, loinc, ucum],
+  )
 
   const [issuesView, setIssuesView] = useState<IssuesView | null>(null)
   const [confirm, setConfirm] = useState<{
