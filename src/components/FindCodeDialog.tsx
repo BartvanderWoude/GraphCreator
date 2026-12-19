@@ -23,7 +23,6 @@ import type { LoincItem } from '@/lib/terminology'
 import {
   checkCodeFormat,
   isSystemUri,
-  loincKind,
   SYSTEM_LABELS,
   systemLabel,
 } from '@/model/codes'
@@ -38,10 +37,10 @@ const SHOWN_RESULTS = 25
 const HINT = 'text-[13px] leading-[1.4] text-muted-foreground'
 
 function kindLine(item: LoincItem): string {
-  const kind = loincKind(item.datatype)
   const parts: string[] = []
-  if (kind === 'numeric') parts.push(CODES.kindNumeric)
-  if (kind === 'coded') parts.push(CODES.kindCoded)
+  if (item.type === 'quantitative') parts.push(CODES.kindNumeric)
+  if (item.type === 'ordinal' || item.type === 'nominal')
+    parts.push(CODES.kindCoded)
   if (item.units.length > 0) parts.push(item.units[0])
   return parts.join(' · ')
 }

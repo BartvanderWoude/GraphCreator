@@ -138,7 +138,7 @@ describe('recorded answers', () => {
         {
           code: '4548-4',
           display: 'Hemoglobin A1c/Hemoglobin.total in Blood',
-          datatype: 'REAL',
+          type: 'quantitative',
           units: ['%'],
         },
       ],
@@ -153,7 +153,7 @@ describe('recorded answers', () => {
       value: {
         code: '72166-2',
         display: 'Tobacco smoking status',
-        datatype: 'CNE',
+        type: 'nominal',
         units: [],
       },
     })
@@ -195,12 +195,33 @@ describe('recorded answers', () => {
         {
           code: '1-8',
           display: 'First',
-          datatype: 'REAL',
+          type: 'quantitative',
           units: ['mg/dL', 'g/L'],
         },
-        { code: '2-6', display: 'Second', datatype: null, units: [] },
+        { code: '2-6', display: 'Second', type: 'other', units: [] },
       ],
     })
+  })
+
+  it('reads the code type from the data type for now', async () => {
+    const body = JSON.stringify([
+      4,
+      ['1-8', '2-6', '3-4', '4-2'],
+      { datatype: ['REAL', 'CWE', 'ST', 'CNE'], units: [null, null] },
+      [
+        ['1-8', 'First'],
+        ['2-6', 'Second'],
+        ['3-4', 'Third'],
+        ['4-2', 'Fourth'],
+      ],
+    ])
+    const result = await searchLoinc('x', { fetchFn: answering(body) })
+    expect(result.ok && result.value.map((item) => item.type)).toEqual([
+      'quantitative',
+      'nominal',
+      'other',
+      'nominal',
+    ])
   })
 
   it('searchUcum reads codes and names', async () => {

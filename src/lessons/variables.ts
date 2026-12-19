@@ -1,8 +1,8 @@
-import type { VarType } from '@/model/schema'
+import type { NodeType } from '@/model/schema'
 import { nodeNamed, practiceGraph, roleIs } from './helpers'
 import type { Lesson, LessonContext } from './types'
 
-const PRACTICE = `schema: graphcreator/0.1
+const PRACTICE = `schema: graphcreator/0.2
 name: Smoking and birth weight
 nodes:
   - { name: Maternal smoking, pos: [0, 0] }
@@ -16,8 +16,8 @@ edges:
   - { from: Genetic factors, to: Birth weight }
 `
 
-function typeIs(ctx: LessonContext, name: string, type: VarType): boolean {
-  return nodeNamed(ctx.graph, name)?.varType === type
+function typeIs(ctx: LessonContext, name: string, type: NodeType): boolean {
+  return nodeNamed(ctx.graph, name)?.type === type
 }
 
 function unitIs(ctx: LessonContext, name: string, unit: string): boolean {
@@ -75,15 +75,15 @@ export const variablesLesson: Lesson = {
     },
     {
       title: 'Variable types',
-      body: 'The type says how a variable is measured, and the small warning dot marks variables without one. Birth weight is measured in grams, so it is continuous.',
-      task: 'Set the type of Birth weight to Continuous and its unit to g.',
+      body: 'The type says how a variable is measured, and the small warning dot marks variables without one. Birth weight is a number measured in grams, so it is quantitative.',
+      task: 'Set the type of Birth weight to Quantitative and its unit to g.',
       check: (ctx) =>
-        typeIs(ctx, 'Birth weight', 'continuous') &&
+        typeIs(ctx, 'Birth weight', 'quantitative') &&
         unitIs(ctx, 'Birth weight', 'g'),
     },
     {
       title: 'Levels',
-      body: 'Categorical and ordinal variables take a fixed set of values, called levels. For an ordinal variable, list the levels from lowest to highest.',
+      body: 'Ordinal and nominal variables take a fixed set of values, called levels. For an ordinal variable, list the levels from lowest to highest.',
       task: 'Make SES ordinal with the levels low, mid and high.',
       check: (ctx) =>
         typeIs(ctx, 'SES', 'ordinal') &&

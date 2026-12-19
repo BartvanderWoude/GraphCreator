@@ -16,6 +16,7 @@ import { autoLayout } from './layout'
 import type { Issue, Result } from './result'
 import {
   FORMS,
+  fromVarType,
   GraphFileSchema,
   KNOWN_SCHEMAS,
   SCHEMA_ID,
@@ -207,6 +208,52 @@ function optionalText(value: string | undefined): string | undefined {
   return value === undefined || value.trim() === '' ? undefined : value
 }
 
+const OLD_SCHEMA = 'graphcreator/0.1'
+
+function upgradeNode(node: unknown): unknown {
+  if (!isRecord(node) || !('var_type' in node)) return node
+  const mapped = fromVarType(node.var_type)
+  if (mapped === null) return node
+  const out: Record<string, unknown> = {}
+  for (const [key, value] of Object.entries(node)) {
+    if (key === 'var_type') {
+      out.type = mapped.type
+      if (mapped.subtype !== undefined) out.subtype = mapped.subtype
+    } else {
+      out[key] = value
+    }
+  }
+  return out
+}
+
+export function upgradeFile(data: unknown): unknown {
+  if (!isRecord(data) || data.schema !== OLD_SCHEMA) return data
+  const out: Record<string, unknown> = { ...data, schema: SCHEMA_ID }
+  if (Array.isArray(data.nodes)) out.nodes = data.nodes.map(upgradeNode)
+  return out
+}
+
+const NEW_NODE_KEYS = ['type', 'subtype']
+
+function oldFileNewKeys(data: unknown): core.$ZodIssue[] {
+  if (!isRecord(data) || data.schema !== OLD_SCHEMA) return []
+  if (!Array.isArray(data.nodes)) return []
+  return data.nodes.flatMap((node, index): core.$ZodIssue[] => {
+    if (!isRecord(node)) return []
+    const keys = NEW_NODE_KEYS.filter((key) => key in node)
+    if (keys.length === 0) return []
+    return [
+      {
+        code: 'unrecognized_keys',
+        keys,
+        path: ['nodes', index],
+        input: node,
+        message: '',
+      },
+    ]
+  })
+}
+
 export function parseYaml(text: string): Result<Graph> {
   const counter = new LineCounter()
   const doc = parseDocument(text, {
@@ -223,7 +270,8 @@ export function parseYaml(text: string): Result<Graph> {
       })),
     }
   }
-  const raw: unknown = doc.toJS()
+  const original: unknown = doc.toJS()
+  const raw: unknown = upgradeFile(original)
 
   if (!isRecord(raw) || raw.schema === undefined || raw.schema === null) {
     return {
@@ -251,9 +299,10 @@ export function parseYaml(text: string): Result<Graph> {
   }
 
   const parsed = GraphFileSchema.safeParse(raw)
-  if (!parsed.success) {
+  const oldKeys = oldFileNewKeys(original)
+  if (!parsed.success || oldKeys.length > 0) {
     const seen = new Set<string>()
-    const errors = parsed.error.issues
+    const errors = [...oldKeys, ...(parsed.error?.issues ?? [])]
       .flatMap((i) => zodIssues(i, raw, lines))
       .filter((issue) => {
         const key = `${issue.path ?? ''}\n${issue.message}`
@@ -277,7 +326,8 @@ export function parseYaml(text: string): Result<Graph> {
       role: n.role,
       pos: n.pos ? { x: n.pos[0], y: n.pos[1] } : { x: 0, y: 0 },
     }
-    if (n.var_type !== undefined) node.varType = n.var_type
+    if (n.type !== undefined) node.type = n.type
+    if (n.subtype !== undefined) node.subtype = n.subtype
     if (n.levels !== undefined) node.levels = [...n.levels]
     if (n.shares !== undefined) node.shares = [...n.shares]
     if (n.form !== undefined) node.form = n.form
@@ -454,7 +504,8 @@ export function toYaml(graph: Graph): string {
   file.nodes = graph.nodes.map((n) => {
     const out: Record<string, unknown> = { name: n.name }
     if (n.role !== 'other') out.role = n.role
-    if (n.varType !== undefined) out.var_type = n.varType
+    if (n.type !== undefined) out.type = n.type
+    if (n.subtype !== undefined) out.subtype = n.subtype
     if (n.levels !== undefined) out.levels = flow(n.levels)
     if (n.shares !== undefined) out.shares = flow(n.shares.map(noNegativeZero))
     if (n.description !== undefined) out.description = n.description

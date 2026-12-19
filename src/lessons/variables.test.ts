@@ -6,7 +6,7 @@ import {
   expectNamesExist,
   expectPracticeGraphAsInDoc,
   expectScriptedRun,
-  expectStepsAsInDoc,
+  docSteps,
   expectWritingRules,
   idOf,
   stepStart,
@@ -27,9 +27,9 @@ const TASKS: Tasks = {
   1: (c) => patchNode(c, 'Maternal smoking', { role: 'exposure' }),
   2: (c) => patchNode(c, 'Birth weight', { role: 'outcome' }),
   3: (c) => patchNode(c, 'Genetic factors', { role: 'latent' }),
-  4: (c) => patchNode(c, 'Birth weight', { varType: 'continuous', unit: 'g' }),
+  4: (c) => patchNode(c, 'Birth weight', { type: 'quantitative', unit: 'g' }),
   5: (c) =>
-    patchNode(c, 'SES', { varType: 'ordinal', levels: ['low', 'mid', 'high'] }),
+    patchNode(c, 'SES', { type: 'ordinal', levels: ['low', 'mid', 'high'] }),
   6: (c) =>
     patchNode(c, 'Maternal smoking', {
       description: 'Self-reported during pregnancy',
@@ -54,7 +54,7 @@ describe('variables lesson', () => {
     expectPracticeGraphAsInDoc(lesson)
     const graph = lesson.sample()
     expect(graph.name).toBe('Smoking and birth weight')
-    expect(graph.nodes.map((n) => [n.name, n.role, n.varType])).toEqual([
+    expect(graph.nodes.map((n) => [n.name, n.role, n.type])).toEqual([
       ['Maternal smoking', 'other', undefined],
       ['Birth weight', 'other', undefined],
       ['SES', 'other', undefined],
@@ -69,9 +69,26 @@ describe('variables lesson', () => {
     ])
   })
 
-  it('has the step texts and pointers of LESSONS.md', () => {
+  it('has the step texts and pointers of LESSONS.md, apart from the new type names', () => {
     expect(lesson.steps).toHaveLength(7)
-    expectStepsAsInDoc(lesson)
+    const renamed = new Set([3, 4])
+    const texts = lesson.steps.map(({ check, ...rest }) => ({
+      ...rest,
+      kind: check ? 'check' : 'reading',
+    }))
+    const doc = docSteps(lesson.id)
+    expect(texts.filter((_, i) => !renamed.has(i))).toEqual(
+      doc.filter((_, i) => !renamed.has(i)),
+    )
+    expect(lesson.steps[3].body).toBe(
+      'The type says how a variable is measured, and the small warning dot marks variables without one. Birth weight is a number measured in grams, so it is quantitative.',
+    )
+    expect(lesson.steps[3].task).toBe(
+      'Set the type of Birth weight to Quantitative and its unit to g.',
+    )
+    expect(lesson.steps[4].body).toBe(
+      'Ordinal and nominal variables take a fixed set of values, called levels. For an ordinal variable, list the levels from lowest to highest.',
+    )
   })
 
   it('keeps bodies to three sentences, key ideas and tasks to one, labels to three words', () => {
@@ -97,41 +114,37 @@ describe('variables lesson', () => {
     ).toBe(false)
   })
 
-  it('step 4 needs both the continuous type and the unit g, trimmed and ignoring case', () => {
+  it('step 4 needs both the quantitative type and the unit g, trimmed and ignoring case', () => {
     const start = startOf(4)
-    const continuous = patchNode(start, 'Birth weight', {
-      varType: 'continuous',
+    const quantitative = patchNode(start, 'Birth weight', {
+      type: 'quantitative',
     })
-    expect(done(4, continuous)).toBe(false)
-    expect(done(4, patchNode(continuous, 'Birth weight', { unit: 'kg' }))).toBe(
-      false,
-    )
+    expect(done(4, quantitative)).toBe(false)
     expect(
-      done(4, patchNode(continuous, 'Birth weight', { unit: ' G ' })),
+      done(4, patchNode(quantitative, 'Birth weight', { unit: 'kg' })),
+    ).toBe(false)
+    expect(
+      done(4, patchNode(quantitative, 'Birth weight', { unit: ' G ' })),
     ).toBe(true)
-    const discrete = patchNode(start, 'Birth weight', {
-      varType: 'discrete',
+    const ordinal = patchNode(start, 'Birth weight', {
+      type: 'ordinal',
       unit: 'g',
     })
-    expect(done(4, discrete)).toBe(false)
+    expect(done(4, ordinal)).toBe(false)
   })
 
   it('step 5 needs SES ordinal with low, mid, high in order, trimmed and ignoring case', () => {
     const start = startOf(5)
     const ses = (patch: Partial<GNode>) =>
       done(5, patchNode(start, 'SES', patch))
-    expect(ses({ varType: 'ordinal' })).toBe(false)
-    expect(ses({ varType: 'ordinal', levels: ['high', 'mid', 'low'] })).toBe(
-      false,
-    )
-    expect(ses({ varType: 'ordinal', levels: ['low', 'mid'] })).toBe(false)
+    expect(ses({ type: 'ordinal' })).toBe(false)
+    expect(ses({ type: 'ordinal', levels: ['high', 'mid', 'low'] })).toBe(false)
+    expect(ses({ type: 'ordinal', levels: ['low', 'mid'] })).toBe(false)
     expect(
-      ses({ varType: 'ordinal', levels: ['low', 'mid', 'high', 'top'] }),
+      ses({ type: 'ordinal', levels: ['low', 'mid', 'high', 'top'] }),
     ).toBe(false)
-    expect(
-      ses({ varType: 'categorical', levels: ['low', 'mid', 'high'] }),
-    ).toBe(false)
-    expect(ses({ varType: 'ordinal', levels: [' Low', 'MID ', 'High'] })).toBe(
+    expect(ses({ type: 'nominal', levels: ['low', 'mid', 'high'] })).toBe(false)
+    expect(ses({ type: 'ordinal', levels: [' Low', 'MID ', 'High'] })).toBe(
       true,
     )
   })

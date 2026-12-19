@@ -9,12 +9,12 @@ export function noEdge(ctx: LessonContext, from: string, to: string): boolean {
   )
 }
 
-const PRACTICE = `schema: graphcreator/0.1
+const PRACTICE = `schema: graphcreator/0.2
 name: Selection on NICU admission
 nodes:
-  - { name: Maternal smoking, role: exposure, var_type: categorical, levels: [no, yes], pos: [0, 0] }
-  - { name: Birth weight, role: outcome, var_type: continuous, unit: g, pos: [300, 0] }
-  - { name: NICU admission, var_type: categorical, levels: [no, yes], pos: [150, 140] }
+  - { name: Maternal smoking, role: exposure, type: nominal, levels: [no, yes], pos: [0, 0] }
+  - { name: Birth weight, role: outcome, type: quantitative, subtype: continuous, unit: g, pos: [300, 0] }
+  - { name: NICU admission, type: nominal, levels: [no, yes], pos: [150, 140] }
 edges:
   - { from: Maternal smoking, to: Birth weight }
   - { from: Maternal smoking, to: NICU admission }

@@ -431,7 +431,8 @@ describe('display options', () => {
         id: 'frailty',
         name: 'Frailty',
         role: 'latent',
-        varType: 'continuous',
+        type: 'quantitative',
+        subtype: 'continuous',
         form: 'smooth',
         pos: { x: 300, y: 260 },
       },
@@ -439,7 +440,8 @@ describe('display options', () => {
         id: 'visits',
         name: 'Visits',
         role: 'other',
-        varType: 'discrete',
+        type: 'ordinal',
+        levels: ['none', 'few', 'many'],
         pos: { x: 560, y: 160 },
       },
     )
@@ -524,7 +526,7 @@ describe('display options', () => {
     expect(
       count(
         svg,
-        /<g font-family="[^"]+" font-size="11" font-weight="500" text-anchor="middle">\n<text [^>]+>[CND]<\/text>\n<\/g>/g,
+        /<g font-family="[^"]+" font-size="11" font-weight="500" text-anchor="middle">\n<text [^>]+>[QON]<\/text>\n<\/g>/g,
       ),
     ).toBe(5)
     expect(
@@ -555,9 +557,9 @@ describe('display options', () => {
       'Linear',
       'Smooth',
       'Threshold',
-      'Categorical',
-      'Continuous',
-      'Discrete',
+      'Quantitative',
+      'Ordinal',
+      'Nominal',
     ]) {
       expect(svg).toContain(`fill="${light.foreground}">${label}</text>`)
     }
@@ -621,7 +623,7 @@ describe('display options', () => {
     expect(count(dashed, /dashed/g)).toBe(1)
     const marks = toTikz(g, { forms: true, types: true })
     expect(marks).toContain(
-      '\\node[circle, draw=gcEdge, fill=white, line width=0.75pt, minimum size=15pt, inner sep=0pt, font=\\sffamily\\scriptsize, text=gcEdge] at (14.06,14.06) {C};',
+      '\\node[circle, draw=gcEdge, fill=white, line width=0.75pt, minimum size=15pt, inner sep=0pt, font=\\sffamily\\scriptsize, text=gcEdge] at (14.06,14.06) {N};',
     )
     expect(marks).toContain(
       '\\node[circle, draw=gcEdge, fill=white, line width=0.75pt, minimum size=15pt, inner sep=0pt] at (381.94,94.06) {};\n\\draw[gcEdge, line width=1.125pt, line cap=round, line join=round] (377.77,98.23) -- (386.11,89.89);',
@@ -650,7 +652,7 @@ describe('display options', () => {
     ).toBe(7)
     expect(tikz).toContain('minimum size=9.6pt')
     expect(count(tikz, /minimum size=12pt, inner sep=0pt/g)).toBe(10)
-    for (const label of ['No sign', 'Small effect or No strength', 'Discrete'])
+    for (const label of ['No sign', 'Small effect or No strength', 'Nominal'])
       expect(tikz).toContain(`) {${label}};`)
     expect(tikz).toMatch(/at \(712,158\) \{Small effect or No strength\};/)
   })

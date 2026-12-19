@@ -34,11 +34,10 @@ const ROLE_DESCRIPTIONS = {
 
 const FIELD_TIPS = {
   role: "Role: the part this variable plays in your causal question. The circle's color shows the role on the canvas.",
-  varType:
-    'Variable type: how the variable is measured. Categorical and ordinal variables have levels; continuous and discrete variables can have a unit.',
+  type: 'Type: how the variable is measured, as LOINC describes it. Ordinal and nominal variables have levels; quantitative variables can have a unit.',
   levels:
-    'Levels: the values a categorical or ordinal variable can take. For ordinal variables, list them from lowest to highest.',
-  unit: 'Unit: the unit a continuous or discrete variable is measured in, written the standard way (UCUM), such as g, a for years or mg/dL. The label is your own wording.',
+    'Levels: the values an ordinal or nominal variable can take. For ordinal variables, list them from lowest to highest.',
+  unit: 'Unit: the unit a quantitative variable is measured in, written the standard way (UCUM), such as g, a for years or mg/dL. The label is your own wording.',
   evidence:
     'Evidence: references that support this edge, such as PMID:123 or doi:10.1000/xyz. One reference per line.',
   note: 'Note: why you drew this edge, or what is uncertain about it.',
@@ -132,10 +131,9 @@ test('role and type options show labels; role options carry their description', 
   await panel(page).getByRole('combobox', { name: 'Type' }).click()
   await expect(page.getByRole('option')).toHaveText([
     '—',
-    'Categorical',
+    'Quantitative',
     'Ordinal',
-    'Continuous',
-    'Discrete',
+    'Nominal',
   ])
   await page.keyboard.press('Escape')
 })
@@ -162,12 +160,12 @@ test('the side panel shows the cheat sheet when nothing is selected', async ({
 test('info tooltips open on keyboard focus and on hover', async ({ page }) => {
   await addNodeAt(page, 200, 200)
   await expectTip(page, 'role', FIELD_TIPS.role, 'focus')
-  await expectTip(page, 'variable type', FIELD_TIPS.varType, 'focus')
+  await expectTip(page, 'variable type', FIELD_TIPS.type, 'focus')
 
   await choose(page, 'Type', 'Ordinal')
   await expectTip(page, 'levels', FIELD_TIPS.levels, 'focus')
 
-  await choose(page, 'Type', 'Continuous')
+  await choose(page, 'Type', 'Quantitative')
   await expectTip(page, 'unit', FIELD_TIPS.unit, 'hover')
 })
 
@@ -202,7 +200,7 @@ test('variable type shows levels or unit, and levels can be edited', async ({
   await expect(level2).toHaveValue('high')
   await expect.poll(() => stored(page)).toContain('levels: [low, high]')
 
-  await choose(page, 'Type', 'Continuous')
+  await choose(page, 'Type', 'Quantitative')
   await expect(levels).toHaveCount(0)
   await expect(unit).toBeVisible()
   await unit.fill('g')
@@ -232,7 +230,7 @@ test('warning badge count drops when a node gets a type', async ({ page }) => {
   await expect(dot).toBeVisible()
   await expect(dot).toHaveAttribute('title', 'No variable type')
 
-  await choose(page, 'Type', 'Continuous')
+  await choose(page, 'Type', 'Quantitative')
   await expect(badge).toHaveText('1 warning')
   await expect(dot).toHaveCount(0)
 })

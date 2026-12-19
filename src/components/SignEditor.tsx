@@ -88,8 +88,8 @@ export function SignEditor({
   } else if (shape === 'none') {
     body = (
       <p className={HINT}>
-        A sign is not available, because both variables are categorical with
-        more than two levels.
+        A sign is not available, because both variables are nominal with more
+        than two levels.
       </p>
     )
   } else if (shape === 'single' || levelsNode === undefined) {

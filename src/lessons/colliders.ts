@@ -1,14 +1,14 @@
 import { practiceGraph, roleIs } from './helpers'
 import type { Lesson } from './types'
 
-const PRACTICE = `schema: graphcreator/0.1
+const PRACTICE = `schema: graphcreator/0.2
 name: M-bias
 nodes:
-  - { name: Maternal smoking, role: exposure, var_type: categorical, levels: [no, yes], pos: [0, 0] }
-  - { name: Birth weight, role: outcome, var_type: continuous, unit: g, pos: [300, 0] }
-  - { name: Health awareness, role: latent, var_type: continuous, pos: [0, -220] }
-  - { name: Clinic access, role: latent, var_type: categorical, levels: [no, yes], pos: [300, -220] }
-  - { name: Prenatal visits, var_type: discrete, pos: [150, -110] }
+  - { name: Maternal smoking, role: exposure, type: nominal, levels: [no, yes], pos: [0, 0] }
+  - { name: Birth weight, role: outcome, type: quantitative, subtype: continuous, unit: g, pos: [300, 0] }
+  - { name: Health awareness, role: latent, type: quantitative, subtype: continuous, pos: [0, -220] }
+  - { name: Clinic access, role: latent, type: nominal, levels: [no, yes], pos: [300, -220] }
+  - { name: Prenatal visits, type: quantitative, subtype: discrete, pos: [150, -110] }
 edges:
   - { from: Health awareness, to: Maternal smoking }
   - { from: Health awareness, to: Prenatal visits }

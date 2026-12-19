@@ -32,14 +32,14 @@ const realClient = terminologyClient()
 const HBA1C: LoincItem = {
   code: '4548-4',
   display: 'Hemoglobin A1c/Hemoglobin.total in Blood',
-  datatype: 'REAL',
+  type: 'quantitative',
   units: ['%'],
 }
 
 const SMOKING: LoincItem = {
   code: '72166-2',
   display: 'Tobacco smoking status',
-  datatype: 'CNE',
+  type: 'nominal',
   units: [],
 }
 
@@ -419,21 +419,21 @@ describe('ranked suggestions', () => {
   const MOLAR: CommonCode = {
     code: '14682-9',
     display: 'Creatinine [Moles/volume] in Serum or Plasma',
-    datatype: 'REAL',
+    type: 'quantitative',
     unit: 'umol/L',
     si: 1,
   }
   const MASS: CommonCode = {
     code: '2160-0',
     display: 'Creatinine [Mass/volume] in Serum or Plasma',
-    datatype: 'REAL',
+    type: 'quantitative',
     unit: 'mg/dL',
     us: 1,
   }
   const other = (index: number): LoincItem => ({
     code: `${1000 + index}-0`,
     display: `Creatinine in Fluid ${index}`,
-    datatype: 'REAL',
+    type: 'quantitative',
     units: [],
   })
 
@@ -447,7 +447,7 @@ describe('ranked suggestions', () => {
           {
             code: '2160-0',
             display: MASS.display,
-            datatype: 'REAL',
+            type: 'quantitative' as const,
             units: [],
           },
         ],
@@ -481,7 +481,7 @@ describe('ranked suggestions', () => {
     const gone: LoincItem = {
       code: '55454-3',
       display: 'Deprecated Hemoglobin A1c in Blood',
-      datatype: 'REAL',
+      type: 'quantitative',
       units: [],
     }
     fakeClient({
@@ -518,7 +518,8 @@ describe('lookupWarnings', () => {
       node({
         id: 'a',
         name: 'HbA1c',
-        varType: 'continuous',
+        type: 'quantitative',
+        subtype: 'continuous',
         codes: [loinc('4548-4', ' Hemoglobin A1c/Hemoglobin.total in Blood ')],
         unit: '%',
       }),
@@ -556,7 +557,7 @@ describe('lookupWarnings', () => {
     const item: LoincItem = {
       code: '4637-5',
       display: 'Deprecated Hemoglobin A1c in Blood',
-      datatype: null,
+      type: null,
       units: [],
     }
     const graph = graphOf(
@@ -583,39 +584,76 @@ describe('lookupWarnings', () => {
     ])
   })
 
-  it.each(['categorical', 'ordinal'] as const)(
-    'warns when a numeric LOINC code is on a %s node',
-    (varType) => {
+  it.each(['ordinal', 'nominal'] as const)(
+    'warns when a quantitative LOINC code is on a %s node',
+    (type) => {
       const graph = graphOf(
-        node({ id: 'a', name: 'HbA1c', varType, codes: [loinc('4548-4')] }),
+        node({ id: 'a', name: 'HbA1c', type, codes: [loinc('4548-4')] }),
       )
       expect(lookupWarnings(graph, okState(HBA1C))).toEqual([
         {
-          message: `LOINC code "4548-4" is a number, but "HbA1c" is ${varType}.`,
+          message: `LOINC code "4548-4" is quantitative, but "HbA1c" is ${type}.`,
           nodeId: 'a',
         },
       ])
     },
   )
 
-  it.each(['continuous', 'discrete'] as const)(
-    'warns when a coded LOINC code is on a %s node',
-    (varType) => {
+  it.each(['quantitative', 'ordinal'] as const)(
+    'warns when a nominal LOINC code is on a %s node',
+    (type) => {
       const graph = graphOf(
-        node({ id: 'a', name: 'Smoking', varType, codes: [loinc('72166-2')] }),
+        node({ id: 'a', name: 'Smoking', type, codes: [loinc('72166-2')] }),
       )
       expect(lookupWarnings(graph, okState(SMOKING))).toEqual([
         {
-          message: `LOINC code "72166-2" is a choice from a list, but "Smoking" is ${varType}.`,
+          message: `LOINC code "72166-2" is nominal, but "Smoking" is ${type}.`,
           nodeId: 'a',
         },
       ])
     },
   )
 
+  it('gives no type warning when the types agree or one is unknown', () => {
+    const typed = (type?: 'quantitative' | 'nominal') =>
+      graphOf(node({ id: 'a', name: 'HbA1c', type, codes: [loinc('4548-4')] }))
+    expect(lookupWarnings(typed('quantitative'), okState(HBA1C))).toEqual([])
+    expect(lookupWarnings(typed(), okState(HBA1C))).toEqual([])
+    expect(
+      lookupWarnings(typed('nominal'), okState({ ...HBA1C, type: null })),
+    ).toEqual([])
+  })
+
+  it('warns about a LOINC code that is text or a document, whatever the type', () => {
+    const report: LoincItem = {
+      code: '11506-3',
+      display: 'Progress note',
+      type: 'other',
+      units: [],
+    }
+    for (const type of [undefined, 'quantitative', 'nominal'] as const) {
+      const graph = graphOf(
+        node({ id: 'a', name: 'Notes', type, codes: [loinc('11506-3')] }),
+      )
+      expect(lookupWarnings(graph, okState(report))).toEqual([
+        {
+          message:
+            'LOINC code "11506-3" of "Notes" is text or a document, not a variable.',
+          nodeId: 'a',
+        },
+      ])
+    }
+  })
+
   it('warns about a unit that is not a UCUM unit', () => {
     const graph = graphOf(
-      node({ id: 'a', name: 'Age', varType: 'continuous', unit: 'years' }),
+      node({
+        id: 'a',
+        name: 'Age',
+        type: 'quantitative',
+        subtype: 'continuous',
+        unit: 'years',
+      }),
     )
     const state = { loinc: {}, ucum: { years: { status: 'unknown' as const } } }
     expect(lookupWarnings(graph, state)).toEqual([
@@ -628,7 +666,13 @@ describe('lookupWarnings', () => {
       text === 'years' ? 'a' : null,
     )
     const graph = graphOf(
-      node({ id: 'a', name: 'Age', varType: 'continuous', unit: 'years' }),
+      node({
+        id: 'a',
+        name: 'Age',
+        type: 'quantitative',
+        subtype: 'continuous',
+        unit: 'years',
+      }),
     )
     const state = { loinc: {}, ucum: { years: { status: 'unknown' as const } } }
     expect(messages(graph, state)).toEqual([
@@ -642,7 +686,8 @@ describe('lookupWarnings', () => {
       node({
         id: 'a',
         name: 'HbA1c',
-        varType: 'continuous',
+        type: 'quantitative',
+        subtype: 'continuous',
         codes: [loinc('4548-4')],
         unit: 'g',
       }),
@@ -662,7 +707,7 @@ describe('lookupWarnings', () => {
     const base = {
       id: 'a',
       name: 'HbA1c',
-      varType: 'continuous' as const,
+      type: 'quantitative' as const,
       codes: [loinc('4548-4')],
       unit: 'g',
     }
@@ -688,7 +733,7 @@ describe('lookupWarnings', () => {
         node({
           id: 'a',
           name: 'HbA1c',
-          varType: 'categorical',
+          type: 'nominal',
           codes: [loinc('4548-4', 'Other label')],
           unit: 'years',
         }),
@@ -730,10 +775,16 @@ describe('lookupWarnings', () => {
       node({
         id: 'a',
         name: 'HbA1c',
-        varType: 'ordinal',
+        type: 'ordinal',
         codes: [loinc('4548-4', 'HbA1c'), loinc('1-1')],
       }),
-      node({ id: 'b', name: 'Age', varType: 'continuous', unit: 'years' }),
+      node({
+        id: 'b',
+        name: 'Age',
+        type: 'quantitative',
+        subtype: 'continuous',
+        unit: 'years',
+      }),
     )
     expect(
       lookupWarnings(graph, {
@@ -750,7 +801,7 @@ describe('lookupWarnings', () => {
         nodeId: 'a',
       },
       {
-        message: 'LOINC code "4548-4" is a number, but "HbA1c" is ordinal.',
+        message: 'LOINC code "4548-4" is quantitative, but "HbA1c" is ordinal.',
         nodeId: 'a',
       },
       {
@@ -766,7 +817,8 @@ describe('codeStatus', () => {
   const hba1c = node({
     id: 'a',
     name: 'HbA1c',
-    varType: 'continuous',
+    type: 'quantitative',
+    subtype: 'continuous',
     codes: [loinc('4548-4')],
   })
 
@@ -817,7 +869,7 @@ describe('codeStatus', () => {
       }),
     ).toBe('warning')
     expect(
-      codeStatus({ ...hba1c, varType: 'categorical' }, loinc('4548-4'), {
+      codeStatus({ ...hba1c, type: 'nominal' }, loinc('4548-4'), {
         loinc: { '4548-4': { status: 'ok', item: HBA1C } },
       }),
     ).toBe('warning')

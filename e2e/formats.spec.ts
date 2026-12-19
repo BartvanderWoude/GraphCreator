@@ -111,7 +111,7 @@ test('Include GraphCreator details adds the gc.* attributes and is kept after a 
   await expect(nodes(page)).toHaveCount(4)
   await saveAs(page, 'DAGitty…')
   await expect(details).toBeChecked()
-  await expect(code).toHaveValue(/gc\.var_type="ordinal"/)
+  await expect(code).toHaveValue(/gc\.type="ordinal"/)
 })
 
 for (const { label, ext } of FORMATS.slice(0, 3)) {
@@ -128,7 +128,7 @@ for (const { label, ext } of FORMATS.slice(0, 3)) {
     )
     await expect
       .poll(() => stored(page))
-      .toContain('var_type: ordinal\n    levels: [low, mid, high]')
+      .toContain('type: ordinal\n    levels: [low, mid, high]')
     expect(await stored(page)).toContain(
       'evidence: ["PMID:123", "doi:10.1000/xyz"]',
     )

@@ -9,7 +9,7 @@
       "id": "Maternal_smoking",
       "name": "Maternal smoking",
       "role": "exposure",
-      "var_type": "categorical",
+      "type": "nominal",
       "levels": ["never", "former", "current"],
       "description": "Self-reported during pregnancy",
       "pos": [48, 48]
@@ -18,14 +18,15 @@
       "id": "Birth_weight",
       "name": "Birth weight",
       "role": "outcome",
-      "var_type": "continuous",
+      "type": "quantitative",
+      "subtype": "continuous",
       "unit": "g",
       "pos": [348, 48]
     },
     {
       "id": "SES",
       "name": "SES",
-      "var_type": "ordinal",
+      "type": "ordinal",
       "levels": ["low", "mid", "high"],
       "pos": [198, -72]
     },

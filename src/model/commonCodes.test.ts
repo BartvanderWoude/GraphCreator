@@ -11,26 +11,44 @@ import {
   type CodeCandidate,
   type CommonCode,
 } from '@/model/commonCodes'
+import type { CodeType } from '@/model/codes'
 
-const COMMON = commonFile as CommonCode[]
+function typeFromDatatype(datatype: string | null): CodeType {
+  if (datatype === 'REAL') return 'quantitative'
+  if (datatype === 'CNE' || datatype === 'CWE') return 'nominal'
+  return 'other'
+}
 
-const answers: Record<string, { default: CodeCandidate[] }> = import.meta.glob(
+function withType<T extends { datatype: string | null }>({
+  datatype,
+  ...rest
+}: T): Omit<T, 'datatype'> & { type: CodeType } {
+  return { ...rest, type: typeFromDatatype(datatype) }
+}
+
+const COMMON: CommonCode[] = commonFile.map(withType)
+
+type RecordedItem = Omit<CodeCandidate, 'type'> & { datatype: string | null }
+
+const answers: Record<string, { default: RecordedItem[] }> = import.meta.glob(
   './__fixtures__/loincSearch/*.json',
   { eager: true },
 )
 
 function recorded(name: string): CodeCandidate[] {
   const file = name.toLowerCase().replaceAll(' ', '-')
-  return answers[`./__fixtures__/loincSearch/${file}.json`].default
+  return answers[`./__fixtures__/loincSearch/${file}.json`].default.map(
+    withType,
+  )
 }
 
 function item(
   code: string,
   display: string,
-  datatype: string | null = 'REAL',
+  type: CodeType = 'quantitative',
   units: string[] = [],
 ): CodeCandidate {
-  return { code, display, datatype, units }
+  return { code, display, type, units }
 }
 
 const codes = (items: CodeCandidate[]) => items.map((entry) => entry.code)
@@ -38,21 +56,21 @@ const codes = (items: CodeCandidate[]) => items.map((entry) => entry.code)
 const MOLAR: CommonCode = {
   code: '14682-9',
   display: 'Creatinine [Moles/volume] in Serum or Plasma',
-  datatype: 'REAL',
+  type: 'quantitative',
   unit: 'umol/L',
   si: 1,
 }
 const MASS: CommonCode = {
   code: '2160-0',
   display: 'Creatinine [Mass/volume] in Serum or Plasma',
-  datatype: 'REAL',
+  type: 'quantitative',
   unit: 'mg/dL',
   us: 1,
 }
 const SODIUM: CommonCode = {
   code: '2951-2',
   display: 'Sodium [Moles/volume] in Serum or Plasma',
-  datatype: 'REAL',
+  type: 'quantitative',
   unit: 'mmol/L',
   si: 5,
   us: 5,
@@ -95,12 +113,12 @@ describe('isNoise', () => {
     expect(isNoise(item('1-1', display))).toBe(true)
   })
 
-  it('calls a code that is neither a number nor a choice noise', () => {
-    expect(isNoise(item('1-1', 'Heart rate', 'ST'))).toBe(true)
-    expect(isNoise(item('1-1', 'Heart rate', null))).toBe(true)
-    expect(isNoise(item('1-1', 'Heart rate', 'REAL'))).toBe(false)
-    expect(isNoise(item('1-1', 'Smoking status', 'CNE'))).toBe(false)
-    expect(isNoise(item('1-1', 'Smoking status', 'CWE'))).toBe(false)
+  it('calls a code of type other noise', () => {
+    expect(isNoise(item('1-1', 'Heart rate', 'other'))).toBe(true)
+    expect(isNoise(item('1-1', 'Heart rate', null))).toBe(false)
+    expect(isNoise(item('1-1', 'Heart rate', 'quantitative'))).toBe(false)
+    expect(isNoise(item('1-1', 'Pain severity', 'ordinal'))).toBe(false)
+    expect(isNoise(item('1-1', 'Smoking status', 'nominal'))).toBe(false)
   })
 
   it('keeps a name that only contains "note" inside a word', () => {
@@ -123,7 +141,7 @@ describe('matchCommon', () => {
       {
         code: '2951-2',
         display: 'Sodium [Moles/volume] in Serum or Plasma',
-        datatype: 'REAL',
+        type: 'quantitative',
         units: ['mmol/L'],
       },
     ])
@@ -196,13 +214,13 @@ describe('rankCandidates', () => {
     const common: CommonCode[] = [1, 2, 3, 4, 5].map((rank) => ({
       code: `${rank}-0`,
       display: `Ethanol in Fluid number ${rank} of many`,
-      datatype: 'REAL',
+      type: 'quantitative',
       unit: 'mg/dL',
       us: rank,
     }))
     const found = [
       ...common.map((entry) => item(entry.code, entry.display)),
-      item('9-9', 'Alcohol use', 'CNE'),
+      item('9-9', 'Alcohol use', 'nominal'),
     ]
     expect(codes(rankCandidates('alcohol', found, common)).slice(0, 4)).toEqual(
       ['1-0', '2-0', '9-9', '3-0'],
@@ -226,7 +244,7 @@ describe('unit versions', () => {
         {
           code: '2947-0',
           display: 'Sodium [Mass/volume] in Serum or Plasma',
-          datatype: 'REAL',
+          type: 'quantitative',
           unit: 'mg/dL',
           us: 9,
         },

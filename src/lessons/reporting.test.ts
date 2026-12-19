@@ -57,7 +57,8 @@ describe('reporting lesson', () => {
         {
           name: 'Genetic factors',
           role: 'latent',
-          varType: 'continuous',
+          type: 'quantitative',
+          subtype: 'continuous',
           pos: { x: 400, y: 160 },
         },
       ],

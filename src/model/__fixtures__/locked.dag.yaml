@@ -1,15 +1,16 @@
-schema: graphcreator/0.1
+schema: graphcreator/0.2
 name: Imported study variables
 locked: true
 nodes:
   - name: Maternal smoking
     role: exposure
-    var_type: categorical
+    type: nominal
     levels: [never, former, current]
     pos: [0, 0]
   - name: Birth weight
     role: outcome
-    var_type: continuous
+    type: quantitative
+    subtype: continuous
     unit: g
     pos: [300, 0]
 edges:

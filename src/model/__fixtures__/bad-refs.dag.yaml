@@ -1,16 +1,18 @@
-schema: graphcreator/0.1
+schema: graphcreator/0.2
 name: Bad references
 nodes:
   - name: Age
-    var_type: continuous
+    type: quantitative
+    subtype: continuous
     pos: [0, 0]
   - name: Age
-    var_type: discrete
+    type: quantitative
+    subtype: discrete
     pos: [200, 0]
   - name: '  '
     pos: [400, 0]
   - name: Smoking
-    var_type: categorical
+    type: nominal
     levels: [no, yes]
     pos: [600, 0]
 edges:

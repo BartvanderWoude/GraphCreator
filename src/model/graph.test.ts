@@ -110,7 +110,8 @@ describe('updateNode', () => {
     const g = build(['A'])
     const n = g.nodes[0].id
     const aged = updateNode(g, n, {
-      varType: 'continuous',
+      type: 'quantitative',
+      subtype: 'continuous',
       unit: 'a',
       unitLabel: ' years ',
     })
@@ -122,11 +123,12 @@ describe('updateNode', () => {
     expect('unitLabel' in updateNode(aged, n, { unit: '' }).nodes[0]).toBe(
       false,
     )
-    const leveled = updateNode(aged, n, { varType: 'categorical' }).nodes[0]
+    const leveled = updateNode(aged, n, { type: 'nominal' }).nodes[0]
     expect('unit' in leveled).toBe(false)
     expect('unitLabel' in leveled).toBe(false)
     const alone = updateNode(g, n, {
-      varType: 'continuous',
+      type: 'quantitative',
+      subtype: 'continuous',
       unitLabel: 'years',
     })
     expect('unitLabel' in alone.nodes[0]).toBe(false)
@@ -154,7 +156,8 @@ describe('updateNode', () => {
       },
     ])
     expect(
-      updateNode(coded, n, { varType: 'continuous' }).nodes[0].codes,
+      updateNode(coded, n, { type: 'quantitative', subtype: 'continuous' })
+        .nodes[0].codes,
     ).toEqual(coded.nodes[0].codes)
     expect('codes' in updateNode(coded, n, { codes: [] }).nodes[0]).toBe(false)
     expect('codes' in updateNode(coded, n, { codes: undefined }).nodes[0]).toBe(
@@ -167,11 +170,11 @@ describe('updateNode', () => {
     const n = g.nodes[0].id
     const next = updateNode(g, n, {
       codes: [{ system: 'loinc', code: '4548-4' }],
-      varType: 'continuous',
+      type: 'quantitative',
       unit: '%',
     }).nodes[0]
     expect(next.codes).toEqual([{ system: 'loinc', code: '4548-4' }])
-    expect(next.varType).toBe('continuous')
+    expect(next.type).toBe('quantitative')
     expect(next.unit).toBe('%')
   })
 
@@ -181,12 +184,12 @@ describe('updateNode', () => {
   it('sets role, type and levels', () => {
     const next = updateNode(g, n, {
       role: 'exposure',
-      varType: 'ordinal',
+      type: 'ordinal',
       levels: ['low', 'high'],
     })
     expect(next.nodes[0]).toMatchObject({
       role: 'exposure',
-      varType: 'ordinal',
+      type: 'ordinal',
       levels: ['low', 'high'],
     })
     expect(g.nodes[0].role).toBe('other')
@@ -194,32 +197,63 @@ describe('updateNode', () => {
 
   it('drops levels when switching to a numeric type or untyped', () => {
     const ordinal = updateNode(g, n, {
-      varType: 'ordinal',
+      type: 'ordinal',
       levels: ['low', 'high'],
     })
     expect(
-      updateNode(ordinal, n, { varType: 'continuous' }).nodes[0].levels,
+      updateNode(ordinal, n, { type: 'quantitative', subtype: 'continuous' })
+        .nodes[0].levels,
     ).toBeUndefined()
-    const untyped = updateNode(ordinal, n, { varType: undefined }).nodes[0]
+    const untyped = updateNode(ordinal, n, { type: undefined }).nodes[0]
     expect(untyped.levels).toBeUndefined()
-    expect('varType' in untyped).toBe(false)
+    expect('type' in untyped).toBe(false)
+  })
+
+  it('drops the subtype when the node is no longer quantitative', () => {
+    const discrete = updateNode(g, n, {
+      type: 'quantitative',
+      subtype: 'discrete',
+    })
+    expect(discrete.nodes[0].subtype).toBe('discrete')
+    expect(updateNode(discrete, n, { unit: 'g' }).nodes[0].subtype).toBe(
+      'discrete',
+    )
+    for (const type of ['ordinal', 'nominal', undefined] as const) {
+      const node = updateNode(discrete, n, { type }).nodes[0]
+      expect('subtype' in node).toBe(false)
+    }
+    const cleared = updateNode(discrete, n, { subtype: undefined }).nodes[0]
+    expect('subtype' in cleared).toBe(false)
+    expect(cleared.type).toBe('quantitative')
+    expect(
+      updateNode(g, n, { type: 'nominal', subtype: 'continuous' }).nodes[0]
+        .subtype,
+    ).toBeUndefined()
   })
 
   it('drops the unit when switching to a leveled type or untyped', () => {
-    const cont = updateNode(g, n, { varType: 'continuous', unit: 'g' })
+    const cont = updateNode(g, n, {
+      type: 'quantitative',
+      subtype: 'continuous',
+      unit: 'g',
+    })
     expect(cont.nodes[0].unit).toBe('g')
-    expect(updateNode(cont, n, { varType: 'discrete' }).nodes[0].unit).toBe('g')
     expect(
-      updateNode(cont, n, { varType: 'categorical' }).nodes[0].unit,
+      updateNode(cont, n, { type: 'quantitative', subtype: 'discrete' })
+        .nodes[0].unit,
+    ).toBe('g')
+    expect(
+      updateNode(cont, n, { type: 'nominal' }).nodes[0].unit,
     ).toBeUndefined()
     expect(
-      updateNode(cont, n, { varType: undefined }).nodes[0].unit,
+      updateNode(cont, n, { type: undefined }).nodes[0].unit,
     ).toBeUndefined()
   })
 
   it('turns empty description and unit into undefined', () => {
     const next = updateNode(g, n, {
-      varType: 'continuous',
+      type: 'quantitative',
+      subtype: 'continuous',
       unit: ' ',
       description: '',
     }).nodes[0]
@@ -355,7 +389,7 @@ describe('updateEdge and removeEdges', () => {
 
 describe('simulation details in updateNode (phase 49)', () => {
   const base = updateNode(build(['A']), 'n1', {
-    varType: 'categorical',
+    type: 'nominal',
     levels: ['no', 'yes'],
     shares: [0.88, 0.12],
     form: 'threshold',
@@ -372,13 +406,13 @@ describe('simulation details in updateNode (phase 49)', () => {
   })
 
   it('drops shares with levels when the type has none', () => {
-    for (const varType of ['continuous', 'discrete', undefined] as const) {
-      const node = updateNode(base, 'n1', { varType }).nodes[0]
+    for (const type of ['quantitative', undefined] as const) {
+      const node = updateNode(base, 'n1', { type }).nodes[0]
       expect('levels' in node).toBe(false)
       expect('shares' in node).toBe(false)
       expect(node.form).toBe('threshold')
     }
-    const ordinal = updateNode(base, 'n1', { varType: 'ordinal' }).nodes[0]
+    const ordinal = updateNode(base, 'n1', { type: 'ordinal' }).nodes[0]
     expect(ordinal.shares).toEqual([0.88, 0.12])
   })
 

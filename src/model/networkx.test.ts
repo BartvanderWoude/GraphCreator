@@ -51,7 +51,7 @@ const SMOKING_JSON = `{
       "id": "Maternal_smoking",
       "name": "Maternal smoking",
       "role": "exposure",
-      "var_type": "categorical",
+      "type": "nominal",
       "levels": ["never", "former", "current"],
       "description": "Self-reported during pregnancy",
       "pos": [48, 48]
@@ -60,14 +60,15 @@ const SMOKING_JSON = `{
       "id": "Birth_weight",
       "name": "Birth weight",
       "role": "outcome",
-      "var_type": "continuous",
+      "type": "quantitative",
+      "subtype": "continuous",
       "unit": "g",
       "pos": [348, 48]
     },
     {
       "id": "SES",
       "name": "SES",
-      "var_type": "ordinal",
+      "type": "ordinal",
       "levels": ["low", "mid", "high"],
       "pos": [198, -72]
     },
@@ -154,7 +155,7 @@ describe('toNetworkx', () => {
           id: 'n1',
           name: 'A',
           role: 'other',
-          varType: 'categorical',
+          type: 'nominal',
           levels: ['[x]', 'a, "b"', 'c\\d\ne'],
           pos: { x: 0, y: 0 },
         },
@@ -285,7 +286,7 @@ describe('parseNetworkx', () => {
       'Genetic factors',
     ])
     expect(graph.nodes[2]).toMatchObject({
-      varType: 'ordinal',
+      type: 'ordinal',
       levels: ['low', 'mid', 'high'],
     })
     expect(graph.edges[0]).toMatchObject({
@@ -295,6 +296,27 @@ describe('parseNetworkx', () => {
     expect(messages(warnings)).not.toContain(
       'Some nodes had no position, so the graph was laid out automatically.',
     )
+  })
+
+  it('reads the old var_type key of files exported before format 0.2', () => {
+    const { graph } = ok(
+      parseNetworkx(
+        graphJson([
+          { id: 'A', var_type: 'categorical', levels: ['no', 'yes'] },
+          { id: 'B', var_type: 'ordinal', levels: ['lo', 'hi'] },
+          { id: 'C', var_type: 'continuous' },
+          { id: 'D', var_type: 'discrete' },
+          { id: 'E', var_type: 'discrete', type: 'quantitative' },
+        ]),
+      ),
+    )
+    expect(graph.nodes.map((n) => [n.name, n.type, n.subtype])).toEqual([
+      ['A', 'nominal', undefined],
+      ['B', 'ordinal', undefined],
+      ['C', 'quantitative', 'continuous'],
+      ['D', 'quantitative', 'discrete'],
+      ['E', 'quantitative', undefined],
+    ])
   })
 
   it('accepts links instead of edges', () => {
@@ -431,7 +453,12 @@ describe('parseNetworkx', () => {
           graphJson(
             [
               { id: 'A', role: 'boss', pos: [0] },
-              { id: 'B', var_type: 'continuous', levels: ['x'] },
+              {
+                id: 'B',
+                type: 'quantitative',
+                subtype: 'continuous',
+                levels: ['x'],
+              },
             ],
             [{ source: 'A', target: 'C' }],
           ),

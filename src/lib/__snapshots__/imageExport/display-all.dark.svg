@@ -46,28 +46,28 @@
 </g>
 <circle cx="38.06" cy="38.06" r="9.5" fill="#0e1513" stroke="#8a9aae" stroke-width="1"/>
 <g font-family="'Hanken Grotesk', system-ui, sans-serif" font-size="11" font-weight="500" text-anchor="middle">
-<text x="38.06" y="41.8" fill="#8a9aae">C</text>
+<text x="38.06" y="41.8" fill="#8a9aae">N</text>
 </g>
 <circle cx="38.06" cy="198.06" r="9.5" fill="#0e1513" stroke="#8a9aae" stroke-width="1"/>
 <g font-family="'Hanken Grotesk', system-ui, sans-serif" font-size="11" font-weight="500" text-anchor="middle">
-<text x="38.06" y="201.8" fill="#8a9aae">C</text>
+<text x="38.06" y="201.8" fill="#8a9aae">N</text>
 </g>
 <circle cx="105.94" cy="198.06" r="9.5" fill="#0e1513" stroke="#8a9aae" stroke-width="1"/>
 <path d="M 101.77 201.39 L 105.94 201.39 L 105.94 194.73 L 110.11 194.73" fill="none" stroke="#8a9aae" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
 <circle cx="338.06" cy="118.06" r="9.5" fill="#0e1513" stroke="#8a9aae" stroke-width="1"/>
 <g font-family="'Hanken Grotesk', system-ui, sans-serif" font-size="11" font-weight="500" text-anchor="middle">
-<text x="338.06" y="121.8" fill="#8a9aae">C</text>
+<text x="338.06" y="121.8" fill="#8a9aae">N</text>
 </g>
 <circle cx="405.94" cy="118.06" r="9.5" fill="#0e1513" stroke="#8a9aae" stroke-width="1"/>
 <path d="M 401.77 122.23 L 410.11 113.89" fill="none" stroke="#8a9aae" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
 <circle cx="338.06" cy="298.06" r="9.5" fill="#0e1513" stroke="#8a9aae" stroke-width="1"/>
 <g font-family="'Hanken Grotesk', system-ui, sans-serif" font-size="11" font-weight="500" text-anchor="middle">
-<text x="338.06" y="301.8" fill="#8a9aae">N</text>
+<text x="338.06" y="301.8" fill="#8a9aae">Q</text>
 </g>
 <circle cx="405.94" cy="298.06" r="9.5" fill="#0e1513" stroke="#8a9aae" stroke-width="1"/>
 <path d="M 401.77 302.23 C 405.94 302.23 405.94 293.89 410.11 293.89" fill="none" stroke="#8a9aae" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
 <circle cx="598.06" cy="198.06" r="9.5" fill="#0e1513" stroke="#8a9aae" stroke-width="1"/>
 <g font-family="'Hanken Grotesk', system-ui, sans-serif" font-size="11" font-weight="500" text-anchor="middle">
-<text x="598.06" y="201.8" fill="#8a9aae">D</text>
+<text x="598.06" y="201.8" fill="#8a9aae">O</text>
 </g>
 </svg>

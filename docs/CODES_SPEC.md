@@ -1,6 +1,6 @@
 # Medical codes design
 
-**Status:** design agreed 2026-12-19; waves 36–38 (phases 80–88) are implemented: the contracts, the parts, and the wiring into the editor with end-to-end tests. Better code suggestions (sections 3.7 and 4.9, agreed 2026-12-19) are implemented too (waves 39–41, phases 89–93). The node type that follows LOINC, with file format 0.2 (sections 3.8 and 4.10, agreed 2026-12-19), is designed and not implemented yet (waves 42–44, phases 94–98). This document is the brief for the implementation sessions. It extends [SPEC.md](SPEC.md), whose sections 3–7 stay binding; where this document changes a rule of SPEC.md, it says so. Phases and waves are numbered on from SPEC.md (phase 80, wave 36). Find status with `grep -n "^### Wave\|^#### Phase" docs/CODES_SPEC.md`.
+**Status:** design agreed 2026-12-19; waves 36–38 (phases 80–88) are implemented: the contracts, the parts, and the wiring into the editor with end-to-end tests. Better code suggestions (sections 3.7 and 4.9, agreed 2026-12-19) are implemented too (waves 39–41, phases 89–93). The node type that follows LOINC, with file format 0.2 (sections 3.8 and 4.10, agreed 2026-12-19), is being built (waves 42–44, phases 94–98): wave 42 is done. This document is the brief for the implementation sessions. It extends [SPEC.md](SPEC.md), whose sections 3–7 stay binding; where this document changes a rule of SPEC.md, it says so. Phases and waves are numbered on from SPEC.md (phase 80, wave 36). Find status with `grep -n "^### Wave\|^#### Phase" docs/CODES_SPEC.md`.
 
 ## 1. Purpose
 
@@ -689,7 +689,7 @@ The in-app notes `CODES.sentNote` and `CODES.dialogSentNote` add: `LOINC codes m
 
 **Screen texts** (`src/lib/copy.ts`): `VAR_TYPE_LABELS` becomes `TYPE_LABELS: Record<NodeType, string>` (Quantitative, Ordinal, Nominal); new `SUBTYPE_LABELS: Record<Subtype, string>` (Continuous, Discrete); `FIELD_TIPS.varType` becomes `FIELD_TIPS.type`: `Type: how the variable is measured, as LOINC describes it. Ordinal and nominal variables have levels; quantitative variables can have a unit.`; new `FIELD_TIPS.subtype`: `Subtype: whether a quantitative variable takes any value (continuous) or whole numbers, such as a count (discrete). Optional.`; `FIELD_TIPS.unit` says "a quantitative variable" instead of "a continuous or discrete variable"; `DISPLAY_TIPS.types`: `Variable types: a small letter on each typed variable: Q quantitative, O ordinal, N nominal.` Every text stays within the 30-word limit that `copy.test.ts` checks.
 
-**Editor.** The Type select offers Untyped, Quantitative, Ordinal, Nominal. The Subtype select (Not set, Continuous, Discrete) sits in the Simulation section and shows for quantitative nodes only; `hasSimulationDetails` counts a subtype. The Simulation section's muted line ("Add causes or levels…") now shows only when no field applies, which is an untyped root node.
+**Editor.** The Type select offers — (no type, as before), Quantitative, Ordinal, Nominal. The Subtype select (Not set, Continuous, Discrete) sits in the Simulation section and shows for quantitative nodes only; `hasSimulationDetails` counts a subtype. The Simulation section's muted line ("Add causes or levels…") now shows only when no field applies, which is an untyped root node.
 
 **Simulation.** `isNominal` and `hasClasses` test `type === 'nominal'`. The validation messages of SPEC.md that say "categorical with more than two levels" say "nominal with more than two levels"; "only categorical and ordinal variables can have levels" becomes "only ordinal and nominal variables can have levels"; "only continuous and discrete variables can have a unit" becomes "only quantitative variables can have a unit"; a new error `Node "N" has a subtype, but only quantitative variables can have a subtype.`
 
@@ -787,6 +787,7 @@ The notices appear at the foot of the Find a code dialog, in README.md and in FO
 | Where a code's type comes from | Common list, then NLM synonyms, then tx.fhir.org live for codes still unknown | Live tx.fhir.org for every code; build time only; synonyms only | User's choice: about 95% of codes need no second server, and the rest stays current with LOINC. NLM's `datatype` was wrong for `8480-6` (CNE) and dipstick tests (ST). |
 | Synonyms in the search | Only for the pool, in one extra request | In every search | Synonyms make a 500-result answer about four times bigger (160 kB). |
 | Variables lesson | Rewritten for the three types and a Subtype step | Only swap the words | User's choice, saying "type", never "scale". |
+| Deviations of phase 94 | `FindCodeDialog.tsx` and `SignEditor.tsx` changed although not owned; a 0.1 file with `type` or `subtype` fails as an unknown key in `parseYaml`; a bad old `var_type` value in an exchange file is reported under the new key name, and the new key wins when both are present; the image test's "Visits" node became ordinal to keep three legend rows; `formats/reference.json` edited by hand (Python and R tools missing; re-run `scripts/check-formats.py` where they exist); lesson tests compare steps 4 and 5 of the Variables lesson and the Reporting `var_type` line against fixed text until phase 96 updates LESSONS.md | Stay strictly within owned files | Found while building: removing `loincKind` broke the dialog, and the Done-when grep caught the sign hint. Until wave 44 the temporary bridge maps NLM's `CNE` and `CWE` to nominal, so a pick-list code on an ordinal node warns. |
 | The unit tip in `e2e/editing.spec.ts` | Phase 80 also updates the test's own copy of the tip | Leave it to phase 88 | Deviation found while building: the test hard-codes the text, so the suite failed without it. The tip was also shortened to fit the 30-word limit that `copy.test.ts` checks. |
 
 ## 8. Implementation phases
@@ -1013,11 +1014,11 @@ Phases: 93. Parallel: single phase. Integration check after the wave: all checks
 - **Done when:** all checks pass, and a run of the built app against the real NLM service shows `4548-4` first for a node named HbA1c.
 - **Out of scope:** everything in Open issues and IDEAS.md.
 
-### Wave 42: Node types and format 0.2 [ ]
+### Wave 42: Node types and format 0.2 [x]
 
 Phases: 94. Parallel: single phase (the rename touches almost every module at once). Integration check after the wave: all checks.
 
-#### Phase 94: Node types and format 0.2 [ ]
+#### Phase 94: Node types and format 0.2 [x]
 
 - **Goal:** the app runs on `type` (`quantitative`, `ordinal`, `nominal`) and `subtype`, reads 0.1 files by upgrading them silently, and writes 0.2. Code lookup behaves as before.
 - **Depends on:** 93.

@@ -43,7 +43,7 @@ const SMOKING_GML = `graph [
     label "Maternal_smoking"
     name "Maternal smoking"
     role "exposure"
-    var_type "categorical"
+    type "nominal"
     levels "never"
     levels "former"
     levels "current"
@@ -58,7 +58,8 @@ const SMOKING_GML = `graph [
     label "Birth_weight"
     name "Birth weight"
     role "outcome"
-    var_type "continuous"
+    type "quantitative"
+    subtype "continuous"
     unit "g"
     graphics [
       x 348
@@ -69,7 +70,7 @@ const SMOKING_GML = `graph [
     id 2
     label "SES"
     name "SES"
-    var_type "ordinal"
+    type "ordinal"
     levels "low"
     levels "mid"
     levels "high"
@@ -218,9 +219,10 @@ describe('parseGml round trip', () => {
       ],
     )
     graph.name = 'Ä & "B"'
-    graph.nodes[2].varType = 'ordinal'
+    graph.nodes[2].type = 'ordinal'
     graph.nodes[2].levels = ['<5', '5–10', '>10 & "more"']
-    graph.nodes[1].varType = 'continuous'
+    graph.nodes[1].type = 'quantitative'
+    graph.nodes[1].subtype = 'continuous'
     graph.nodes[1].unit = 'µg/m³'
     graph.nodes[0].description = 'Line one\nline two'
     graph.edges[0].evidence = ['doi:10.1/x"y', 'PMID:1']
@@ -314,14 +316,33 @@ describe('parseGml', () => {
   it('reads repeated keys as lists and single ones as one item', () => {
     const { graph } = ok(
       parseGml(`graph [ directed 1
-  node [ id 0 name "A" var_type "ordinal" levels "x" levels 2 ]
-  node [ id 1 name "B" var_type "categorical" levels "only" ]
+  node [ id 0 name "A" type "ordinal" levels "x" levels 2 ]
+  node [ id 1 name "B" type "nominal" levels "only" ]
   edge [ source 0 target 1 evidence "e1" ]
 ]`),
     )
     expect(graph.nodes[0].levels).toEqual(['x', '2'])
     expect(graph.nodes[1].levels).toEqual(['only'])
     expect(graph.edges[0].evidence).toEqual(['e1'])
+  })
+
+  it('reads the old var_type key of files exported before format 0.2', () => {
+    const { graph } = ok(
+      parseGml(`graph [ directed 1
+  node [ id 0 name "A" var_type "categorical" levels "no" levels "yes" ]
+  node [ id 1 name "B" var_type "ordinal" levels "lo" levels "hi" ]
+  node [ id 2 name "C" var_type "continuous" ]
+  node [ id 3 name "D" var_type "discrete" ]
+  node [ id 4 name "E" var_type "discrete" type "quantitative" subtype "continuous" ]
+]`),
+    )
+    expect(graph.nodes.map((n) => [n.name, n.type, n.subtype])).toEqual([
+      ['A', 'nominal', undefined],
+      ['B', 'ordinal', undefined],
+      ['C', 'quantitative', 'continuous'],
+      ['D', 'quantitative', 'discrete'],
+      ['E', 'quantitative', 'continuous'],
+    ])
   })
 
   it("keeps yEd's graphics keys and edge id, label and graphics silent", () => {
@@ -548,7 +569,7 @@ describe('parseGml errors', () => {
       messages(
         errors(
           parseGml(`graph [ directed 1
-  node [ id 0 name "A" description [ x 1 ] var_type "continuous" levels "a" ]
+  node [ id 0 name "A" description [ x 1 ] type "quantitative" levels "a" ]
 ]`),
         ),
       ),

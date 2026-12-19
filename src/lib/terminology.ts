@@ -1,7 +1,9 @@
+import type { CodeType } from '@/model/codes'
+
 export interface LoincItem {
   code: string
   display: string
-  datatype: string | null
+  type: CodeType
   units: string[]
 }
 
@@ -116,15 +118,20 @@ function flattenUnits(value: unknown): string[] {
   return units
 }
 
+function typeFromDatatype(datatype: unknown): CodeType {
+  if (datatype === 'REAL') return 'quantitative'
+  if (datatype === 'CNE' || datatype === 'CWE') return 'nominal'
+  return 'other'
+}
+
 function parseLoincItems(body: unknown): LoincItem[] | null {
   const parsed = parseSearchBody(body)
   if (!parsed) return null
   return parsed.rows.map(([code, display], index) => {
-    const datatype = entryAt(parsed.extra, 'datatype', index)
     return {
       code,
       display,
-      datatype: typeof datatype === 'string' ? datatype : null,
+      type: typeFromDatatype(entryAt(parsed.extra, 'datatype', index)),
       units: flattenUnits(entryAt(parsed.extra, 'units', index)),
     }
   })

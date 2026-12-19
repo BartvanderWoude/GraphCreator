@@ -37,7 +37,8 @@ export function toGml(graph: Graph): string {
     out.push(`    label ${gmlString(ids.get(node.id) as string)}`)
     out.push(`    name ${gmlString(node.name)}`)
     if (node.role !== 'other') out.push(`    role ${gmlString(node.role)}`)
-    if (node.varType) out.push(`    var_type ${gmlString(node.varType)}`)
+    if (node.type) out.push(`    type ${gmlString(node.type)}`)
+    if (node.subtype) out.push(`    subtype ${gmlString(node.subtype)}`)
     for (const level of node.levels ?? []) {
       out.push(`    levels ${gmlString(level)}`)
     }
@@ -221,6 +222,8 @@ const NODE_KEYS = new Set([
   'label',
   'name',
   'role',
+  'type',
+  'subtype',
   'var_type',
   'levels',
   'description',
@@ -361,6 +364,8 @@ export function parseGml(text: string): Result<Graph> {
         line: pair.line,
       }
       node.role = field(keys.get('role'))
+      node.type = field(keys.get('type'))
+      node.subtype = field(keys.get('subtype'))
       node.varType = field(keys.get('var_type'))
       const levels = keys.get('levels')
       if (levels) node.levels = levels.map((p) => plain(p.value))

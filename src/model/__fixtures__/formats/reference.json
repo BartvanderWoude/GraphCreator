@@ -1277,8 +1277,9 @@
             },
             "name": "1st visit",
             "role": "outcome",
-            "unit": "kg/m²",
-            "var_type": "continuous"
+            "subtype": "continuous",
+            "type": "quantitative",
+            "unit": "kg/m²"
           },
           "Gr__e__": {
             "description": "Says \"hi\" & <bye>",
@@ -1293,7 +1294,7 @@
             ],
             "name": "Größe β",
             "role": "exposure",
-            "var_type": "ordinal"
+            "type": "ordinal"
           },
           "a.b": {
             "graphics": {
@@ -1350,8 +1351,9 @@
               48
             ],
             "role": "outcome",
-            "unit": "kg/m²",
-            "var_type": "continuous"
+            "subtype": "continuous",
+            "type": "quantitative",
+            "unit": "kg/m²"
           },
           "Gr__e__": {
             "description": "Says \"hi\" & <bye>",
@@ -1366,7 +1368,7 @@
               48
             ],
             "role": "exposure",
-            "var_type": "ordinal"
+            "type": "ordinal"
           },
           "a.b": {
             "name": "a.b",
@@ -1418,8 +1420,9 @@
             "fillcolor": "#e2eaf8",
             "fontcolor": "#23407a",
             "gc_role": "outcome",
+            "gc_subtype": "continuous",
+            "gc_type": "quantitative",
             "gc_unit": "kg/m²",
-            "gc_var_type": "continuous",
             "label": "1st visit",
             "pos": "186,-36!"
           },
@@ -1430,7 +1433,7 @@
             "gc_description": "Says \"hi\" & <bye>",
             "gc_levels": "a\\;b;back\\\\slash;c",
             "gc_role": "exposure",
-            "gc_var_type": "ordinal",
+            "gc_type": "ordinal",
             "label": "Größe β",
             "pos": "36,-36!"
           },
@@ -4230,8 +4233,9 @@
             },
             "name": "Birth weight",
             "role": "outcome",
-            "unit": "g",
-            "var_type": "continuous"
+            "subtype": "continuous",
+            "type": "quantitative",
+            "unit": "g"
           },
           "Genetic_factors": {
             "graphics": {
@@ -4254,7 +4258,7 @@
             ],
             "name": "Maternal smoking",
             "role": "exposure",
-            "var_type": "categorical"
+            "type": "nominal"
           },
           "SES": {
             "graphics": {
@@ -4267,7 +4271,7 @@
               "high"
             ],
             "name": "SES",
-            "var_type": "ordinal"
+            "type": "ordinal"
           }
         }
       },
@@ -4308,8 +4312,9 @@
               48
             ],
             "role": "outcome",
-            "unit": "g",
-            "var_type": "continuous"
+            "subtype": "continuous",
+            "type": "quantitative",
+            "unit": "g"
           },
           "Genetic_factors": {
             "name": "Genetic factors",
@@ -4332,7 +4337,7 @@
               48
             ],
             "role": "exposure",
-            "var_type": "categorical"
+            "type": "nominal"
           },
           "SES": {
             "levels": [
@@ -4345,7 +4350,7 @@
               198,
               -72
             ],
-            "var_type": "ordinal"
+            "type": "ordinal"
           }
         }
       },
@@ -4381,8 +4386,9 @@
             "fillcolor": "#e2eaf8",
             "fontcolor": "#23407a",
             "gc_role": "outcome",
+            "gc_subtype": "continuous",
+            "gc_type": "quantitative",
             "gc_unit": "g",
-            "gc_var_type": "continuous",
             "label": "Birth weight",
             "pos": "261,-36!"
           },
@@ -4401,7 +4407,7 @@
             "gc_description": "Self-reported during pregnancy",
             "gc_levels": "never;former;current",
             "gc_role": "exposure",
-            "gc_var_type": "categorical",
+            "gc_type": "nominal",
             "label": "Maternal smoking",
             "pos": "36,-36!"
           },
@@ -4410,7 +4416,7 @@
             "fillcolor": "#ffffff",
             "fontcolor": "#0f172a",
             "gc_levels": "low;mid;high",
-            "gc_var_type": "ordinal",
+            "gc_type": "ordinal",
             "pos": "148.5,54!"
           }
         }

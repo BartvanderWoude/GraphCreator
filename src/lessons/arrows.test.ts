@@ -71,12 +71,14 @@ describe('edges lesson', () => {
     expectPracticeGraphAsInDoc(lesson)
     const graph = lesson.sample()
     expect(graph.name).toBe('Smoking and birth weight')
-    expect(graph.nodes.map((n) => [n.name, n.role, n.varType])).toEqual([
-      ['Maternal smoking', 'exposure', 'categorical'],
-      ['Birth weight', 'outcome', 'continuous'],
-      ['SES', 'other', 'ordinal'],
-      ['Genetic factors', 'latent', 'continuous'],
-    ])
+    expect(graph.nodes.map((n) => [n.name, n.role, n.type, n.subtype])).toEqual(
+      [
+        ['Maternal smoking', 'exposure', 'nominal', undefined],
+        ['Birth weight', 'outcome', 'quantitative', 'continuous'],
+        ['SES', 'other', 'ordinal', undefined],
+        ['Genetic factors', 'latent', 'quantitative', 'continuous'],
+      ],
+    )
     const name = (id: string) => graph.nodes.find((n) => n.id === id)?.name
     expect(graph.edges.map((e) => [name(e.source), name(e.target)])).toEqual([
       ['SES', 'Maternal smoking'],

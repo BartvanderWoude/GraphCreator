@@ -300,7 +300,7 @@ describe('display options', () => {
           id: 'a',
           name: 'A',
           role: 'latent',
-          varType: 'categorical',
+          type: 'nominal',
           form: 'linear',
           pos: { x: 0, y: 0 },
         },
@@ -399,7 +399,7 @@ describe('display options', () => {
     expect(count(body, /\[2 1.5\] 0 d/g)).toBe(1)
     expect(count(body, /\[\] 0 d/g)).toBe(2)
     expect(count(body, /1 J 1 j/g)).toBe(4)
-    expect(count(body, /\(C\) Tj/g)).toBe(2)
+    expect(count(body, /\(N\) Tj/g)).toBe(2)
     expect(body).toContain('0.082 0.502 0.239 RG 4.5 w')
     expect(body).toContain('0.059 0.09 0.165 RG 1.5 w')
     for (const label of [
@@ -409,7 +409,7 @@ describe('display options', () => {
       'No strength',
       'Linear',
       'Smooth',
-      'Categorical',
+      'Nominal',
     ]) {
       expect(body).toContain(`(${label}) Tj`)
     }

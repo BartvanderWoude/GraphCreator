@@ -1,13 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import {
   checkCodeFormat,
-  kindFitsType,
   loincCheckDigitOk,
-  loincKind,
   snomedCheckDigitOk,
   suggestUcum,
-  typeForKind,
+  typeFits,
+  typeFromScale,
+  typeFromSynonyms,
 } from './codes'
+import { NODE_TYPES } from './schema'
 
 const WRONG_CHECK_DIGIT = 'has a wrong check digit'
 const NOT_LOINC =
@@ -182,40 +183,75 @@ describe('suggestUcum', () => {
   )
 })
 
-describe('loincKind', () => {
-  it('sorts the LOINC data types', () => {
-    expect(loincKind('REAL')).toBe('numeric')
-    expect(loincKind('CNE')).toBe('coded')
-    expect(loincKind('CWE')).toBe('coded')
-    expect(loincKind('ST')).toBe('other')
-    expect(loincKind(null)).toBe('other')
+describe('typeFromSynonyms', () => {
+  it.each([
+    ['Quantitative', 'quantitative'],
+    ['Ordinal', 'ordinal'],
+    ['Nominal', 'nominal'],
+    ['Narrative', 'other'],
+    ['Document', 'other'],
+  ] as const)('reads the word %s as %s', (word, type) => {
+    expect(typeFromSynonyms(word)).toBe(type)
+    expect(
+      typeFromSynonyms(
+        `BP sys; Blood pressure systolic;${word} ;Point in time`,
+      ),
+    ).toBe(type)
+    expect(typeFromSynonyms(`  ${word}  `)).toBe(type)
+  })
+
+  it('takes the first scale word when there are several', () => {
+    expect(typeFromSynonyms('Ordinal;Quantitative')).toBe('ordinal')
+  })
+
+  it('needs the exact word as one whole part', () => {
+    expect(typeFromSynonyms('quantitative; ORDINAL')).toBe(null)
+    expect(typeFromSynonyms('Quantitative test; Semi-Quantitative')).toBe(null)
+    expect(typeFromSynonyms('Narrative report, Nominal')).toBe(null)
+    expect(typeFromSynonyms('Glucose; Bld; Point in time')).toBe(null)
+    expect(typeFromSynonyms('')).toBe(null)
+    expect(typeFromSynonyms(null)).toBe(null)
   })
 })
 
-describe('kindFitsType', () => {
-  it('rejects a number on a leveled type and a choice on a numeric type', () => {
-    expect(kindFitsType('numeric', 'categorical')).toBe(false)
-    expect(kindFitsType('numeric', 'ordinal')).toBe(false)
-    expect(kindFitsType('coded', 'continuous')).toBe(false)
-    expect(kindFitsType('coded', 'discrete')).toBe(false)
+describe('typeFromScale', () => {
+  it.each([
+    ['Qn', 'quantitative'],
+    ['SemiQn', 'quantitative'],
+    ['Ord', 'ordinal'],
+    ['OrdQn', 'ordinal'],
+    ['Nom', 'nominal'],
+    ['Nar', 'other'],
+    ['Doc', 'other'],
+    ['Multi', 'other'],
+    ['Set', 'other'],
+  ] as const)('reads the scale %s as %s', (scale, type) => {
+    expect(typeFromScale(scale)).toBe(type)
   })
 
-  it('accepts every other pair', () => {
-    expect(kindFitsType('numeric', 'continuous')).toBe(true)
-    expect(kindFitsType('numeric', 'discrete')).toBe(true)
-    expect(kindFitsType('coded', 'categorical')).toBe(true)
-    expect(kindFitsType('coded', 'ordinal')).toBe(true)
-    expect(kindFitsType('numeric', undefined)).toBe(true)
-    expect(kindFitsType('coded', undefined)).toBe(true)
-    expect(kindFitsType('other', 'continuous')).toBe(true)
-    expect(kindFitsType('other', 'categorical')).toBe(true)
+  it('leaves no scale, an unknown one and a different case unknown', () => {
+    expect(typeFromScale('-')).toBe(null)
+    expect(typeFromScale(null)).toBe(null)
+    expect(typeFromScale('')).toBe(null)
+    expect(typeFromScale('qn')).toBe(null)
+    expect(typeFromScale('toString')).toBe(null)
   })
 })
 
-describe('typeForKind', () => {
-  it('gives the type a kind stands for', () => {
-    expect(typeForKind('numeric')).toBe('continuous')
-    expect(typeForKind('coded')).toBe('categorical')
-    expect(typeForKind('other')).toBeUndefined()
+describe('typeFits', () => {
+  it('fits only the same type when both are known', () => {
+    for (const code of NODE_TYPES) {
+      for (const node of NODE_TYPES) {
+        expect(typeFits(code, node), `${code} on ${node}`).toBe(code === node)
+      }
+    }
+  })
+
+  it('fits an unknown code type, other, and an untyped node', () => {
+    for (const node of [...NODE_TYPES, undefined]) {
+      expect(typeFits(null, node)).toBe(true)
+      expect(typeFits('other', node)).toBe(true)
+    }
+    for (const code of NODE_TYPES) expect(typeFits(code, undefined)).toBe(true)
   })
 })

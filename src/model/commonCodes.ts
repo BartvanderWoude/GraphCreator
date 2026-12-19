@@ -1,9 +1,9 @@
-import { loincKind } from '@/model/codes'
+import type { CodeType } from '@/model/codes'
 
 export interface CommonCode {
   code: string
   display: string
-  datatype: string | null
+  type: CodeType
   unit: string | null
   si?: number
   us?: number
@@ -12,7 +12,7 @@ export interface CommonCode {
 export interface CodeCandidate {
   code: string
   display: string
-  datatype: string | null
+  type: CodeType
   units: string[]
 }
 
@@ -40,7 +40,7 @@ function candidate(entry: CommonCode): CodeCandidate {
   return {
     code: entry.code,
     display: entry.display,
-    datatype: entry.datatype,
+    type: entry.type,
     units: entry.unit === null ? [] : [entry.unit],
   }
 }
@@ -57,7 +57,7 @@ export function matchCommon(
 }
 
 export function isNoise(item: CodeCandidate): boolean {
-  if (loincKind(item.datatype) === 'other') return true
+  if (item.type === 'other') return true
   return NOISE.test(item.display.trim())
 }
 

@@ -1,5 +1,5 @@
 import type { NodeCode } from './graph'
-import { CODE_SYSTEMS, type CodeSystem, type VarType } from './schema'
+import { CODE_SYSTEMS, type CodeSystem, type NodeType } from './schema'
 
 export const SYSTEM_URIS: Record<CodeSystem, string> = {
   loinc: 'http://loinc.org',
@@ -154,25 +154,43 @@ export function suggestUcum(text: string): string | null {
   return null
 }
 
-export type LoincKind = 'numeric' | 'coded' | 'other'
+export type CodeType = NodeType | 'other' | null
 
-export function loincKind(datatype: string | null): LoincKind {
-  if (datatype === 'REAL') return 'numeric'
-  if (datatype === 'CNE' || datatype === 'CWE') return 'coded'
-  return 'other'
+const SYNONYM_TYPES: Record<string, Exclude<CodeType, null>> = {
+  Quantitative: 'quantitative',
+  Ordinal: 'ordinal',
+  Nominal: 'nominal',
+  Narrative: 'other',
+  Document: 'other',
 }
 
-export function kindFitsType(
-  kind: LoincKind,
-  varType: VarType | undefined,
-): boolean {
-  if (varType === undefined || kind === 'other') return true
-  const leveled = varType === 'categorical' || varType === 'ordinal'
-  return kind === 'numeric' ? !leveled : leveled
+export function typeFromSynonyms(synonyms: string | null): CodeType {
+  if (synonyms === null) return null
+  for (const part of synonyms.split(';')) {
+    const word = part.trim()
+    if (Object.hasOwn(SYNONYM_TYPES, word)) return SYNONYM_TYPES[word]
+  }
+  return null
 }
 
-export function typeForKind(kind: LoincKind): VarType | undefined {
-  if (kind === 'numeric') return 'continuous'
-  if (kind === 'coded') return 'categorical'
-  return undefined
+const SCALE_TYPES: Record<string, Exclude<CodeType, null>> = {
+  Qn: 'quantitative',
+  SemiQn: 'quantitative',
+  Ord: 'ordinal',
+  OrdQn: 'ordinal',
+  Nom: 'nominal',
+  Nar: 'other',
+  Doc: 'other',
+  Multi: 'other',
+  Set: 'other',
+}
+
+export function typeFromScale(scale: string | null): CodeType {
+  if (scale === null) return null
+  return Object.hasOwn(SCALE_TYPES, scale) ? SCALE_TYPES[scale] : null
+}
+
+export function typeFits(code: CodeType, node: NodeType | undefined): boolean {
+  if (code === null || code === 'other' || node === undefined) return true
+  return code === node
 }

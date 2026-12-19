@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import smoking from '@/model/__fixtures__/smoking.dag.yaml?raw'
+import oldSmoking from '@/model/__fixtures__/v0.1/smoking.dag.yaml?raw'
 import { emptyGraph } from '@/model/graph'
 import { toYaml } from '@/model/yaml'
 import { useGraphStore } from './graphStore'
@@ -52,6 +53,13 @@ describe('startAutosave: restore', () => {
       'SES',
       'Genetic factors',
     ])
+    expect(toYaml(store().graph)).toBe(smoking)
+    expect(toastMock).not.toHaveBeenCalled()
+  })
+
+  it('restores a graph stored in format 0.1 with the new types', () => {
+    const storage = fakeStorage({ [AUTOSAVE_KEY]: oldSmoking })
+    stop = startAutosave(storage)
     expect(toYaml(store().graph)).toBe(smoking)
     expect(toastMock).not.toHaveBeenCalled()
   })
@@ -128,13 +136,13 @@ describe('startAutosave: writing', () => {
     vi.advanceTimersByTime(300)
     store().renameNode(id, 'Age')
     vi.advanceTimersByTime(300)
-    store().updateNode(id, { varType: 'continuous' })
+    store().updateNode(id, { type: 'quantitative', subtype: 'continuous' })
     vi.advanceTimersByTime(499)
     expect(storage.setItem).not.toHaveBeenCalled()
     vi.advanceTimersByTime(1)
     expect(storage.setItem).toHaveBeenCalledTimes(1)
     expect(storage.data.get(AUTOSAVE_KEY)).toBe(toYaml(store().graph))
-    expect(storage.data.get(AUTOSAVE_KEY)).toContain('var_type: continuous')
+    expect(storage.data.get(AUTOSAVE_KEY)).toContain('type: quantitative')
   })
 
   it('ignores store changes that leave the graph alone', () => {

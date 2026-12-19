@@ -24,16 +24,16 @@ import {
   FORM_DESCRIPTIONS,
   FORM_LABELS,
   GRAPH_LOCK,
-  VAR_TYPE_LABELS,
+  TYPE_LABELS,
 } from '@/lib/copy'
 import type { GNode } from '@/model/graph'
 import {
   FORMS,
   isLeveledType,
-  isNumericType,
-  VAR_TYPES,
+  isQuantitative,
+  NODE_TYPES,
   type Form,
-  type VarType,
+  type NodeType,
 } from '@/model/schema'
 import { equalShares, hasSimulationDetails } from '@/model/simulation'
 import { useGraphStore } from '@/store/graphStore'
@@ -159,14 +159,14 @@ export function NodeEditor({ node }: { node: GNode }) {
           htmlFor={`${id}-type`}
           label="Type"
           tipLabel="Variable type"
-          tip={FIELD_TIPS.varType}
+          tip={FIELD_TIPS.type}
         />
         <Select
-          value={node.varType ?? UNTYPED}
+          value={node.type ?? UNTYPED}
           disabled={locked}
           onValueChange={(value) =>
             updateNode(node.id, {
-              varType: value === UNTYPED ? undefined : (value as VarType),
+              type: value === UNTYPED ? undefined : (value as NodeType),
             })
           }
         >
@@ -175,16 +175,16 @@ export function NodeEditor({ node }: { node: GNode }) {
           </SelectTrigger>
           <SelectContent>
             <SelectItem value={UNTYPED}>—</SelectItem>
-            {VAR_TYPES.map((t) => (
+            {NODE_TYPES.map((t) => (
               <SelectItem key={t} value={t}>
-                {VAR_TYPE_LABELS[t]}
+                {TYPE_LABELS[t]}
               </SelectItem>
             ))}
           </SelectContent>
         </Select>
       </div>
 
-      {isLeveledType(node.varType) && (
+      {isLeveledType(node.type) && (
         <div
           role="group"
           aria-labelledby={`${id}-levels`}
@@ -199,7 +199,7 @@ export function NodeEditor({ node }: { node: GNode }) {
             </span>
             <InfoTip label="Levels" text={FIELD_TIPS.levels} />
           </div>
-          {node.varType === 'ordinal' && (
+          {node.type === 'ordinal' && (
             <p className="text-[13px] leading-[1.4] text-muted-foreground">
               Order matters: lowest first.
             </p>
@@ -214,7 +214,7 @@ export function NodeEditor({ node }: { node: GNode }) {
         </div>
       )}
 
-      {isNumericType(node.varType) && (
+      {isQuantitative(node.type) && (
         <UnitField
           id={`${id}-unit`}
           node={node}
@@ -319,7 +319,7 @@ function NodeSimulation({
   )
   const levels = node.levels ?? []
   const showShares =
-    isLeveledType(node.varType) &&
+    isLeveledType(node.type) &&
     (levels.length >= 2 || (node.shares !== undefined && levels.length > 0))
   const showForm = hasCauses || node.form !== undefined
 

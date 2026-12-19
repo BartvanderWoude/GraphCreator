@@ -478,7 +478,7 @@ function smokingGraph(): Graph {
         id: 'n1',
         name: 'Maternal smoking',
         role: 'exposure',
-        varType: 'categorical',
+        type: 'nominal',
         levels: ['never', 'former', 'current'],
         description: 'Self-reported during pregnancy',
         pos: { x: 0, y: 0 },
@@ -487,7 +487,8 @@ function smokingGraph(): Graph {
         id: 'n2',
         name: 'Birth weight',
         role: 'outcome',
-        varType: 'continuous',
+        type: 'quantitative',
+        subtype: 'continuous',
         unit: 'g',
         pos: { x: 300, y: 0 },
       },
@@ -495,7 +496,7 @@ function smokingGraph(): Graph {
         id: 'n3',
         name: 'SES',
         role: 'other',
-        varType: 'ordinal',
+        type: 'ordinal',
         levels: ['low', 'mid', 'high'],
         pos: { x: 150, y: -120 },
       },
@@ -574,7 +575,7 @@ describe('round trip', () => {
 
   it('preserves names, roles, edges and positions; drops metadata', () => {
     const graph = expectRoundTrip(smokingGraph())
-    expect(graph.nodes[0].varType).toBeUndefined()
+    expect(graph.nodes[0].type).toBeUndefined()
     expect(graph.nodes[0].levels).toBeUndefined()
     expect(graph.edges[0].evidence).toEqual([])
     expect(graph.edges[0].note).toBeUndefined()
@@ -658,9 +659,9 @@ describe('round trip', () => {
 
 describe('GraphCreator details in DAGitty (phase 32)', () => {
   const smokingDetails = `dag {
-Maternal_smoking [exposure,label="Maternal smoking",pos="0.000,0.000",gc.var_type="categorical",gc.levels="never;former;current",gc.description="Self-reported during pregnancy"]
-Birth_weight [outcome,label="Birth weight",pos="3.000,0.000",gc.var_type="continuous",gc.unit="g"]
-SES [pos="1.500,-1.200",gc.var_type="ordinal",gc.levels="low;mid;high"]
+Maternal_smoking [exposure,label="Maternal smoking",pos="0.000,0.000",gc.type="nominal",gc.levels="never;former;current",gc.description="Self-reported during pregnancy"]
+Birth_weight [outcome,label="Birth weight",pos="3.000,0.000",gc.type="quantitative",gc.subtype="continuous",gc.unit="g"]
+SES [pos="1.500,-1.200",gc.type="ordinal",gc.levels="low;mid;high"]
 Genetic_factors [latent,label="Genetic factors",pos="1.500,1.200"]
 SES -> Maternal_smoking [gc.evidence="PMID:123;doi:10.1000/xyz",gc.note="Well established"]
 Maternal_smoking -> Birth_weight
@@ -697,7 +698,7 @@ Genetic_factors -> Birth_weight
           id: 'n1',
           name: 'A',
           role: 'other',
-          varType: 'categorical',
+          type: 'nominal',
           levels: ['a;b', 'back\\slash', 'say "hi"', 'end\\', '\\;'],
           description: 'He said "x" \\ then; left',
           pos: { x: 0, y: 0 },
@@ -706,7 +707,8 @@ Genetic_factors -> Birth_weight
           id: 'n2',
           name: 'B',
           role: 'other',
-          varType: 'discrete',
+          type: 'quantitative',
+          subtype: 'discrete',
           unit: 'm"\\s',
           pos: { x: 100, y: 0 },
         },
@@ -761,10 +763,10 @@ Genetic_factors -> Birth_weight
   it('merges the details of repeated vertex and edge statements', () => {
     const { graph } = ok(
       parseDagitty(
-        'a [pos="0,0",gc.var_type="ordinal"]\na [gc.levels="lo;hi"]\nb [pos="1,0"]\na -> b\na -> b [gc.note="n"]',
+        'a [pos="0,0",gc.type="ordinal"]\na [gc.levels="lo;hi"]\nb [pos="1,0"]\na -> b\na -> b [gc.note="n"]',
       ),
     )
-    expect(graph.nodes[0].varType).toBe('ordinal')
+    expect(graph.nodes[0].type).toBe('ordinal')
     expect(graph.nodes[0].levels).toEqual(['lo', 'hi'])
     expect(graph.edges).toHaveLength(1)
     expect(graph.edges[0].note).toBe('n')
@@ -772,15 +774,36 @@ Genetic_factors -> Birth_weight
 
   it('reads unquoted detail values', () => {
     const { graph } = ok(
-      parseDagitty('a [pos="0,0",gc.var_type=continuous,gc.unit=kg]'),
+      parseDagitty(
+        'a [pos="0,0",gc.type=quantitative,gc.subtype=discrete,gc.unit=kg]',
+      ),
     )
-    expect(graph.nodes[0]).toMatchObject({ varType: 'continuous', unit: 'kg' })
+    expect(graph.nodes[0]).toMatchObject({
+      type: 'quantitative',
+      subtype: 'discrete',
+      unit: 'kg',
+    })
+  })
+
+  it('reads the old gc.var_type key of files exported before format 0.2', () => {
+    const { graph } = ok(
+      parseDagitty(
+        'a [pos="0,0",gc.var_type="categorical",gc.levels="no;yes"]\nb [pos="1,0",gc.var_type="ordinal",gc.levels="lo;hi"]\nc [pos="2,0",gc.var_type=continuous]\nd [pos="3,0",gc.var_type="discrete"]\ne [pos="4,0",gc.var_type="discrete",gc.type="ordinal",gc.levels="lo;hi"]',
+      ),
+    )
+    expect(graph.nodes.map((n) => [n.name, n.type, n.subtype])).toEqual([
+      ['a', 'nominal', undefined],
+      ['b', 'ordinal', undefined],
+      ['c', 'quantitative', 'continuous'],
+      ['d', 'quantitative', 'discrete'],
+      ['e', 'ordinal', undefined],
+    ])
   })
 
   it('treats empty and whitespace-only values as absent', () => {
     const { graph, warnings } = ok(
       parseDagitty(
-        'a [pos="0,0",gc.var_type="",gc.levels="",gc.description="  ",gc.unit=""]\nb [pos="1,0",gc.var_type]\na -> b [gc.evidence=";",gc.note=" "]',
+        'a [pos="0,0",gc.type="",gc.subtype="",gc.levels="",gc.description="  ",gc.unit=""]\nb [pos="1,0",gc.type,gc.var_type]\na -> b [gc.evidence=";",gc.note=" "]',
       ),
     )
     expect(graph.nodes.map((n) => Object.keys(n).sort())).toEqual([
@@ -821,18 +844,28 @@ Genetic_factors -> Birth_weight
     ])
   })
 
-  it('rejects an unknown gc.var_type with its line', () => {
+  it('rejects an unknown gc.type, gc.subtype or old gc.var_type with its line', () => {
+    for (const attr of [
+      'gc.type="continuous"',
+      'gc.var_type="number"',
+      'gc.var_type="quantitative"',
+    ]) {
+      expect(
+        errors(parseDagitty(`dag {\na [pos="0,0"]\nb [pos="1,0",${attr}]\n}`)),
+      ).toEqual([
+        {
+          message:
+            'Line 3: gc.type must be one of quantitative, ordinal, nominal.',
+          line: 3,
+        },
+      ])
+    }
     expect(
-      errors(
-        parseDagitty(
-          'dag {\na [pos="0,0"]\nb [pos="1,0",gc.var_type="number"]\n}',
-        ),
-      ),
+      errors(parseDagitty('dag {\na [pos="0,0",gc.subtype="count"]\n}')),
     ).toEqual([
       {
-        message:
-          'Line 3: gc.var_type must be one of categorical, ordinal, continuous, discrete.',
-        line: 3,
+        message: 'Line 2: gc.subtype must be one of continuous, discrete.',
+        line: 2,
       },
     ])
   })
@@ -842,25 +875,26 @@ Genetic_factors -> Birth_weight
       messages(
         errors(
           parseDagitty(
-            'a [pos="0,0",gc.var_type="continuous",gc.levels="low;high"]\nb [pos="1,0",gc.unit="g"]',
+            'a [pos="0,0",gc.type="quantitative",gc.levels="low;high"]\nb [pos="1,0",gc.unit="g",gc.subtype="discrete"]',
           ),
         ),
       ),
     ).toEqual([
-      'Node "a" has levels, but only categorical and ordinal variables can have levels.',
-      'Node "b" has a unit, but only continuous and discrete variables can have a unit.',
+      'Node "a" has levels, but only ordinal and nominal variables can have levels.',
+      'Node "b" has a unit, but only quantitative variables can have a unit.',
+      'Node "b" has a subtype, but only quantitative variables can have a subtype.',
     ])
   })
 
   it("gives validateGraph's warnings for typed nodes", () => {
     const { warnings } = ok(
       parseDagitty(
-        'a [pos="0,0",gc.var_type="ordinal",gc.levels="x;x"]\nb [pos="1,0",gc.var_type="categorical",gc.levels="y"]',
+        'a [pos="0,0",gc.type="ordinal",gc.levels="x;x"]\nb [pos="1,0",gc.type="nominal",gc.levels="y"]',
       ),
     )
     expect(messages(warnings)).toEqual([
       'Node "a" has duplicate levels ("x").',
-      'Node "b" is categorical but has fewer than two levels.',
+      'Node "b" is nominal but has fewer than two levels.',
     ])
   })
 

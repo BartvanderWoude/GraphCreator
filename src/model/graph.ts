@@ -2,12 +2,13 @@ import { findPath } from './cycle'
 import type { Result } from './result'
 import {
   isLeveledType,
-  isNumericType,
+  isQuantitative,
   type EdgeSign,
   type Form,
+  type NodeType,
   type Role,
   type Strength,
-  type VarType,
+  type Subtype,
 } from './schema'
 
 export { findCycle, findPath } from './cycle'
@@ -28,7 +29,8 @@ export interface GNode {
   id: string
   name: string
   role: Role
-  varType?: VarType
+  type?: NodeType
+  subtype?: Subtype
   levels?: string[]
   description?: string
   codes?: NodeCode[]
@@ -159,20 +161,22 @@ export function updateNode(
         next.description = optionalText(patch.description)
       if ('unit' in patch) next.unit = optionalText(patch.unit)
       if ('levels' in patch && !('shares' in patch)) delete next.shares
-      if (!isLeveledType(next.varType)) {
+      if (!isLeveledType(next.type)) {
         delete next.levels
         delete next.shares
       }
       if (next.levels === undefined) delete next.shares
       if ('unitLabel' in patch) next.unitLabel = optionalText(patch.unitLabel)
-      if (!isNumericType(next.varType)) {
+      if (!isQuantitative(next.type)) {
         delete next.unit
         delete next.unitLabel
+        delete next.subtype
       }
       if (next.unit === undefined) delete next.unitLabel
       if ('codes' in patch) next.codes = cleanCodes(patch.codes)
       for (const key of [
-        'varType',
+        'type',
+        'subtype',
         'levels',
         'description',
         'codes',

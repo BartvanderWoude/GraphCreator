@@ -72,14 +72,14 @@ test('a node name brings suggestions, and Add fills the type and unit in one und
     codes(page).getByRole('listitem', { name: 'LOINC 4548-4' }),
   ).toBeVisible()
   await expect(panel(page).getByRole('combobox', { name: 'Type' })).toHaveText(
-    'Continuous',
+    'Quantitative',
   )
   await expect(panel(page).getByRole('textbox', { name: 'Unit' })).toHaveValue(
     '%',
   )
   await expect(
     page.getByText(
-      'Added LOINC 4548-4. Set the type to Continuous and the unit to %.',
+      'Added LOINC 4548-4. Set the type to Quantitative and the unit to %.',
     ),
   ).toBeVisible()
   await expect(codes(page).locator('[data-status="ok"]')).toBeVisible()
@@ -120,7 +120,7 @@ test('the dialog searches, adds a code by hand and refuses a duplicate', async (
     codes(page).getByRole('listitem', { name: 'LOINC 72166-2' }),
   ).toBeVisible()
   await expect(panel(page).getByRole('combobox', { name: 'Type' })).toHaveText(
-    'Categorical',
+    'Nominal',
   )
 
   await codes(page).getByRole('button', { name: 'Find a code' }).click()
@@ -187,7 +187,7 @@ test('a unit that is not UCUM offers the fix, and the fix keeps the old text as 
 }) => {
   await open(page)
   await addNamedNode(page, 'Age')
-  await choose(page, 'Type', 'Continuous')
+  await choose(page, 'Type', 'Quantitative')
   const unit = panel(page).getByRole('textbox', { name: 'Unit' })
   await unit.fill('years')
   await unit.press('Enter')
@@ -207,7 +207,7 @@ test('a unit that is not UCUM offers the fix, and the fix keeps the old text as 
 test('the unit box finds UCUM units by name', async ({ page }) => {
   await open(page)
   await addNamedNode(page, 'Glucose')
-  await choose(page, 'Type', 'Continuous')
+  await choose(page, 'Type', 'Quantitative')
   const unit = panel(page).getByRole('textbox', { name: 'Unit' })
   await unit.pressSequentially('milligram')
   await panel(page)
@@ -245,10 +245,10 @@ test('a stored graph with codes opens again and is checked', async ({
   page,
 }) => {
   const yaml = [
-    'schema: graphcreator/0.1',
+    'schema: graphcreator/0.2',
     'nodes:',
     '  - name: HbA1c',
-    '    var_type: continuous',
+    '    type: quantitative',
     '    codes:',
     '      - {system: loinc, code: 4548-4, display: Wrong label}',
     '    unit: "%"',
@@ -372,7 +372,7 @@ test('both unit versions are suggested, and the unit of the node decides which i
   await expect(rows.nth(1)).toHaveAccessibleName('LOINC 2160-0')
   await expect(rows.nth(1)).toContainText('mg/dL')
 
-  await choose(page, 'Type', 'Continuous')
+  await choose(page, 'Type', 'Quantitative')
   const unit = panel(page).getByRole('textbox', { name: 'Unit' })
   await unit.fill('mg/dL')
   await unit.press('Enter')

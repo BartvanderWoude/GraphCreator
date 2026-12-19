@@ -4,11 +4,11 @@ import type { EdgeSign, Sign } from './schema'
 export type SignShape = 'single' | 'child-levels' | 'parent-levels' | 'none'
 
 export function isNominal(node: GNode): boolean {
-  return node.varType === 'categorical' && (node.levels?.length ?? 0) >= 3
+  return node.type === 'nominal' && (node.levels?.length ?? 0) >= 3
 }
 
 export function hasClasses(node: GNode): boolean {
-  return node.varType === 'categorical' && (node.levels?.length ?? 0) >= 2
+  return node.type === 'nominal' && (node.levels?.length ?? 0) >= 2
 }
 
 function endpoints(
@@ -143,6 +143,7 @@ export function hasSimulationDetails(item: GNode | GEdge): boolean {
   return (
     fields.shares !== undefined ||
     fields.form !== undefined ||
+    fields.subtype !== undefined ||
     fields.sign !== undefined ||
     fields.strength !== undefined
   )

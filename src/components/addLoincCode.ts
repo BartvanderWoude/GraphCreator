@@ -1,9 +1,9 @@
 import { toast } from 'sonner'
-import { CODES, VAR_TYPE_LABELS } from '@/lib/copy'
+import { CODES, TYPE_LABELS } from '@/lib/copy'
 import type { LoincItem } from '@/lib/terminology'
-import { codeKey, loincKind, typeForKind } from '@/model/codes'
+import { codeKey } from '@/model/codes'
 import type { GNode, NodeCode } from '@/model/graph'
-import { isNumericType, type VarType } from '@/model/schema'
+import { isQuantitative, NODE_TYPES, type NodeType } from '@/model/schema'
 import { useGraphStore } from '@/store/graphStore'
 
 export function hasCode(
@@ -21,14 +21,14 @@ export function addLoincCode(node: GNode, item: LoincItem): void {
   const patch: Partial<Omit<GNode, 'id' | 'name'>> = {
     codes: [...(node.codes ?? []), code],
   }
-  let setType: VarType | undefined
-  if (node.varType === undefined) {
-    setType = typeForKind(loincKind(item.datatype))
-    if (setType !== undefined) patch.varType = setType
+  let setType: NodeType | undefined
+  if (node.type === undefined && isNodeType(item.type)) {
+    setType = item.type
+    patch.type = setType
   }
   let setUnit: string | undefined
   if (
-    isNumericType(setType ?? node.varType) &&
+    isQuantitative(setType ?? node.type) &&
     node.unit === undefined &&
     item.units.length > 0
   ) {
@@ -39,14 +39,18 @@ export function addLoincCode(node: GNode, item: LoincItem): void {
   toast(addedMessage(item.code, setType, setUnit))
 }
 
+function isNodeType(type: LoincItem['type']): type is NodeType {
+  return (NODE_TYPES as readonly unknown[]).includes(type)
+}
+
 function addedMessage(
   code: string,
-  type: VarType | undefined,
+  type: NodeType | undefined,
   unit: string | undefined,
 ): string {
   if (type !== undefined && unit !== undefined)
-    return CODES.addedTypeAndUnit(code, VAR_TYPE_LABELS[type], unit)
-  if (type !== undefined) return CODES.addedType(code, VAR_TYPE_LABELS[type])
+    return CODES.addedTypeAndUnit(code, TYPE_LABELS[type], unit)
+  if (type !== undefined) return CODES.addedType(code, TYPE_LABELS[type])
   if (unit !== undefined) return CODES.addedUnit(code, unit)
   return CODES.added(code)
 }

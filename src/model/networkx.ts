@@ -15,6 +15,8 @@ const NODE_KEYS = new Set([
   'name',
   'label',
   'role',
+  'type',
+  'subtype',
   'var_type',
   'levels',
   'description',
@@ -47,7 +49,8 @@ export function toNetworkx(graph: Graph): string {
   const nodes = graph.nodes.map((n) => {
     const node: Record<string, unknown> = { id: ids.get(n.id), name: n.name }
     if (n.role !== 'other') node.role = n.role
-    if (n.varType) node.var_type = n.varType
+    if (n.type) node.type = n.type
+    if (n.subtype) node.subtype = n.subtype
     if (n.levels && n.levels.length > 0) node.levels = n.levels
     if (n.description) node.description = n.description
     if (n.unit) node.unit = n.unit
@@ -176,6 +179,8 @@ export function parseNetworkx(text: string): Result<Graph> {
       key,
       name: nodeName,
       role: raw.role,
+      type: raw.type,
+      subtype: raw.subtype,
       varType: raw.var_type,
       levels: raw.levels,
       description: raw.description,

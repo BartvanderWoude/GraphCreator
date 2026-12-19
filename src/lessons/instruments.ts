@@ -1,13 +1,13 @@
 import { edgeNamed, practiceGraph } from './helpers'
 import type { Lesson } from './types'
 
-const YAML = `schema: graphcreator/0.1
+const YAML = `schema: graphcreator/0.2
 name: A cigarette tax as instrument
 nodes:
-  - { name: Cigarette tax, var_type: continuous, unit: "%", pos: [0, 0] }
-  - { name: Maternal smoking, role: exposure, var_type: categorical, levels: [no, yes], pos: [220, 0] }
-  - { name: Birth weight, role: outcome, var_type: continuous, unit: g, pos: [440, 0] }
-  - { name: Lifestyle, role: latent, var_type: continuous, pos: [330, -160] }
+  - { name: Cigarette tax, type: quantitative, subtype: continuous, unit: "%", pos: [0, 0] }
+  - { name: Maternal smoking, role: exposure, type: nominal, levels: [no, yes], pos: [220, 0] }
+  - { name: Birth weight, role: outcome, type: quantitative, subtype: continuous, unit: g, pos: [440, 0] }
+  - { name: Lifestyle, role: latent, type: quantitative, subtype: continuous, pos: [330, -160] }
 edges:
   - { from: Cigarette tax, to: Maternal smoking }
   - { from: Maternal smoking, to: Birth weight }

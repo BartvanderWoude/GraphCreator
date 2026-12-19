@@ -6,7 +6,7 @@ graph [
     label "Gr__e__"
     name "Gr&#246;&#223;e &#946;"
     role "exposure"
-    var_type "ordinal"
+    type "ordinal"
     levels "a;b"
     levels "back\slash"
     levels "c"
@@ -21,7 +21,8 @@ graph [
     label "1st_visit"
     name "1st visit"
     role "outcome"
-    var_type "continuous"
+    type "quantitative"
+    subtype "continuous"
     unit "kg/m&#178;"
     graphics [
       x 248

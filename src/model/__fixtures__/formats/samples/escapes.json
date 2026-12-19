@@ -9,7 +9,7 @@
       "id": "Gr__e__",
       "name": "Größe β",
       "role": "exposure",
-      "var_type": "ordinal",
+      "type": "ordinal",
       "levels": ["a;b", "back\\slash", "c"],
       "description": "Says \"hi\" & <bye>",
       "pos": [48, 48]
@@ -18,7 +18,8 @@
       "id": "1st_visit",
       "name": "1st visit",
       "role": "outcome",
-      "var_type": "continuous",
+      "type": "quantitative",
+      "subtype": "continuous",
       "unit": "kg/m²",
       "pos": [248, 48]
     },

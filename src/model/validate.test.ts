@@ -7,7 +7,7 @@ function node(id: string, extra: Partial<GNode> = {}): GNode {
     id,
     name: id,
     role: 'other',
-    varType: 'continuous',
+    type: 'quantitative',
     pos: { x: 0, y: 0 },
     ...extra,
   }
@@ -23,7 +23,7 @@ function edge(
 }
 
 const cat = (...levels: string[]): Partial<GNode> => ({
-  varType: 'categorical',
+  type: 'nominal',
   levels,
 })
 
@@ -33,7 +33,7 @@ describe('validateGraph', () => {
   it('reports nothing for a clean graph', () => {
     const g: Graph = {
       nodes: [
-        node('A', { varType: 'categorical', levels: ['no', 'yes'] }),
+        node('A', { type: 'nominal', levels: ['no', 'yes'] }),
         node('B', { unit: 'g' }),
       ],
       edges: [edge('A', 'B')],
@@ -69,15 +69,30 @@ describe('validateGraph', () => {
     const g: Graph = {
       nodes: [
         node('A', { levels: ['x', 'y'] }),
-        node('B', { varType: undefined, levels: ['x', 'y'] }),
-        node('C', { varType: 'ordinal', levels: ['x', 'y'], unit: 'g' }),
+        node('B', { type: undefined, levels: ['x', 'y'] }),
+        node('C', { type: 'ordinal', levels: ['x', 'y'], unit: 'g' }),
       ],
       edges: [],
     }
     expect(messages(validateGraph(g).errors)).toEqual([
-      'Node "A" has levels, but only categorical and ordinal variables can have levels.',
-      'Node "B" has levels, but only categorical and ordinal variables can have levels.',
-      'Node "C" has a unit, but only continuous and discrete variables can have a unit.',
+      'Node "A" has levels, but only ordinal and nominal variables can have levels.',
+      'Node "B" has levels, but only ordinal and nominal variables can have levels.',
+      'Node "C" has a unit, but only quantitative variables can have a unit.',
+    ])
+  })
+
+  it('reports a subtype on a node that is not quantitative', () => {
+    const g: Graph = {
+      nodes: [
+        node('A', { subtype: 'discrete' }),
+        node('B', { type: 'ordinal', levels: ['x', 'y'], subtype: 'discrete' }),
+        node('C', { type: undefined, subtype: 'continuous' }),
+      ],
+      edges: [],
+    }
+    expect(messages(validateGraph(g).errors)).toEqual([
+      'Node "B" has a subtype, but only quantitative variables can have a subtype.',
+      'Node "C" has a subtype, but only quantitative variables can have a subtype.',
     ])
   })
 
@@ -104,11 +119,11 @@ describe('validateGraph', () => {
   it('warns about untyped nodes and incomplete or duplicate levels', () => {
     const g: Graph = {
       nodes: [
-        node('SES', { varType: undefined }),
-        node('Smoking', { varType: 'categorical' }),
-        node('Grade', { varType: 'ordinal', levels: ['low'] }),
+        node('SES', { type: undefined }),
+        node('Smoking', { type: 'nominal' }),
+        node('Grade', { type: 'ordinal', levels: ['low'] }),
         node('Edu', {
-          varType: 'ordinal',
+          type: 'ordinal',
           levels: ['low', 'high', 'low', 'high', 'mid'],
         }),
       ],
@@ -118,7 +133,7 @@ describe('validateGraph', () => {
     expect(result.errors).toEqual([])
     expect(messages(result.warnings)).toEqual([
       'Node "SES" has no variable type.',
-      'Node "Smoking" is categorical but has fewer than two levels.',
+      'Node "Smoking" is nominal but has fewer than two levels.',
       'Node "Grade" is ordinal but has fewer than two levels.',
       'Node "Edu" has duplicate levels ("low", "high").',
     ])
@@ -127,9 +142,9 @@ describe('validateGraph', () => {
   it('sets nodeId on node-specific warnings', () => {
     const g: Graph = {
       nodes: [
-        node('n1', { name: 'SES', varType: undefined }),
-        node('n2', { name: 'Smoking', varType: 'categorical' }),
-        node('n3', { name: 'Edu', varType: 'ordinal', levels: ['a', 'a'] }),
+        node('n1', { name: 'SES', type: undefined }),
+        node('n2', { name: 'Smoking', type: 'nominal' }),
+        node('n3', { name: 'Edu', type: 'ordinal', levels: ['a', 'a'] }),
       ],
       edges: [],
     }
@@ -250,16 +265,21 @@ describe('validateGraph: codes and unit labels (codes spec 4.1)', () => {
     ])
   })
 
-  it('reports a unit label on a node that is not continuous or discrete', () => {
+  it('reports a unit label on a node that is not quantitative', () => {
     expect(
       errorsOf(
         node('A', { ...cat('x', 'y'), unit: 'a', unitLabel: 'years' }),
-        node('B', { varType: undefined, unit: 'a', unitLabel: 'years' }),
-        node('C', { varType: 'discrete', unit: 'a', unitLabel: 'years' }),
+        node('B', { type: undefined, unit: 'a', unitLabel: 'years' }),
+        node('C', {
+          type: 'quantitative',
+          subtype: 'discrete',
+          unit: 'a',
+          unitLabel: 'years',
+        }),
       ),
     ).toEqual([
-      'Node "A" has a unit, but only continuous and discrete variables can have a unit.',
-      'Node "B" has a unit, but only continuous and discrete variables can have a unit.',
+      'Node "A" has a unit, but only quantitative variables can have a unit.',
+      'Node "B" has a unit, but only quantitative variables can have a unit.',
     ])
   })
 
@@ -267,7 +287,7 @@ describe('validateGraph: codes and unit labels (codes spec 4.1)', () => {
     expect(
       errorsOf(node('A', { ...cat('x', 'y'), unitLabel: 'years' })),
     ).toEqual([
-      'Node "A" has a unit, but only continuous and discrete variables can have a unit.',
+      'Node "A" has a unit, but only quantitative variables can have a unit.',
       'Node "A" has a unit label but no unit.',
     ])
   })
@@ -370,7 +390,7 @@ describe('validateGraph: codes and unit labels (codes spec 4.1)', () => {
     const g: Graph = {
       nodes: [
         node('A', {
-          varType: undefined,
+          type: undefined,
           form: 'linear',
           codes: [{ system: 'atc', code: 'A1' }],
         }),
@@ -429,7 +449,7 @@ describe('validateGraph: simulation details (spec 4.16)', () => {
     const g: Graph = {
       nodes: [
         node('A', {
-          varType: 'ordinal',
+          type: 'ordinal',
           levels: ['low', 'mid', 'high'],
           shares: [0.2, 0.5, 0.3],
         }),
@@ -449,17 +469,17 @@ describe('validateGraph: simulation details (spec 4.16)', () => {
       const g: Graph = {
         nodes: [
           node('A', { shares: [1] }),
-          node('B', { varType: undefined, shares: [1] }),
-          node('C', { varType: 'categorical', shares: [1] }),
-          node('D', { varType: 'ordinal', levels: [], shares: [] }),
+          node('B', { type: undefined, shares: [1] }),
+          node('C', { type: 'nominal', shares: [1] }),
+          node('D', { type: 'ordinal', levels: [], shares: [] }),
         ],
         edges: [],
       }
       expect(messages(validateGraph(g).errors)).toEqual([
-        'Node "A" has shares, but only categorical and ordinal variables with levels can have shares.',
-        'Node "B" has shares, but only categorical and ordinal variables with levels can have shares.',
-        'Node "C" has shares, but only categorical and ordinal variables with levels can have shares.',
-        'Node "D" has shares, but only categorical and ordinal variables with levels can have shares.',
+        'Node "A" has shares, but only ordinal and nominal variables with levels can have shares.',
+        'Node "B" has shares, but only ordinal and nominal variables with levels can have shares.',
+        'Node "C" has shares, but only ordinal and nominal variables with levels can have shares.',
+        'Node "D" has shares, but only ordinal and nominal variables with levels can have shares.',
       ])
     })
 
@@ -502,7 +522,7 @@ describe('validateGraph: simulation details (spec 4.16)', () => {
       const g: Graph = {
         nodes: [
           node('A', {
-            varType: 'ordinal',
+            type: 'ordinal',
             levels: ['x', 'y'],
             unit: 'g',
             shares: [-1, 1, 1],
@@ -513,11 +533,11 @@ describe('validateGraph: simulation details (spec 4.16)', () => {
         edges: [edge('A', 'A')],
       }
       expect(messages(validateGraph(g).errors)).toEqual([
-        'Node "A" has a unit, but only continuous and discrete variables can have a unit.',
+        'Node "A" has a unit, but only quantitative variables can have a unit.',
         'Node "A" has 3 shares for 2 levels.',
         'Node "A" has a negative share.',
-        'Node "B" has levels, but only categorical and ordinal variables can have levels.',
-        'Node "B" has shares, but only categorical and ordinal variables with levels can have shares.',
+        'Node "B" has levels, but only ordinal and nominal variables can have levels.',
+        'Node "B" has shares, but only ordinal and nominal variables with levels can have shares.',
         'Node name "A" is used more than once.',
         'Node "A" points to itself.',
       ])
@@ -528,7 +548,7 @@ describe('validateGraph: simulation details (spec 4.16)', () => {
       expect(validateGraph(g).errors).toEqual([
         {
           message:
-            'Node "A" has shares, but only categorical and ordinal variables with levels can have shares.',
+            'Node "A" has shares, but only ordinal and nominal variables with levels can have shares.',
         },
       ])
     })
@@ -613,10 +633,10 @@ describe('validateGraph: simulation details (spec 4.16)', () => {
             shares: [0.2, 0.2],
             form: 'linear',
           }),
-          node('n2', { name: 'B', varType: undefined, form: 'smooth' }),
+          node('n2', { name: 'B', type: undefined, form: 'smooth' }),
           node('n3', {
             name: 'C',
-            varType: 'ordinal',
+            type: 'ordinal',
             levels: ['x'],
             shares: [0.5],
           }),
@@ -649,7 +669,7 @@ describe('validateGraph: simulation details (spec 4.16)', () => {
       node('B', cat('O', 'b2', 'b3')),
       node('Y', cat('no', 'yes')),
       node('Z', cat('no', 'yes')),
-      node('O', { varType: 'ordinal', levels: ['low', 'mid', 'high'] }),
+      node('O', { type: 'ordinal', levels: ['low', 'mid', 'high'] }),
     ]
     const warningsFor = (...edges: GEdge[]) =>
       validateGraph({ nodes, edges }).warnings
@@ -664,12 +684,12 @@ describe('validateGraph: simulation details (spec 4.16)', () => {
       ).toEqual([
         {
           message:
-            'The edge from "A" to "B" has a sign, but "A" and "B" are both categorical with more than two levels, so a sign has no clear meaning.',
+            'The edge from "A" to "B" has a sign, but "A" and "B" are both nominal with more than two levels, so a sign has no clear meaning.',
           edgeId: 'e1',
         },
         {
           message:
-            'The edge from "B" to "A" has a sign, but "B" and "A" are both categorical with more than two levels, so a sign has no clear meaning.',
+            'The edge from "B" to "A" has a sign, but "B" and "A" are both nominal with more than two levels, so a sign has no clear meaning.',
           edgeId: 'e2',
         },
       ])
@@ -684,12 +704,12 @@ describe('validateGraph: simulation details (spec 4.16)', () => {
       ).toEqual([
         {
           message:
-            'The edge from "Y" to "A" has one sign, but "A" is categorical with more than two levels. Give a sign per level instead.',
+            'The edge from "Y" to "A" has one sign, but "A" is nominal with more than two levels. Give a sign per level instead.',
           edgeId: 'e1',
         },
         {
           message:
-            'The edge from "B" to "Z" has one sign, but "B" is categorical with more than two levels. Give a sign per level instead.',
+            'The edge from "B" to "Z" has one sign, but "B" is nominal with more than two levels. Give a sign per level instead.',
           edgeId: 'e2',
         },
       ])
@@ -707,12 +727,12 @@ describe('validateGraph: simulation details (spec 4.16)', () => {
       ).toEqual([
         {
           message:
-            'The edge from "O" to "Z" has a sign per level, but neither "O" nor "Z" is categorical with more than two levels. Give one sign instead.',
+            'The edge from "O" to "Z" has a sign per level, but neither "O" nor "Z" is nominal with more than two levels. Give one sign instead.',
           edgeId: 'e1',
         },
         {
           message:
-            'The edge from "O" to "Y" has a sign per level, but neither "O" nor "Y" is categorical with more than two levels. Give one sign instead.',
+            'The edge from "O" to "Y" has a sign per level, but neither "O" nor "Y" is nominal with more than two levels. Give one sign instead.',
           edgeId: 'e2',
         },
       ])
@@ -829,7 +849,7 @@ describe('validateGraph: simulation details (spec 4.16)', () => {
       const g: Graph = {
         nodes: [
           node('n1', { name: 'A', ...cat('a1', 'a2', 'a3'), form: 'linear' }),
-          node('n2', { name: 'Y', varType: undefined }),
+          node('n2', { name: 'Y', type: undefined }),
           node('n3', { name: 'Z', ...cat('no', 'yes'), shares: [0.5, 0.6] }),
         ],
         edges: [

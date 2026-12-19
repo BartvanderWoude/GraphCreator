@@ -3,7 +3,14 @@ import type { GEdge, GNode, Graph, Position } from './graph'
 import { autoLayout } from './layout'
 import { NODE_DIAMETER_PX } from './nodeSize'
 import type { Issue, Result } from './result'
-import { VAR_TYPES, type Role, type VarType } from './schema'
+import {
+  fromVarType,
+  NODE_TYPES,
+  SUBTYPES,
+  type NodeType,
+  type Role,
+  type Subtype,
+} from './schema'
 import { validateGraph } from './validate'
 
 export const DAGITTY_PX_PER_UNIT = 100
@@ -18,6 +25,8 @@ const DAGITTY_ROLES = [
 
 const GRAPH_TYPES = new Set(['dag', 'pdag', 'mag', 'pag', 'graph', 'digraph'])
 
+const GC_TYPE = 'gc.type'
+const GC_SUBTYPE = 'gc.subtype'
 const GC_VAR_TYPE = 'gc.var_type'
 const GC_LEVELS = 'gc.levels'
 const GC_DESCRIPTION = 'gc.description'
@@ -171,7 +180,9 @@ interface ParsedNode {
   rolesLine: number
   label?: string
   pos?: Position
-  varType?: VarType
+  type?: NodeType
+  subtype?: Subtype
+  oldType?: { type: NodeType; subtype?: Subtype }
   levels?: string[]
   description?: string
   unit?: string
@@ -305,16 +316,37 @@ function parseTokens(tokens: Token[]): Parsed {
         )
       }
       node.label = attr.value
+    } else if (attr.key === GC_TYPE) {
+      const value = detail(attr)
+      if (value === undefined) return
+      if (!(NODE_TYPES as readonly string[]).includes(value)) {
+        throw new DagittySyntaxError(
+          attr.line,
+          `gc.type must be one of ${NODE_TYPES.join(', ')}.`,
+        )
+      }
+      node.type = value as NodeType
+    } else if (attr.key === GC_SUBTYPE) {
+      const value = detail(attr)
+      if (value === undefined) return
+      if (!(SUBTYPES as readonly string[]).includes(value)) {
+        throw new DagittySyntaxError(
+          attr.line,
+          `gc.subtype must be one of ${SUBTYPES.join(', ')}.`,
+        )
+      }
+      node.subtype = value as Subtype
     } else if (attr.key === GC_VAR_TYPE) {
       const value = detail(attr)
       if (value === undefined) return
-      if (!(VAR_TYPES as readonly string[]).includes(value)) {
+      const old = fromVarType(value)
+      if (old === null) {
         throw new DagittySyntaxError(
           attr.line,
-          `gc.var_type must be one of ${VAR_TYPES.join(', ')}.`,
+          `gc.type must be one of ${NODE_TYPES.join(', ')}.`,
         )
       }
-      node.varType = value as VarType
+      node.oldType = old
     } else if (attr.key === GC_LEVELS) {
       const value = detailList(attr)
       if (value !== undefined) node.levels = value
@@ -526,7 +558,11 @@ export function parseDagitty(text: string): Result<Graph> {
       role: p.roles[0] ?? 'other',
       pos: p.pos ?? { x: 0, y: 0 },
     }
-    if (p.varType) node.varType = p.varType
+    const type = p.type ?? p.oldType?.type
+    const subtype =
+      p.subtype ?? (p.type === undefined ? p.oldType?.subtype : undefined)
+    if (type) node.type = type
+    if (subtype) node.subtype = subtype
     if (p.levels) node.levels = p.levels
     if (p.description !== undefined) node.description = p.description
     if (p.unit !== undefined) node.unit = p.unit
@@ -596,7 +632,8 @@ export function toDagitty(
     if (node.name !== id) attrs.push(`label=${quote(node.name)}`)
     attrs.push(`pos="${formatCoord(node.pos.x)},${formatCoord(node.pos.y)}"`)
     if (details) {
-      if (node.varType) attrs.push(`${GC_VAR_TYPE}=${quote(node.varType)}`)
+      if (node.type) attrs.push(`${GC_TYPE}=${quote(node.type)}`)
+      if (node.subtype) attrs.push(`${GC_SUBTYPE}=${quote(node.subtype)}`)
       if (node.levels && node.levels.length > 0) {
         attrs.push(`${GC_LEVELS}=${quote(encodeList(node.levels))}`)
       }

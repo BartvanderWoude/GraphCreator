@@ -1,6 +1,13 @@
 import type { DisplayKey } from '@/lib/display'
 import { MAX_SETS, PATH_LIMIT, type PathKind } from '@/model/analysis/types'
-import type { Form, Role, Sign, Strength, VarType } from '@/model/schema'
+import type {
+  Form,
+  NodeType,
+  Role,
+  Sign,
+  Strength,
+  Subtype,
+} from '@/model/schema'
 import type { AnalysisKey } from '@/store/uiStore'
 
 export const ROLE_LABELS: Record<Role, string> = {
@@ -23,20 +30,25 @@ export const ROLE_DESCRIPTIONS: Record<Role, string> = {
   other: 'Any other variable in the model.',
 }
 
-export const VAR_TYPE_LABELS: Record<VarType, string> = {
-  categorical: 'Categorical',
+export const TYPE_LABELS: Record<NodeType, string> = {
+  quantitative: 'Quantitative',
   ordinal: 'Ordinal',
+  nominal: 'Nominal',
+}
+
+export const SUBTYPE_LABELS: Record<Subtype, string> = {
   continuous: 'Continuous',
   discrete: 'Discrete',
 }
 
 export const FIELD_TIPS = {
   role: "Role: the part this variable plays in your causal question. The circle's color shows the role on the canvas.",
-  varType:
-    'Variable type: how the variable is measured. Categorical and ordinal variables have levels; continuous and discrete variables can have a unit.',
+  type: 'Type: how the variable is measured, as LOINC describes it. Ordinal and nominal variables have levels; quantitative variables can have a unit.',
+  subtype:
+    'Subtype: whether a quantitative variable takes any value (continuous) or whole numbers, such as a count (discrete). Optional.',
   levels:
-    'Levels: the values a categorical or ordinal variable can take. For ordinal variables, list them from lowest to highest.',
-  unit: 'Unit: the unit a continuous or discrete variable is measured in, written the standard way (UCUM), such as g, a for years or mg/dL. The label is your own wording.',
+    'Levels: the values an ordinal or nominal variable can take. For ordinal variables, list them from lowest to highest.',
+  unit: 'Unit: the unit a quantitative variable is measured in, written the standard way (UCUM), such as g, a for years or mg/dL. The label is your own wording.',
   codes:
     'Codes: the standard medical codes this variable stands for, such as a LOINC code for a lab value. Others use them to match the variable to their own data.',
   evidence:
@@ -47,7 +59,7 @@ export const FIELD_TIPS = {
   shares:
     'Shares: how common each level is in the population, such as 12% with diabetes. For a variable with causes, the overall shares you expect.',
   form: "Functional form: how this variable's causes combine. Linear effects add up, smooth effects curve, threshold effects switch at cut-offs.",
-  sign: 'Sign: whether the cause raises (positive) or lowers (negative) the effect. A categorical cause gets one sign per level, compared with the average over its levels.',
+  sign: 'Sign: whether the cause raises (positive) or lowers (negative) the effect. A nominal cause gets one sign per level, compared with the average over its levels.',
   strength:
     'Strength: how large the effect is, from small to large. A simulator turns these bands into effect sizes.',
 } as const satisfies Record<string, string>
@@ -261,7 +273,7 @@ export const DISPLAY_TIPS: Record<'title' | DisplayKey, string> = {
   forms:
     'Forms: a small badge on each variable with a functional form: a line for linear, a curve for smooth, a step for threshold.',
   types:
-    'Variable types: a small letter on each typed variable: C categorical, O ordinal, N continuous, D discrete.',
+    'Variable types: a small letter on each typed variable: Q quantitative, O ordinal, N nominal.',
   dashedLatent:
     'Dashed latent: latent variables get a dashed outline, a common way to mark unmeasured variables.',
 }
@@ -285,5 +297,5 @@ export const EXPORT_DESCRIPTION =
 
 export const MARK_LABELS = {
   form: (form: Form) => `Functional form: ${FORM_LABELS[form]}`,
-  type: (varType: VarType) => `Variable type: ${VAR_TYPE_LABELS[varType]}`,
+  type: (type: NodeType) => `Variable type: ${TYPE_LABELS[type]}`,
 } as const

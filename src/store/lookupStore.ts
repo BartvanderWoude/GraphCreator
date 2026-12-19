@@ -10,12 +10,7 @@ import {
   type Lookup,
   type TerminologyClient,
 } from '@/lib/terminology'
-import {
-  checkCodeFormat,
-  kindFitsType,
-  loincKind,
-  suggestUcum,
-} from '@/model/codes'
+import { checkCodeFormat, suggestUcum, typeFits } from '@/model/codes'
 import { rankCandidates, SUGGESTION_POOL } from '@/model/commonCodes'
 import type { GNode, Graph, NodeCode } from '@/model/graph'
 import type { Issue } from '@/model/result'
@@ -235,17 +230,14 @@ function codeWarnings(
       `The label of LOINC code "${code.code}" on "${node.name}" differs from the official one ("${official}").`,
     )
   }
-  const kind = loincKind(item.datatype)
-  if (!kindFitsType(kind, node.varType)) {
-    if (kind === 'numeric') {
-      messages.push(
-        `LOINC code "${code.code}" is a number, but "${node.name}" is ${node.varType}.`,
-      )
-    } else if (kind === 'coded') {
-      messages.push(
-        `LOINC code "${code.code}" is a choice from a list, but "${node.name}" is ${node.varType}.`,
-      )
-    }
+  if (item.type === 'other') {
+    messages.push(
+      `LOINC code "${code.code}" of "${node.name}" is text or a document, not a variable.`,
+    )
+  } else if (!typeFits(item.type, node.type)) {
+    messages.push(
+      `LOINC code "${code.code}" is ${item.type}, but "${node.name}" is ${node.type}.`,
+    )
   }
   return messages
 }

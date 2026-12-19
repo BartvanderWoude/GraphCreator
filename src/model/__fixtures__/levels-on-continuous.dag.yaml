@@ -1,11 +1,12 @@
-schema: graphcreator/0.1
+schema: graphcreator/0.2
 nodes:
   - name: Birth weight
-    var_type: continuous
+    type: quantitative
+    subtype: continuous
     levels: [low, high]
     unit: g
   - name: SES
-    var_type: ordinal
+    type: ordinal
     levels: [low, mid, high]
     unit: EUR
   - name: Genetic factors

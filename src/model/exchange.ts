@@ -2,13 +2,23 @@ import type { GEdge, GNode, Graph } from './graph'
 import { autoLayout } from './layout'
 import { NODE_DIAMETER_PX } from './nodeSize'
 import type { Issue, Result } from './result'
-import { ROLES, VAR_TYPES, type Role, type VarType } from './schema'
+import {
+  fromVarType,
+  NODE_TYPES,
+  ROLES,
+  SUBTYPES,
+  type NodeType,
+  type Role,
+  type Subtype,
+} from './schema'
 import { validateGraph } from './validate'
 
 export interface ExchangeNode {
   key: string
   name: string
   role?: unknown
+  type?: unknown
+  subtype?: unknown
   varType?: unknown
   levels?: unknown
   description?: unknown
@@ -99,6 +109,19 @@ function readEnum<T extends string>(
     : { ok: false }
 }
 
+function readType(
+  p: ExchangeNode,
+): Field<{ type: NodeType; subtype?: Subtype } | undefined> {
+  const type = readEnum<NodeType>(p.type, NODE_TYPES)
+  if (!type.ok) return { ok: false }
+  if (type.value !== undefined) return { ok: true, value: { type: type.value } }
+  const old = readText(p.varType)
+  if (!old.ok) return { ok: false }
+  if (old.value === undefined) return { ok: true, value: undefined }
+  const mapped = fromVarType(old.value)
+  return mapped === null ? { ok: false } : { ok: true, value: mapped }
+}
+
 export function buildGraph(
   input: { name?: string; nodes: ExchangeNode[]; edges: ExchangeEdge[] },
   warnings: Issue[],
@@ -124,9 +147,13 @@ export function buildGraph(
     if (!role.ok) {
       fail(`${label}: role must be one of ${ROLES.join(', ')}.`, p.line)
     }
-    const varType = readEnum<VarType>(p.varType, VAR_TYPES)
-    if (!varType.ok) {
-      fail(`${label}: var_type must be one of ${VAR_TYPES.join(', ')}.`, p.line)
+    const type = readType(p)
+    if (!type.ok) {
+      fail(`${label}: type must be one of ${NODE_TYPES.join(', ')}.`, p.line)
+    }
+    const subtype = readEnum<Subtype>(p.subtype, SUBTYPES)
+    if (!subtype.ok) {
+      fail(`${label}: subtype must be one of ${SUBTYPES.join(', ')}.`, p.line)
     }
     const levels = readList(p.levels)
     if (!levels.ok) fail(`${label}: levels must be a list of text.`, p.line)
@@ -141,7 +168,13 @@ export function buildGraph(
       role: (role.ok && role.value) || 'other',
       pos: { x: 0, y: 0 },
     }
-    if (varType.ok && varType.value) node.varType = varType.value
+    if (type.ok && type.value) {
+      node.type = type.value.type
+      const sub = (subtype.ok && subtype.value) || type.value.subtype
+      if (sub) node.subtype = sub
+    } else if (subtype.ok && subtype.value) {
+      node.subtype = subtype.value
+    }
     if (levels.ok && levels.value) node.levels = levels.value
     if (description.ok && description.value)
       node.description = description.value

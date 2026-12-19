@@ -2,7 +2,7 @@ import {
   FORM_LABELS,
   LEGEND_LABELS,
   ROLE_LABELS,
-  VAR_TYPE_LABELS,
+  TYPE_LABELS,
 } from '@/lib/copy'
 import {
   arrowSizePx,
@@ -26,9 +26,9 @@ import { lineHeightPx, NODE_DIAMETER_PX, nodeLabel } from '@/model/nodeSize'
 import { EXPORT_PALETTES, type ExportPalette } from '@/model/palette'
 import {
   FORMS,
+  NODE_TYPES,
   ROLES,
   STRENGTHS,
-  VAR_TYPES,
   type Form,
   type Role,
 } from '@/model/schema'
@@ -374,11 +374,11 @@ function displayRows(
     }
   }
   if (opts.types) {
-    const used = new Set(graph.nodes.map((n) => n.varType))
-    for (const type of VAR_TYPES) {
+    const used = new Set(graph.nodes.map((n) => n.type))
+    for (const type of NODE_TYPES) {
       if (!used.has(type)) continue
       specs.push({
-        labels: [VAR_TYPE_LABELS[type]],
+        labels: [TYPE_LABELS[type]],
         look: { mark: { letter: TYPE_LETTERS[type] } },
       })
     }
@@ -589,8 +589,8 @@ export function imageScene(graph: Graph, opts: ImageOptions = {}): Scene {
       })
     })
     const marks: [MarkCorner, MarkContent][] = []
-    if (opts.types && node.varType)
-      marks.push(['top-left', { letter: TYPE_LETTERS[node.varType] }])
+    if (opts.types && node.type)
+      marks.push(['top-left', { letter: TYPE_LETTERS[node.type] }])
     if (opts.forms && node.form) marks.push(['top-right', { form: node.form }])
     for (const [corner, content] of marks) {
       const at = markCentre(cx, cy, NODE_DIAMETER_PX / 2, corner)
