@@ -5,6 +5,7 @@ import { FORMS, NODE_TYPES, SIGNS, STRENGTHS, SUBTYPES } from '@/model/schema'
 import {
   ANALYSIS_TEXT,
   ANALYSIS_TITLES,
+  CODES,
   DISPLAY_LABELS,
   DISPLAY_TIPS,
   DISPLAY_TITLE,
@@ -254,4 +255,19 @@ describe('display texts (spec 4.18)', () => {
       'Discrete',
     ])
   })
+})
+
+describe('CODES notes', () => {
+  it.each(['sentNote', 'dialogSentNote'] as const)(
+    'the %s says that LOINC codes may go to HL7',
+    (key) => {
+      expect(CODES[key]).toContain('US National Library of Medicine')
+      expect(CODES[key]).toContain('Do not enter patient data.')
+      expect(
+        CODES[key].endsWith(
+          "LOINC codes may also be sent to HL7's terminology server.",
+        ),
+      ).toBe(true)
+    },
+  )
 })

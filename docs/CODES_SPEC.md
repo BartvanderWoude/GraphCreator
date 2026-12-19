@@ -1,6 +1,6 @@
 # Medical codes design
 
-**Status:** design agreed 2026-12-19; waves 36–38 (phases 80–88) are implemented: the contracts, the parts, and the wiring into the editor with end-to-end tests. Better code suggestions (sections 3.7 and 4.9, agreed 2026-12-19) are implemented too (waves 39–41, phases 89–93). The node type that follows LOINC, with file format 0.2 (sections 3.8 and 4.10, agreed 2026-12-19), is being built (waves 42–44, phases 94–98): waves 42 and 43 are done. This document is the brief for the implementation sessions. It extends [SPEC.md](SPEC.md), whose sections 3–7 stay binding; where this document changes a rule of SPEC.md, it says so. Phases and waves are numbered on from SPEC.md (phase 80, wave 36). Find status with `grep -n "^### Wave\|^#### Phase" docs/CODES_SPEC.md`.
+**Status:** design agreed 2026-12-19; waves 36–38 (phases 80–88) are implemented: the contracts, the parts, and the wiring into the editor with end-to-end tests. Better code suggestions (sections 3.7 and 4.9, agreed 2026-12-19) are implemented too (waves 39–41, phases 89–93). The node type that follows LOINC, with file format 0.2 (sections 3.8 and 4.10, agreed 2026-12-19), is implemented too (waves 42–44, phases 94–98). This document is the brief for the implementation sessions. It extends [SPEC.md](SPEC.md), whose sections 3–7 stay binding; where this document changes a rule of SPEC.md, it says so. Phases and waves are numbered on from SPEC.md (phase 80, wave 36). Find status with `grep -n "^### Wave\|^#### Phase" docs/CODES_SPEC.md`.
 
 ## 1. Purpose
 
@@ -789,6 +789,7 @@ The notices appear at the foot of the Find a code dialog, in README.md and in FO
 | Variables lesson | Rewritten for the three types and a Subtype step | Only swap the words | User's choice, saying "type", never "scale". |
 | Deviations of phase 94 | `FindCodeDialog.tsx` and `SignEditor.tsx` changed although not owned; a 0.1 file with `type` or `subtype` fails as an unknown key in `parseYaml`; a bad old `var_type` value in an exchange file is reported under the new key name, and the new key wins when both are present; the image test's "Visits" node became ordinal to keep three legend rows; `formats/reference.json` edited by hand (Python and R tools missing; re-run `scripts/check-formats.py` where they exist); lesson tests compare steps 4 and 5 of the Variables lesson and the Reporting `var_type` line against fixed text until phase 96 updates LESSONS.md | Stay strictly within owned files | Found while building: removing `loincKind` broke the dialog, and the Done-when grep caught the sign hint. Until wave 44 the temporary bridge maps NLM's `CNE` and `CWE` to nominal, so a pick-list code on an ordinal node warns. |
 | Deviations of wave 43 | `rankCandidates` takes a common entry's `type` over NLM's (step 1 of 4.10, like units); `lookupStore.ts` and its test got the two new client functions so they compile; the dialog's Nominal check in `e2e/codes.spec.ts` was removed until phase 98 fills types; phase 96 owned the lesson test kit and the adjustment and reporting tests too, to restore their strict comparison with LESSONS.md; the Simulation section's muted line shows whenever no simulation field applies (also a leveled root with fewer than two levels), not only for an untyped root | As written | Found while building. The data file built on 2026-12-19: quantitative 1,547, ordinal 563, nominal 202, other 43, unknown 5 (panels with scale `-`); all 2,355 typed from tx.fhir.org. |
+| Deviations of wave 44 | A search's tx.fhir.org requests run beside the store's queue, at most 4 at a time (through the queue, four searches waiting for their types could block each other; NLM still gets at most 4 at once); `rankedSearch` without `pool` fills no types; tx.fhir.org is still asked when the synonyms request failed; the `checkGraph` fallback is not asked again after a failure; `HEDIS` and `codes to identify` are noise words (HEDIS value-set codes were suggested third and fourth for "HbA1c") | As written | Found while building, or decided while the user was away; reported to the user on 2026-12-19. Live run on 2026-12-19: "Systolic blood pressure" adds `8480-6` as Quantitative with `mm[Hg]`, "protein urine" suggests `20454-5`, which sets Ordinal, "smoking" sets Nominal, "pH urine" sets Quantitative with `[pH]`; no console errors. |
 | The unit tip in `e2e/editing.spec.ts` | Phase 80 also updates the test's own copy of the tip | Leave it to phase 88 | Deviation found while building: the test hard-codes the text, so the suite failed without it. The tip was also shortened to fit the 30-word limit that `copy.test.ts` checks. |
 
 ## 8. Implementation phases
@@ -1039,7 +1040,7 @@ Phases: 94. Parallel: single phase (the rename touches almost every module at on
 - **Done when:** all checks pass, and `grep -rnE "var_?[Tt]ype|VarType|categorical|continuous'|'discrete" src e2e` finds only `fromVarType`, the upgrade code and its tests, the old fixtures and the subtype values.
 - **Out of scope:** the Subtype field, the lesson rewrite, synonyms and tx.fhir.org, docs.
 
-### Wave 43: Type parts [x]
+### Wave 43: Type parts [x] (6b755bf)
 
 Phases: 95, 96, 97. Parallel: yes. Integration check after the wave: all checks.
 
@@ -1081,11 +1082,11 @@ Phases: 95, 96, 97. Parallel: yes. Integration check after the wave: all checks.
 - **Done when:** `grep -nE "categorical|continuous|discrete|var_type" docs/FORMAT.md docs/SPEC.md README.md` finds only the subtype values, the 0.1 upgrade section and history in SPEC.md's decision table.
 - **Out of scope:** CODES_SPEC.md, LESSONS.md.
 
-### Wave 44: Code types in the editor [ ]
+### Wave 44: Code types in the editor [x]
 
 Phases: 98. Parallel: single phase. Integration check after the wave: all checks, and a run of the built app against the real NLM and tx.fhir.org.
 
-#### Phase 98: Code types in the editor [ ]
+#### Phase 98: Code types in the editor [x]
 
 - **Goal:** suggestions, the dialog, checks and autofill use the real LOINC types.
 - **Depends on:** 95–97.
@@ -1130,6 +1131,7 @@ Phases: 98. Parallel: single phase. Integration check after the wave: all checks
 - **Ordinal against categorical:** NLM does not expose LOINC's scale as a field, so the type check could not tell them apart. Solved by 3.8 and 4.10 (waves 42–44): the scale is read from the synonyms, and from tx.fhir.org when they have none.
 - **tx.fhir.org as a dependency:** HL7's community server, no availability promise. It is only asked for codes whose synonyms name no scale (about 5%), and the build script uses it for the common list. If it goes away, those codes stay untyped; LOINC's own FHIR server needs a login.
 - **The synonyms are a side door:** NLM returns LOINC's `RELATEDNAMES2` as it is. If LOINC ever drops the scale words from it, `typeFromSynonyms` gives `null` and step 3 of 4.10 takes over.
+- **Short search words:** "pH urine" puts two Phencyclidine tests before "pH of Urine", because "ph" is the start of "Phencyclidine". A rule for very short search words (for example, a whole-word match for words of two letters) is not designed yet.
 - **Levels from answer lists:** NLM returns a pick-list code's answers in order with scores (`AnswerLists`). Filling a node's levels from them is in IDEAS.md.
 - **ICD-10-GM pattern:** the format check accepts the common forms; special suffixes beyond `!`, `*` and `+` would show a false warning.
 - **Units in other formats:** dagitty, GML, DOT and networkx now export the UCUM code and lose the label.

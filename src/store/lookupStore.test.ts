@@ -511,6 +511,314 @@ describe('ranked suggestions', () => {
   })
 })
 
+describe('code types', () => {
+  const found = (code: string, display: string): LoincItem => ({
+    code,
+    display,
+    type: null,
+    units: [],
+  })
+  const SYSTOLIC = found('8480-6', 'Systolic blood pressure')
+  const DIPSTICK = found('20454-5', 'Protein [Presence] in Urine by Test strip')
+  const PH = found('2756-5', 'pH of Urine')
+  const REPORT = found('11506-3', 'Progress report')
+
+  const searching = (...items: LoincItem[]) =>
+    vi.fn<TerminologyClient['searchLoinc']>(async () => ({
+      ok: true,
+      value: items,
+    }))
+
+  const quantitativeTypes = () =>
+    vi.fn<TerminologyClient['lookupLoincTypes']>(async (codes) => ({
+      ok: true,
+      value: Object.fromEntries(codes.map((code) => [code, 'quantitative'])),
+    }))
+
+  it('takes the common list first, then the synonyms, then tx.fhir.org', async () => {
+    setCommonCodes([
+      {
+        code: '20454-5',
+        display: DIPSTICK.display,
+        type: 'ordinal',
+        unit: null,
+        si: 98,
+      },
+    ])
+    const client = fakeClient({
+      searchLoinc: searching(SYSTOLIC, DIPSTICK, PH),
+      lookupLoincTypes: vi.fn(async () => ({
+        ok: true as const,
+        value: { '8480-6': 'quantitative' as const, '2756-5': null },
+      })),
+      lookupScale: vi.fn(async () => ({
+        ok: true as const,
+        value: 'quantitative' as const,
+      })),
+    })
+
+    const answer = await rankedSearch('urine', { pool: 12, keepNoise: true })
+    expect(
+      answer.ok && answer.value.map((item) => [item.code, item.type]),
+    ).toEqual([
+      ['20454-5', 'ordinal'],
+      ['2756-5', 'quantitative'],
+      ['8480-6', 'quantitative'],
+    ])
+    expect(client.lookupLoincTypes).toHaveBeenCalledTimes(1)
+    expect(client.lookupLoincTypes).toHaveBeenCalledWith(['2756-5', '8480-6'], {
+      signal: undefined,
+    })
+    expect(client.lookupScale).toHaveBeenCalledTimes(1)
+    expect(client.lookupScale).toHaveBeenCalledWith('2756-5', {
+      signal: undefined,
+    })
+  })
+
+  it('asks for types only within the pool, in one request', async () => {
+    const items = Array.from({ length: 30 }, (_, i) =>
+      found(`${1000 + i}-0`, `Urine test ${i}`),
+    )
+    const allQuantitative = quantitativeTypes()
+    const client = fakeClient({
+      searchLoinc: searching(...items),
+      lookupLoincTypes: allQuantitative,
+    })
+
+    const answer = await rankedSearch('urine', { pool: 25 })
+    expect(answer.ok && answer.value).toHaveLength(25)
+    expect(client.lookupLoincTypes).toHaveBeenCalledTimes(1)
+    expect(allQuantitative.mock.calls[0][0]).toHaveLength(25)
+    expect(client.lookupScale).not.toHaveBeenCalled()
+  })
+
+  it('sends no type request when every candidate has a type', async () => {
+    const client = fakeClient({ searchLoinc: searching(HBA1C, SMOKING) })
+    await rankedSearch('HbA1c', { pool: 12 })
+    expect(client.lookupLoincTypes).not.toHaveBeenCalled()
+    expect(client.lookupScale).not.toHaveBeenCalled()
+  })
+
+  it('fills no types without a pool', async () => {
+    const client = fakeClient({ searchLoinc: searching(SYSTOLIC) })
+    expect(await rankedSearch('systolic')).toEqual({
+      ok: true,
+      value: [SYSTOLIC],
+    })
+    expect(client.lookupLoincTypes).not.toHaveBeenCalled()
+  })
+
+  it('asks tx.fhir.org at most 4 at a time', async () => {
+    const items = Array.from({ length: 10 }, (_, i) =>
+      found(`${2000 + i}-0`, `Urine test ${i}`),
+    )
+    let out = 0
+    let most = 0
+    const client = fakeClient({
+      searchLoinc: searching(...items),
+      lookupScale: vi.fn(async () => {
+        out += 1
+        most = Math.max(most, out)
+        await settle()
+        out -= 1
+        return { ok: true as const, value: 'ordinal' as const }
+      }),
+    })
+
+    const answer = await rankedSearch('urine', { pool: 12 })
+    expect(client.lookupScale).toHaveBeenCalledTimes(10)
+    expect(most).toBe(MAX_LOOKUPS_AT_ONCE)
+    expect(
+      answer.ok && answer.value.every((item) => item.type === 'ordinal'),
+    ).toBe(true)
+  })
+
+  it('drops codes of type other, or sorts them last when noise is kept', async () => {
+    fakeClient({
+      searchLoinc: searching(REPORT, SYSTOLIC),
+      lookupLoincTypes: vi.fn(async () => ({
+        ok: true as const,
+        value: {
+          '11506-3': 'other' as const,
+          '8480-6': 'quantitative' as const,
+        },
+      })),
+    })
+
+    const dropped = await rankedSearch('report', { pool: 12 })
+    expect(dropped.ok && dropped.value.map((item) => item.code)).toEqual([
+      '8480-6',
+    ])
+    const kept = await rankedSearch('report', { pool: 12, keepNoise: true })
+    expect(kept.ok && kept.value.map((item) => item.code)).toEqual([
+      '8480-6',
+      '11506-3',
+    ])
+  })
+
+  it('leaves the type null when the type requests fail', async () => {
+    fakeClient({
+      searchLoinc: searching(SYSTOLIC, PH),
+      lookupLoincTypes: vi.fn(async () => ({ ok: false as const })),
+      lookupScale: vi.fn(async (code: string) => {
+        if (code === PH.code) throw new Error('down')
+        return { ok: false as const }
+      }),
+    })
+
+    const answer = await rankedSearch('urine', { pool: 12 })
+    expect(answer.ok && answer.value).toEqual([PH, SYSTOLIC])
+  })
+
+  it('passes the abort of a search on', async () => {
+    const controller = new AbortController()
+    fakeClient({
+      searchLoinc: searching(SYSTOLIC),
+      lookupLoincTypes: vi.fn(async () => {
+        controller.abort()
+        throw new DOMException('aborted', 'AbortError')
+      }),
+    })
+    await expect(
+      rankedSearch('systolic', { pool: 12, signal: controller.signal }),
+    ).rejects.toThrow('aborted')
+  })
+
+  it('suggestFor fills the types of a pool of 12', async () => {
+    const items = Array.from({ length: 20 }, (_, i) =>
+      found(`${3000 + i}-0`, `Systolic test ${i}`),
+    )
+    const allQuantitative = quantitativeTypes()
+    fakeClient({
+      searchLoinc: searching(...items),
+      lookupLoincTypes: allQuantitative,
+    })
+
+    store().suggestFor('systolic')
+    await settle()
+    await settle()
+    const items12 = store().suggestions.systolic.items
+    expect(items12).toHaveLength(12)
+    expect(items12.every((item) => item.type === 'quantitative')).toBe(true)
+    expect(allQuantitative.mock.calls[0][0]).toHaveLength(12)
+  })
+
+  it('checkGraph asks tx.fhir.org once when the synonyms name no type', async () => {
+    const client = fakeClient({
+      lookupLoinc: vi.fn(async () => ({ ok: true as const, value: PH })),
+      lookupScale: vi.fn(async () => ({
+        ok: true as const,
+        value: 'quantitative' as const,
+      })),
+    })
+    const graph = graphOf(
+      node({
+        id: 'a',
+        name: 'Urine pH',
+        type: 'nominal',
+        codes: [loinc('2756-5')],
+      }),
+    )
+
+    store().checkGraph(graph)
+    await settle()
+    store().checkGraph(graph)
+    await settle()
+
+    expect(client.lookupScale).toHaveBeenCalledTimes(1)
+    expect(client.lookupScale).toHaveBeenCalledWith('2756-5')
+    expect(store().loinc['2756-5']).toEqual({
+      status: 'ok',
+      item: { ...PH, type: 'quantitative' },
+    })
+    expect(messages(graph, store())).toEqual([
+      'LOINC code "2756-5" is quantitative, but "Urine pH" is nominal.',
+    ])
+  })
+
+  it('checkGraph does not ask tx.fhir.org when the synonyms give the type', async () => {
+    const client = fakeClient({
+      lookupLoinc: vi.fn(async () => ({
+        ok: true as const,
+        value: { ...SYSTOLIC, type: 'quantitative' as const },
+      })),
+    })
+    store().checkGraph(
+      graphOf(node({ id: 'a', name: 'BP', codes: [loinc('8480-6')] })),
+    )
+    await settle()
+    expect(client.lookupScale).not.toHaveBeenCalled()
+  })
+
+  it('checkGraph keeps the type null and warns about nothing when tx.fhir.org fails', async () => {
+    const client = fakeClient({
+      lookupLoinc: vi.fn(async () => ({ ok: true as const, value: PH })),
+      lookupScale: vi.fn(async () => ({ ok: false as const })),
+    })
+    const graph = graphOf(
+      node({
+        id: 'a',
+        name: 'Urine pH',
+        type: 'nominal',
+        codes: [loinc('2756-5')],
+      }),
+    )
+
+    store().checkGraph(graph)
+    await settle()
+    store().retryUnchecked()
+    store().checkGraph(graph)
+    await settle()
+
+    expect(client.lookupScale).toHaveBeenCalledTimes(1)
+    expect(store().loinc['2756-5']).toEqual({ status: 'ok', item: PH })
+    expect(messages(graph, store())).toEqual([])
+  })
+
+  it('checkGraph sends the tx.fhir.org request through the queue of 4', async () => {
+    let out = 0
+    let most = 0
+    const release: (() => void)[] = []
+    const hold = <T>(answer: Lookup<T>): Promise<Lookup<T>> => {
+      out += 1
+      most = Math.max(most, out)
+      return new Promise((resolve) => {
+        release.push(() => {
+          out -= 1
+          resolve(answer)
+        })
+      })
+    }
+    const client = fakeClient({
+      lookupLoinc: vi.fn((code: string) =>
+        hold<LoincItem | null>({ ok: true, value: { ...PH, code } }),
+      ),
+      lookupScale: vi.fn(() =>
+        hold<'quantitative'>({ ok: true, value: 'quantitative' }),
+      ),
+    })
+    const nodes = Array.from({ length: 6 }, (_, i) =>
+      node({ id: `n${i}`, name: `Node ${i}`, codes: [loinc(`${i}-0`)] }),
+    )
+
+    store().checkGraph(graphOf(...nodes))
+    await settle()
+    while (release.length > 0) {
+      release.shift()?.()
+      await settle()
+      expect(out).toBeLessThanOrEqual(MAX_LOOKUPS_AT_ONCE)
+    }
+
+    expect(most).toBe(MAX_LOOKUPS_AT_ONCE)
+    expect(client.lookupScale).toHaveBeenCalledTimes(6)
+    expect(
+      Object.values(store().loinc).every(
+        (entry) => entry.item?.type === 'quantitative',
+      ),
+    ).toBe(true)
+  })
+})
+
 describe('lookupWarnings', () => {
   const okState = (
     item: LoincItem,

@@ -3,6 +3,7 @@ import {
   addNodeAt,
   expect,
   mockNlm,
+  mockTx,
   nameField,
   panel,
   stored,
@@ -14,27 +15,52 @@ const HBA1C = {
   code: '4548-4',
   display: 'Hemoglobin A1c/Hemoglobin.total in Blood',
   datatype: 'REAL',
+  synonyms: 'A1c; HbA1c; Quantitative; Pt; Bld',
   units: ['%'],
 }
 const HBA1C_HPLC = {
   code: '17856-6',
   display: 'Hemoglobin A1c/Hemoglobin.total in Blood by HPLC',
   datatype: 'REAL',
+  synonyms: 'A1c; HbA1c; Quantitative; HPLC',
   units: ['%'],
 }
 const SMOKING = {
   code: '72166-2',
   display: 'Tobacco smoking status',
   datatype: 'CNE',
+  synonyms: 'Nominal; Tobacco; Smoking; Point in time',
+}
+const SYSTOLIC = {
+  code: '8480-6',
+  display: 'Systolic blood pressure',
+  datatype: 'CNE',
+  synonyms: 'BP sys; Pressure; Quantitative; Point in time',
+  units: ['mm[Hg]'],
+}
+const DIPSTICK = {
+  code: '20454-5',
+  display: 'Protein [Presence] in Urine by Test strip',
+  datatype: 'ST',
+  synonyms: 'Dipstick; Ordinal; Presence; Test strip; UA',
+  also: 'protein urine',
+}
+const URINE_PH = {
+  code: '99001-0',
+  display: 'pH of Urine by Automated test strip',
+  datatype: 'REAL',
+  synonyms: 'Acidity; Dipstick; Point in time; UA',
+  units: ['[pH]'],
+  also: 'urine acidity',
 }
 
 const NLM: NlmAnswers = {
-  loinc: [HBA1C, HBA1C_HPLC, SMOKING],
+  loinc: [HBA1C, HBA1C_HPLC, SMOKING, SYSTOLIC, DIPSTICK, URINE_PH],
   ucum: [
     { code: 'mg/dL', name: 'milligram per deciliter' },
     { code: 'a', name: 'year' },
   ],
-  validUnits: ['%', 'a', 'g', 'mg/dL'],
+  validUnits: ['%', 'a', 'g', 'mg/dL', 'mm[Hg]', '[pH]'],
 }
 
 const codes = (page: Page) => panel(page).getByRole('group', { name: 'Codes' })
@@ -118,6 +144,12 @@ test('the dialog searches, adds a code by hand and refuses a duplicate', async (
   await expect(dialog).toHaveCount(0)
   await expect(
     codes(page).getByRole('listitem', { name: 'LOINC 72166-2' }),
+  ).toBeVisible()
+  await expect(panel(page).getByRole('combobox', { name: 'Type' })).toHaveText(
+    'Nominal',
+  )
+  await expect(
+    page.getByText('Added LOINC 72166-2. Set the type to Nominal.'),
   ).toBeVisible()
 
   await codes(page).getByRole('button', { name: 'Find a code' }).click()
@@ -319,18 +351,18 @@ test('the usual code comes first although the code service lists it last', async
       {
         code: '55454-3',
         display: 'Deprecated Hemoglobin A1c in Blood',
-        datatype: 'REAL',
+        synonyms: 'Quantitative',
         also: 'HbA1c',
       },
       {
         code: '41960-6',
         display: 'Type of HbA1c measurement device',
-        datatype: 'ST',
+        synonyms: 'Nominal',
       },
       {
         code: '86910-7',
         display: 'Hemoglobin A1c/Hemoglobin.total goal Blood',
-        datatype: 'REAL',
+        synonyms: 'Quantitative',
         units: ['%'],
         also: 'HbA1c',
       },
@@ -392,4 +424,119 @@ test('common measurements are still suggested when the code service is down', as
   await expect(panel(page).getByRole('textbox', { name: 'Unit' })).toHaveValue(
     'umol/L',
   )
+})
+
+const typeField = (page: Page) =>
+  panel(page).getByRole('combobox', { name: 'Type' })
+
+test("a code whose synonyms say Quantitative sets the type and the unit, whatever NLM's data type", async ({
+  page,
+}) => {
+  const requests = await open(page)
+  await addNamedNode(page, 'Systolic blood pressure')
+
+  const rows = suggestedCodes(page, 'Systolic blood pressure')
+  await expect(rows.nth(0)).toHaveAccessibleName('LOINC 8480-6')
+  await rows.nth(0).getByRole('button', { name: 'Add 8480-6' }).click()
+
+  await expect(typeField(page)).toHaveText('Quantitative')
+  await expect(panel(page).getByRole('textbox', { name: 'Unit' })).toHaveValue(
+    'mm[Hg]',
+  )
+  await expect(
+    page.getByText(
+      'Added LOINC 8480-6. Set the type to Quantitative and the unit to mm[Hg].',
+    ),
+  ).toBeVisible()
+  await expect(codes(page).locator('[data-status="ok"]')).toBeVisible()
+  expect(
+    requests.some((url) =>
+      new URL(url).searchParams.get('q')?.includes('8480-6'),
+    ),
+  ).toBe(true)
+})
+
+test('a dipstick test is suggested and sets the type Ordinal', async ({
+  page,
+}) => {
+  await open(page)
+  await addNamedNode(page, 'protein urine')
+
+  const rows = suggestedCodes(page, 'protein urine')
+  const dipstick = rows.filter({ hasText: 'Protein [Presence] in Urine' })
+  await expect(dipstick).toHaveCount(1)
+  await dipstick.getByRole('button', { name: 'Add 20454-5' }).click()
+
+  await expect(typeField(page)).toHaveText('Ordinal')
+  await expect(
+    page.getByText('Added LOINC 20454-5. Set the type to Ordinal.'),
+  ).toBeVisible()
+  await expect(panel(page).getByRole('textbox', { name: 'Unit' })).toHaveCount(
+    0,
+  )
+})
+
+test('a code without a scale word gets its type from tx.fhir.org', async ({
+  page,
+}) => {
+  const tx = await mockTx(page, { scales: { '99001-0': 'SemiQn' } })
+  await open(page)
+  await addNamedNode(page, 'Urine acidity')
+
+  await codes(page).getByRole('button', { name: 'Add 99001-0' }).click()
+  await expect(typeField(page)).toHaveText('Quantitative')
+  await expect(panel(page).getByRole('textbox', { name: 'Unit' })).toHaveValue(
+    '[pH]',
+  )
+  await expect(
+    page.getByText(
+      'Added LOINC 99001-0. Set the type to Quantitative and the unit to [pH].',
+    ),
+  ).toBeVisible()
+  expect(
+    tx.every((url) => new URL(url).searchParams.get('code') === '99001-0'),
+  ).toBe(true)
+  expect(tx.length).toBeGreaterThan(0)
+})
+
+test('a quantitative code on a nominal node shows a warning', async ({
+  page,
+}) => {
+  await open(page)
+  await addNamedNode(page, 'Systolic blood pressure')
+  await choose(page, 'Type', 'Nominal')
+  await codes(page).getByRole('button', { name: 'Add 8480-6' }).click()
+
+  await expect(typeField(page)).toHaveText('Nominal')
+  await expect(
+    page.getByText('Added LOINC 8480-6.', { exact: true }),
+  ).toBeVisible()
+  await expect(codes(page).locator('[data-status="warning"]')).toBeVisible()
+  await page.getByRole('button', { name: /warnings?$/ }).click()
+  await expect(page.getByRole('dialog')).toContainText(
+    'LOINC code "8480-6" is quantitative, but "Systolic blood pressure" is nominal.',
+  )
+})
+
+test('with tx.fhir.org down a code without a scale word fills no type and shows no warning', async ({
+  page,
+}) => {
+  const tx = await mockTx(page, { down: true })
+  await open(page)
+  await addNamedNode(page, 'Urine acidity')
+
+  await codes(page).getByRole('button', { name: 'Add 99001-0' }).click()
+  await expect(
+    page.getByText('Added LOINC 99001-0.', { exact: true }),
+  ).toBeVisible()
+  await expect(typeField(page)).toHaveText('—')
+  await expect(codes(page).locator('[data-status="ok"]')).toBeVisible()
+
+  await choose(page, 'Type', 'Nominal')
+  await expect(codes(page).locator('[data-status="ok"]')).toBeVisible()
+  await expect.poll(() => tx.length).toBeGreaterThanOrEqual(2)
+  await page.getByRole('button', { name: /warnings?$/ }).click()
+  const issues = page.getByRole('dialog')
+  await expect(issues).toContainText('Urine acidity')
+  await expect(issues).not.toContainText('LOINC code')
 })

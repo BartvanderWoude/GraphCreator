@@ -193,7 +193,7 @@ export const CODES = {
   removeCode: (name: string) => `Remove code ${name}`,
   makePrimary: 'Make primary',
   sentNote:
-    'Names and search words are sent to the US National Library of Medicine to find codes. Do not enter patient data.',
+    "Names and search words are sent to the US National Library of Medicine to find codes. Do not enter patient data. LOINC codes may also be sent to HL7's terminology server.",
   statusOk: 'Checked',
   statusPending: 'Checking…',
   statusUnchecked:
@@ -225,7 +225,7 @@ export const CODES = {
   duplicate: 'This variable already has that code.',
   systemUriProblem: 'A system URI starts with http:// or https://.',
   dialogSentNote:
-    'Search words are sent to the US National Library of Medicine. Do not enter patient data.',
+    "Search words are sent to the US National Library of Medicine. Do not enter patient data. LOINC codes may also be sent to HL7's terminology server.",
   added: (code: string) => `Added LOINC ${code}.`,
   addedByHand: (system: string, code: string) => `Added ${system} ${code}.`,
   addedTypeAndUnit: (code: string, type: string, unit: string) =>

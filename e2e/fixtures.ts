@@ -9,6 +9,7 @@ export interface NlmLoinc {
   code: string
   display: string
   datatype?: string
+  synonyms?: string
   units?: string[]
   also?: string
 }
@@ -38,26 +39,39 @@ export async function mockNlm(page: Page, answers: NlmAnswers = {}) {
     const terms = (url.searchParams.get('terms') ?? '').toLowerCase()
     if (url.pathname.includes('/loinc_items/')) {
       const exact = url.searchParams.get('sf') === 'LOINC_NUM'
+      const listed = /^LOINC_NUM:\((.*)\)$/.exec(
+        url.searchParams.get('q') ?? '',
+      )
+      const wanted = new Set(listed ? listed[1].split(' OR ') : [])
       const hits = loinc.filter((item) =>
-        exact
-          ? item.code.toLowerCase() === terms
-          : `${item.code} ${item.display} ${item.also ?? ''}`
-              .toLowerCase()
-              .includes(terms),
+        listed
+          ? wanted.has(item.code)
+          : exact
+            ? item.code.toLowerCase() === terms
+            : `${item.code} ${item.display} ${item.also ?? ''}`
+                .toLowerCase()
+                .includes(terms),
       )
       const max = Number(url.searchParams.get('maxList') ?? '7')
       hits.splice(max)
+      const fields = (url.searchParams.get('ef') ?? '').split(',')
+      const extra: Record<string, unknown[]> = {}
+      for (const field of fields) {
+        if (field === 'datatype')
+          extra.datatype = hits.map((h) => h.datatype ?? null)
+        if (field === 'RELATEDNAMES2')
+          extra.RELATEDNAMES2 = hits.map((h) => h.synonyms ?? '')
+        if (field === 'units')
+          extra.units = hits.map((h) =>
+            h.units ? h.units.map((unit) => ({ unit })) : null,
+          )
+      }
       return route.fulfill({
         json: [
           hits.length,
           hits.map((h) => h.code),
-          {
-            datatype: hits.map((h) => h.datatype ?? null),
-            units: hits.map((h) =>
-              h.units ? h.units.map((unit) => ({ unit })) : null,
-            ),
-          },
-          hits.map((h) => [h.code, h.display]),
+          extra,
+          hits.map((h) => (listed ? [h.code] : [h.code, h.display])),
         ],
       })
     }
@@ -86,9 +100,58 @@ export async function mockNlm(page: Page, answers: NlmAnswers = {}) {
   return requests
 }
 
+const TX = 'https://tx.fhir.org/**'
+
+export interface TxAnswers {
+  scales?: Record<string, string>
+  down?: boolean
+}
+
+export async function mockTx(page: Page, answers: TxAnswers = {}) {
+  const requests: string[] = []
+  await page.unroute(TX)
+  await page.route(TX, async (route) => {
+    const url = new URL(route.request().url())
+    requests.push(url.href)
+    if (answers.down) return route.abort()
+    const scale = answers.scales?.[url.searchParams.get('code') ?? '']
+    const headers = { 'access-control-allow-origin': '*' }
+    if (scale === undefined) {
+      return route.fulfill({
+        status: 404,
+        headers,
+        contentType: 'application/fhir+json',
+        json: {
+          resourceType: 'OperationOutcome',
+          issue: [{ severity: 'error', code: 'not-found' }],
+        },
+      })
+    }
+    return route.fulfill({
+      headers,
+      contentType: 'application/fhir+json',
+      json: {
+        resourceType: 'Parameters',
+        parameter: [
+          { name: 'name', valueString: 'LOINC' },
+          {
+            name: 'property',
+            part: [
+              { name: 'code', valueCode: 'SCALE_TYP' },
+              { name: 'description', valueString: scale },
+            ],
+          },
+        ],
+      },
+    })
+  })
+  return requests
+}
+
 export const test = base.extend({
   page: async ({ page }, provide) => {
     await mockNlm(page, { anyUnitValid: true })
+    await mockTx(page)
     await page.addInitScript(
       (key) => localStorage.setItem(key, '1'),
       WELCOMED_KEY,

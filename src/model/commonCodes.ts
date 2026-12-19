@@ -21,7 +21,7 @@ export const SHOWN_SUGGESTIONS = 4
 export const PLAIN_NAME = 0.5
 
 const NOISE =
-  /deprecated|panel|value set|device|goal|narrative|\[phenx\]|note$/i
+  /deprecated|panel|value set|device|goal|narrative|\[phenx\]|hedis|codes to identify|note$/i
 const UNIT_PART = /\[(Moles|Mass)\//
 
 export function searchWords(text: string): string[] {

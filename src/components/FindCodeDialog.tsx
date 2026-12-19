@@ -82,12 +82,13 @@ export function FindCodeDialog({
       rankedSearch(terms, {
         signal: controller.signal,
         keepNoise: true,
+        pool: SHOWN_RESULTS,
       }).then(
         (answer) => {
           if (controller.signal.aborted) return
           setResult({
             terms,
-            items: answer.ok ? answer.value.slice(0, SHOWN_RESULTS) : null,
+            items: answer.ok ? answer.value : null,
           })
         },
         () => {

@@ -104,6 +104,14 @@ describe('isNoise', () => {
     expect(isNoise(item('1-1', 'Smoking status', 'nominal'))).toBe(false)
   })
 
+  it.each([
+    'HEDIS 2019-2020 Codes to identify HbA1c tests',
+    'Hedis HbA1c test',
+    'CODES TO IDENTIFY diabetes',
+  ])('calls the HEDIS value-set code "%s" noise', (display) => {
+    expect(isNoise(item('1-1', display, 'quantitative'))).toBe(true)
+  })
+
   it('keeps a name that only contains "note" inside a word', () => {
     expect(isNoise(item('1-1', 'Noted weight'))).toBe(false)
   })

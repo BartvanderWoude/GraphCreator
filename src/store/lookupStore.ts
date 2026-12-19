@@ -12,7 +12,12 @@ import {
   type Lookup,
   type TerminologyClient,
 } from '@/lib/terminology'
-import { checkCodeFormat, suggestUcum, typeFits } from '@/model/codes'
+import {
+  checkCodeFormat,
+  suggestUcum,
+  typeFits,
+  type CodeType,
+} from '@/model/codes'
 import { rankCandidates, SUGGESTION_POOL } from '@/model/commonCodes'
 import type { GNode, Graph, NodeCode } from '@/model/graph'
 import type { Issue } from '@/model/result'
@@ -53,9 +58,15 @@ export function terminologyClient(): TerminologyClient {
 
 const LOINC_SYSTEM = 'loinc'
 
+export interface RankedSearchOpts {
+  signal?: AbortSignal
+  keepNoise?: boolean
+  pool?: number
+}
+
 export async function rankedSearch(
   terms: string,
-  opts?: { signal?: AbortSignal; keepNoise?: boolean },
+  opts?: RankedSearchOpts,
 ): Promise<Lookup<LoincItem[]>> {
   const common = await loadCommonCodes()
   let answer: Lookup<LoincItem[]>
@@ -72,7 +83,76 @@ export async function rankedSearch(
     keepNoise: opts?.keepNoise,
   })
   if (!answer.ok && ranked.length === 0) return { ok: false }
-  return { ok: true, value: ranked }
+  if (opts?.pool === undefined) return { ok: true, value: ranked }
+  const pool = await withTypes(ranked.slice(0, opts.pool), opts.signal)
+  const variables = pool.filter((item) => item.type !== 'other')
+  if (!opts.keepNoise) return { ok: true, value: variables }
+  return {
+    ok: true,
+    value: [...variables, ...pool.filter((item) => item.type === 'other')],
+  }
+}
+
+async function guarded<T>(
+  request: () => Promise<Lookup<T>>,
+  signal: AbortSignal | undefined,
+): Promise<Lookup<T>> {
+  try {
+    return await request()
+  } catch (error) {
+    if (signal?.aborted) throw error
+    return { ok: false }
+  }
+}
+
+async function withTypes(
+  items: LoincItem[],
+  signal: AbortSignal | undefined,
+): Promise<LoincItem[]> {
+  const types = new Map<string, CodeType>()
+  const unknown = () =>
+    items
+      .map((item) => item.code)
+      .filter((code) => (types.get(code) ?? null) === null)
+  for (const item of items) types.set(item.code, item.type)
+
+  const fromSynonyms = unknown()
+  if (fromSynonyms.length > 0) {
+    const answer = await guarded(
+      () => client.lookupLoincTypes(fromSynonyms, { signal }),
+      signal,
+    )
+    if (answer.ok) {
+      for (const code of fromSynonyms) {
+        types.set(code, answer.value[code] ?? null)
+      }
+    }
+  }
+
+  const fromScale = unknown()
+  let next = 0
+  const worker = async () => {
+    while (next < fromScale.length) {
+      const code = fromScale[next]
+      next += 1
+      const answer = await guarded(
+        () => client.lookupScale(code, { signal }),
+        signal,
+      )
+      if (answer.ok) types.set(code, answer.value)
+    }
+  }
+  await Promise.all(
+    Array.from(
+      { length: Math.min(MAX_LOOKUPS_AT_ONCE, fromScale.length) },
+      worker,
+    ),
+  )
+
+  return items.map((item) => {
+    const type = types.get(item.code) ?? null
+    return type === item.type ? item : { ...item, type }
+  })
 }
 
 const waiting: (() => Promise<void>)[] = []
@@ -114,92 +194,114 @@ function withoutUnchecked<T extends { status: LookupStatus }>(
   )
 }
 
-export const useLookupStore = create<LookupState>()((set, get) => ({
-  loinc: {},
-  ucum: {},
-  suggestions: {},
-
-  checkGraph(graph) {
-    const codes = new Set<string>()
-    const units = new Set<string>()
-    const state = get()
-    for (const node of graph.nodes) {
-      for (const code of node.codes ?? []) {
-        if (code.system !== LOINC_SYSTEM) continue
-        if (checkCodeFormat(code) !== null) continue
-        if (state.loinc[code.code] === undefined) codes.add(code.code)
-      }
-      if (node.unit !== undefined && state.ucum[node.unit] === undefined) {
-        units.add(node.unit)
-      }
-    }
-    if (codes.size === 0 && units.size === 0) return
-
-    set((s) => {
-      const loinc = { ...s.loinc }
-      const ucum = { ...s.ucum }
-      for (const code of codes) loinc[code] = { status: 'pending' }
-      for (const unit of units) ucum[unit] = { status: 'pending' }
-      return { loinc, ucum }
-    })
-
-    for (const code of codes) {
-      ask(
-        () => client.lookupLoinc(code),
-        (answer) => {
-          const entry: LookupState['loinc'][string] = !answer.ok
-            ? { status: 'unchecked' }
-            : answer.value === null
-              ? { status: 'unknown' }
-              : { status: 'ok', item: answer.value }
-          set((s) => ({ loinc: { ...s.loinc, [code]: entry } }))
-        },
-      )
-    }
-    for (const unit of units) {
-      ask(
-        () => client.isValidUcum(unit),
-        (answer) => {
-          const status: LookupStatus = !answer.ok
-            ? 'unchecked'
-            : answer.value
-              ? 'ok'
-              : 'unknown'
-          set((s) => ({ ucum: { ...s.ucum, [unit]: { status } } }))
-        },
-      )
-    }
-  },
-
-  suggestFor(name) {
-    const key = name.trim()
-    if (key === '') return
-    if (get().suggestions[key] !== undefined) return
-    set((s) => ({
-      suggestions: {
-        ...s.suggestions,
-        [key]: { status: 'pending', items: [] },
-      },
-    }))
+export const useLookupStore = create<LookupState>()((set, get) => {
+  const askScale = (code: string) =>
     ask(
-      () => rankedSearch(key),
+      () => client.lookupScale(code),
       (answer) => {
-        const entry: LookupState['suggestions'][string] = answer.ok
-          ? { status: 'ok', items: answer.value.slice(0, SUGGESTION_POOL) }
-          : { status: 'unchecked', items: [] }
-        set((s) => ({ suggestions: { ...s.suggestions, [key]: entry } }))
+        if (!answer.ok || answer.value === null) return
+        const type = answer.value
+        set((s) => {
+          const entry = s.loinc[code]
+          if (entry?.item === undefined) return {}
+          return {
+            loinc: {
+              ...s.loinc,
+              [code]: { ...entry, item: { ...entry.item, type } },
+            },
+          }
+        })
       },
     )
-  },
 
-  retryUnchecked() {
-    set((s) => ({
-      loinc: withoutUnchecked(s.loinc),
-      ucum: withoutUnchecked(s.ucum),
-      suggestions: withoutUnchecked(s.suggestions),
-    }))
-  },
-}))
+  return {
+    loinc: {},
+    ucum: {},
+    suggestions: {},
+
+    checkGraph(graph) {
+      const codes = new Set<string>()
+      const units = new Set<string>()
+      const state = get()
+      for (const node of graph.nodes) {
+        for (const code of node.codes ?? []) {
+          if (code.system !== LOINC_SYSTEM) continue
+          if (checkCodeFormat(code) !== null) continue
+          if (state.loinc[code.code] === undefined) codes.add(code.code)
+        }
+        if (node.unit !== undefined && state.ucum[node.unit] === undefined) {
+          units.add(node.unit)
+        }
+      }
+      if (codes.size === 0 && units.size === 0) return
+
+      set((s) => {
+        const loinc = { ...s.loinc }
+        const ucum = { ...s.ucum }
+        for (const code of codes) loinc[code] = { status: 'pending' }
+        for (const unit of units) ucum[unit] = { status: 'pending' }
+        return { loinc, ucum }
+      })
+
+      for (const code of codes) {
+        ask(
+          () => client.lookupLoinc(code),
+          (answer) => {
+            const entry: LookupState['loinc'][string] = !answer.ok
+              ? { status: 'unchecked' }
+              : answer.value === null
+                ? { status: 'unknown' }
+                : { status: 'ok', item: answer.value }
+            set((s) => ({ loinc: { ...s.loinc, [code]: entry } }))
+            if (entry.item?.type === null) askScale(code)
+          },
+        )
+      }
+      for (const unit of units) {
+        ask(
+          () => client.isValidUcum(unit),
+          (answer) => {
+            const status: LookupStatus = !answer.ok
+              ? 'unchecked'
+              : answer.value
+                ? 'ok'
+                : 'unknown'
+            set((s) => ({ ucum: { ...s.ucum, [unit]: { status } } }))
+          },
+        )
+      }
+    },
+
+    suggestFor(name) {
+      const key = name.trim()
+      if (key === '') return
+      if (get().suggestions[key] !== undefined) return
+      set((s) => ({
+        suggestions: {
+          ...s.suggestions,
+          [key]: { status: 'pending', items: [] },
+        },
+      }))
+      ask(
+        () => rankedSearch(key, { pool: SUGGESTION_POOL }),
+        (answer) => {
+          const entry: LookupState['suggestions'][string] = answer.ok
+            ? { status: 'ok', items: answer.value }
+            : { status: 'unchecked', items: [] }
+          set((s) => ({ suggestions: { ...s.suggestions, [key]: entry } }))
+        },
+      )
+    },
+
+    retryUnchecked() {
+      set((s) => ({
+        loinc: withoutUnchecked(s.loinc),
+        ucum: withoutUnchecked(s.ucum),
+        suggestions: withoutUnchecked(s.suggestions),
+      }))
+    },
+  }
+})
 
 function okItem(
   code: NodeCode,
