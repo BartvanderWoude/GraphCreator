@@ -152,6 +152,8 @@ export function NodeEditor({ node }: { node: GNode }) {
         />
       </div>
 
+      <CodesSection node={node} />
+
       <div className="flex flex-col gap-2">
         <FieldLabel
           htmlFor={`${id}-type`}
@@ -232,8 +234,6 @@ export function NodeEditor({ node }: { node: GNode }) {
           onBlur={commitDescription}
         />
       </div>
-
-      <CodesSection node={node} />
 
       <SimulationSection marked={hasSimulationDetails(node)}>
         <NodeSimulation id={`${id}-sim`} node={node} disabled={locked} />

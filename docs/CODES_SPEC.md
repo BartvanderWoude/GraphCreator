@@ -407,7 +407,7 @@ Lifecycle:
 
 ### 4.3 Codes block (`CodesSection.tsx`, in the node editor)
 
-Placed below Description, for every node whatever its type or role.
+Placed between Role and Type, for every node whatever its type or role. Adding a code fills an empty type and unit (4.5), so the codes come before the fields they fill.
 
 ```
 CODES                                              (i)
@@ -638,6 +638,7 @@ The notices appear at the foot of the Find a code dialog, in README.md and in FO
 | Layout of a suggestion | Two lines: the name, then code and unit | One line with the name cut off | Found while trying phase 93 in the browser: with the unit added, one line left room for about ten letters of the name. |
 | A mark for common codes | None; the order is the signal | A "common" badge | Keeps the rows quiet. |
 | ATC editions | `atc` is the WHO code book; `atc-de` is the German edition | One short name for the German edition only; WHO only | User's choice on 2026-12-19: the tool is universal, so WHO is the standard, with the German edition as an extra, like `icd-10` and `icd-10-gm`. |
+| Place of the Codes block | Between Role and Type | Below Description, as first built | User's choice on 2026-12-19 after trying it: a code sets the type and the unit, so it is the logical thing to choose first; what it sets can be changed afterwards. |
 | The unit tip in `e2e/editing.spec.ts` | Phase 80 also updates the test's own copy of the tip | Leave it to phase 88 | Deviation found while building: the test hard-codes the text, so the suite failed without it. The tip was also shortened to fit the 30-word limit that `copy.test.ts` checks. |
 
 ## 8. Implementation phases
