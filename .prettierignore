@@ -3,3 +3,4 @@ node_modules
 package-lock.json
 docs
 src/model/__fixtures__
+src/data

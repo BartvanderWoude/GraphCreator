@@ -1,6 +1,6 @@
 # Medical codes design
 
-**Status:** design agreed 2026-12-19; waves 36–38 (phases 80–88) are implemented: the contracts, the parts, and the wiring into the editor with end-to-end tests. Better code suggestions (sections 3.7 and 4.9, agreed 2026-12-19) are designed and not built yet: waves 39–41, phases 89–93. This document is the brief for the implementation sessions. It extends [SPEC.md](SPEC.md), whose sections 3–7 stay binding; where this document changes a rule of SPEC.md, it says so. Phases and waves are numbered on from SPEC.md (phase 80, wave 36). Find status with `grep -n "^### Wave\|^#### Phase" docs/CODES_SPEC.md`.
+**Status:** design agreed 2026-12-19; waves 36–38 (phases 80–88) are implemented: the contracts, the parts, and the wiring into the editor with end-to-end tests. Better code suggestions (sections 3.7 and 4.9, agreed 2026-12-19) are being built: wave 39 (phase 89: the common list, its loader, stubbed ranking) is done; waves 40–41 (phases 90–93) are not, so suggestions still come in NLM's order. This document is the brief for the implementation sessions. It extends [SPEC.md](SPEC.md), whose sections 3–7 stay binding; where this document changes a rule of SPEC.md, it says so. Phases and waves are numbered on from SPEC.md (phase 80, wave 36). Find status with `grep -n "^### Wave\|^#### Phase" docs/CODES_SPEC.md`.
 
 ## 1. Purpose
 
@@ -298,11 +298,11 @@ NLM's search does not put the usual code first and does not expose LOINC's ranks
 | `si` | number, optional | Rank in the SI edition, 1 is the most common. |
 | `us` | number, optional | Rank in the US edition. |
 
-A code in both editions has both ranks. About 2,300 entries.
+A code in both editions has both ranks. The file built on 2026-12-19 has 2,360 entries: 2,174 with an SI rank, 2,110 with a US rank, 1,924 with both. In the US edition LOINC gave the rank 3000 to codes it added after the first count, so 159 entries share it.
 
 **The build script** `scripts/build-common-loinc.mjs` (Node, no npm dependencies; it calls the system tool `pdftotext`) writes the file:
 
-1. US edition: download `https://lhncbc.nlm.nih.gov/assets/files/LOINC_1.6_Top2000CommonLabResultsUS3.pdf` (NLM's "LOINC Mapper's Guide to Top 2000++ US Lab Tests"), turn it into text with `pdftotext -layout`, and read the columns `LOINC #` and `Rank` of every table row.
+1. US edition: download `https://lhncbc.nlm.nih.gov/assets/files/LOINC_1.6_Top2000CommonLabResultsUS3.pdf` (NLM's "LOINC Mapper's Guide to Top 2000++ US Lab Tests"), turn it into text with `pdftotext -layout`, and read the columns `LOINC #` and `Rank` of every table row. A row starts with the LOINC code, with or without the sheet's row number before it; the rank is the whole number nearest to the `Rank` heading of that page.
 2. SI edition: download `https://fhir.ch/ig/ch-lab-order/ValueSet-top-2000-lab-observations-si.json` (the Swiss lab-order guide's copy of LOINC's value set) and read `compose.include[].concept[].code`. The rank is the position in that list, starting at 1.
 3. For every code ask NLM's lookup (`sf=LOINC_NUM`, the request of 3.5) for `display`, `datatype` and `units`, at most 10 requests at a time. A code NLM does not know, or whose name starts with `Deprecated`, is dropped.
 4. Write the array sorted by `min(si, us)`, then by code, and print how many entries each edition gave and how many were dropped.
@@ -625,6 +625,7 @@ The notices appear at the foot of the Find a code dialog, in README.md and in FO
 | Which unit version comes first | Molar, unless the node's unit matches the mass version | Mass first; by browser language | User's choice. Molar units are the standard in most countries. |
 | Number of suggestions | Four, each with its unit | Three; one row per measurement with a unit choice inside | User's choice: two measurements with both unit versions fit. |
 | Sources of the common list | Public copies: NLM's PDF (US), the Swiss lab-order guide's value set (SI) | LOINC's own downloads | They need no LOINC login, so the script runs unattended. |
+| Reading the US PDF | Rows are found by the LOINC code at the start of a line, the rank by its place under the `Rank` heading | Only rows that start with the sheet's row number | Found while building phase 89: half of the rows have their row number on another line. The two editions agree on the first ranks (creatinine, hemoglobin, potassium), which also confirms that the SI list is in rank order. |
 | A mark for common codes | None; the order is the signal | A "common" badge | Keeps the rows quiet. |
 | The unit tip in `e2e/editing.spec.ts` | Phase 80 also updates the test's own copy of the tip | Leave it to phase 88 | Deviation found while building: the test hard-codes the text, so the suite failed without it. The tip was also shortened to fit the 30-word limit that `copy.test.ts` checks. |
 
@@ -755,7 +756,7 @@ Phases: 81–87. Parallel: yes. Integration check after the wave: all checks.
 - **Done when:** the Python example in FORMAT.md still runs on the new example file.
 - **Out of scope:** a JSON Schema.
 
-### Wave 38: Codes integration [x]
+### Wave 38: Codes integration [x] (e553fe8)
 
 Phases: 88. Parallel: single phase. Integration check after the wave: all checks.
 
@@ -770,11 +771,11 @@ Phases: 88. Parallel: single phase. Integration check after the wave: all checks
 - **Done when:** all checks pass; the status lines here and in SPEC.md say the feature is implemented.
 - **Out of scope:** everything in Open issues.
 
-### Wave 39: Common list and contracts [ ]
+### Wave 39: Common list and contracts [x]
 
 Phases: 89. Parallel: single phase. Integration check after the wave: all checks.
 
-#### Phase 89: Common list and ranking contracts [ ]
+#### Phase 89: Common list and ranking contracts [x]
 
 - **Goal:** the common list exists as data, the loader works, the ranking functions exist as stubs, and recorded NLM answers are in the repo for the tests of phase 90.
 - **Depends on:** 88.
@@ -870,7 +871,7 @@ Phases: 93. Parallel: single phase. Integration check after the wave: all checks
 - **`suggestUcum` details:** `ms` is offered `m` (the trailing-s rule), which only shows if NLM ever calls `ms` unknown; only the micro sign `µ` is matched, not the Greek letter `μ`.
 - **A LOINC code written with the URI system** (`http://loinc.org` instead of `loinc`) is not looked up.
 - **FORMAT.md:** its example carries a SNOMED CT label (see GitHub issue #16), and its older bullet "Compared with a clean wound (the first level)…" reads against the no-reference-level rule; both are left for a later pass.
-- **Search ranking:** designed in 3.7 and 4.9, not built yet (waves 39–41, GitHub issue #17). Until then the editor shows NLM's first three results in NLM's order.
+- **Search ranking:** designed in 3.7 and 4.9; wave 39 is built, waves 40–41 are not (GitHub issue #17). Until then the editor shows NLM's first three results in NLM's order.
 - **Age of the common lists:** LOINC says the ranks of the SI edition are frozen until it has new frequency data, and the US guide is from 2017. They are still the best public signal. The SI list is read from the Swiss lab-order guide's copy; if that copy goes away, LOINC's own download (free login) is the source.
 - **The common list ships LOINC names:** allowed with LOINC's notice; the exact wording is GitHub issue #14.
 - **Vague node names:** tested live, "BMI" and "temperature" put the usual code second or third, and "pregnant" finds survey questions; "Body temperature" and "Pregnancy status" find the right code. The acceptance table of 4.9 measures this.

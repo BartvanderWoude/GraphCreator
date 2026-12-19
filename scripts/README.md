@@ -63,3 +63,21 @@ Rscript -e 'install.packages("https://cran.r-project.org/src/contrib/Archive/bnl
 ```bash
 ~/.venvs/graphcreator-formats/bin/python scripts/check-formats.py
 ```
+
+## `build-common-loinc.mjs`
+
+Writes `src/data/commonLoinc.json`, the list of common lab tests that orders the code suggestions ([CODES_SPEC.md](../docs/CODES_SPEC.md) 3.7). Nobody edits that file by hand.
+
+It needs Node and the system tool `pdftotext` (package `poppler-utils`), and no LOINC account.
+
+```bash
+node scripts/build-common-loinc.mjs
+```
+
+The script reads LOINC's "Top 2000+ Lab Observations" in both editions: the US edition with its ranks from NLM's "LOINC Mapper's Guide to Top 2000++ US Lab Tests" (a PDF), and the SI edition from the Swiss lab-order guide's copy of LOINC's value set, whose order is the rank. For every code it asks NLM's search for the name, the data type and the example unit; codes NLM does not know or calls deprecated are dropped. Run it again when LOINC publishes new lists.
+
+```bash
+node scripts/build-common-loinc.mjs fixtures
+```
+
+This records NLM's answers for the node names of the acceptance table (CODES_SPEC.md 4.9) in `src/model/__fixtures__/loincSearch/`, for `commonCodes.test.ts`. Run it again only when the table changes; new answers can change what the tests expect.
