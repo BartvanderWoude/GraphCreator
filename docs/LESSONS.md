@@ -40,6 +40,7 @@ A step is done when its pick is answered (if it has one) **and** its check holds
 |---|---|
 | `role(N) = r` | node N has role r |
 | `type(N) = t` | node N has variable type t |
+| `subtype(N) = s` | node N has subtype s |
 | `unit(N) = u` | N's unit, trimmed, equals u ignoring case |
 | `levels(N) = [a, b, c]` | N's levels, trimmed, equal the list in order, ignoring case |
 | `description(N)` | N has a description that is not blank |
@@ -67,7 +68,7 @@ Unchanged from SPEC.md 5.7.10, except that each `isDone(graph)` becomes `check(c
 Practice graph: the running example with no roles and no types, so every circle shows the untyped dot.
 
 ```yaml
-schema: graphcreator/0.1
+schema: graphcreator/0.2
 name: Smoking and birth weight
 nodes:
   - { name: Maternal smoking, pos: [0, 0] }
@@ -86,10 +87,11 @@ edges:
 | 1 | The exposure | Every circle is a variable in your causal question. Its role says what part it plays, and its color shows the role. The exposure is the cause whose effect you want to estimate. | Start every DAG by marking the exposure and the outcome. | Select Maternal smoking and set its role to Exposure. | `role(Maternal smoking) = exposure` | Maternal smoking: "The cause" |
 | 2 | The outcome | The outcome is the effect you want to estimate. Here it is the baby's birth weight. | | Set the role of Birth weight to Outcome. | `role(Birth weight) = outcome` | Birth weight: "The effect" |
 | 3 | Unmeasured variables | Some causes matter even though no study measured them. Mark them Latent, so the analysis never relies on them. | Leaving an unmeasured cause out of the DAG hides an assumption; drawing it as latent shows it. | Set the role of Genetic factors to Latent. | `role(Genetic factors) = latent` | Genetic factors: "Not measured" |
-| 4 | Variable types | The type says how a variable is measured, and the small warning dot marks variables without one. Birth weight is measured in grams, so it is continuous. | | Set the type of Birth weight to Continuous and its unit to g. | `type(Birth weight) = continuous ∧ unit(Birth weight) = g` | |
-| 5 | Levels | Categorical and ordinal variables take a fixed set of values, called levels. For an ordinal variable, list the levels from lowest to highest. | | Make SES ordinal with the levels low, mid and high. | `type(SES) = ordinal ∧ levels(SES) = [low, mid, high]` | SES: "Ordinal" |
-| 6 | Descriptions | A description says exactly what was measured and how. Readers of your paper need it to judge the DAG. | | Give Maternal smoking a description, such as Self-reported during pregnancy. | `description(Maternal smoking)` | |
-| 7 | Done | Roles, types, levels, units and descriptions are all kept in the GraphCreator file. Your own graph comes back when you finish. | | | | |
+| 4 | Variable types | The type says how a variable is measured, as the medical standard LOINC describes it, and a small warning dot marks variables without one. Quantitative means a measured number, ordinal means ordered categories, and nominal means categories without an order. Birth weight is a number measured in grams, so it is quantitative. | | Set the type of Birth weight to Quantitative and its unit to g. | `type(Birth weight) = quantitative ∧ unit(Birth weight) = g` | |
+| 5 | Levels | Ordinal and nominal variables take a fixed set of values, called levels. For an ordinal variable, list the levels from lowest to highest. | | Make SES ordinal with the levels low, mid and high. | `type(SES) = ordinal ∧ levels(SES) = [low, mid, high]` | SES: "Ordinal" |
+| 6 | Subtype | A quantitative variable can also have a subtype, which tells a simulator what numbers to generate. Continuous means any value, such as a weight; discrete means whole numbers, such as a count of visits. LOINC does not make this distinction, so the subtype is an optional simulation detail. | | Give Birth weight the subtype Continuous in its Simulation section. | `subtype(Birth weight) = continuous` | Birth weight: "Any value" |
+| 7 | Descriptions | A description says exactly what was measured and how. Readers of your paper need it to judge the DAG. | | Give Maternal smoking a description, such as Self-reported during pregnancy. | `description(Maternal smoking)` | |
+| 8 | Done | Roles, types, subtypes, levels, units and descriptions are all kept in the GraphCreator file. Your own graph comes back when you finish. | | | | |
 
 Claims: none about the analysis. The test checks each step's check on the graph as loaded (false) and after the scripted change (true).
 
@@ -100,13 +102,13 @@ Claims: none about the analysis. The test checks each step's check on the graph 
 Practice graph: the running example with roles and types, but no evidence or notes.
 
 ```yaml
-schema: graphcreator/0.1
+schema: graphcreator/0.2
 name: Smoking and birth weight
 nodes:
-  - { name: Maternal smoking, role: exposure, var_type: categorical, levels: [never, former, current], pos: [0, 0] }
-  - { name: Birth weight, role: outcome, var_type: continuous, unit: g, pos: [300, 0] }
-  - { name: SES, var_type: ordinal, levels: [low, mid, high], pos: [150, -140] }
-  - { name: Genetic factors, role: latent, var_type: continuous, pos: [150, 140] }
+  - { name: Maternal smoking, role: exposure, type: nominal, levels: [never, former, current], pos: [0, 0] }
+  - { name: Birth weight, role: outcome, type: quantitative, subtype: continuous, unit: g, pos: [300, 0] }
+  - { name: SES, type: ordinal, levels: [low, mid, high], pos: [150, -140] }
+  - { name: Genetic factors, role: latent, type: quantitative, subtype: continuous, pos: [150, 140] }
 edges:
   - { from: SES, to: Maternal smoking }
   - { from: SES, to: Birth weight }
@@ -148,13 +150,13 @@ On a Mac the panel shows ⌘ instead of Ctrl, as the sidebar does (SPEC.md 5.1).
 ## 5. What a DAG says (`dag-basics`)
 
 ```yaml
-schema: graphcreator/0.1
+schema: graphcreator/0.2
 name: Smoking and birth weight
 nodes:
-  - { name: Maternal smoking, role: exposure, var_type: categorical, levels: [no, yes], pos: [0, 0] }
-  - { name: Birth weight, role: outcome, var_type: continuous, unit: g, pos: [300, 0] }
-  - { name: SES, var_type: ordinal, levels: [low, mid, high], pos: [150, -140] }
-  - { name: Gestational age, var_type: continuous, unit: weeks, pos: [150, 140] }
+  - { name: Maternal smoking, role: exposure, type: nominal, levels: [no, yes], pos: [0, 0] }
+  - { name: Birth weight, role: outcome, type: quantitative, subtype: continuous, unit: g, pos: [300, 0] }
+  - { name: SES, type: ordinal, levels: [low, mid, high], pos: [150, -140] }
+  - { name: Gestational age, type: quantitative, subtype: continuous, unit: weeks, pos: [150, 140] }
 edges:
   - { from: SES, to: Maternal smoking }
   - { from: SES, to: Birth weight }
@@ -199,12 +201,12 @@ Claims:
 ## 6. Confounding (`confounding`)
 
 ```yaml
-schema: graphcreator/0.1
+schema: graphcreator/0.2
 name: Confounding by SES
 nodes:
-  - { name: Maternal smoking, role: exposure, var_type: categorical, levels: [no, yes], pos: [0, 0] }
-  - { name: Birth weight, role: outcome, var_type: continuous, unit: g, pos: [300, 0] }
-  - { name: SES, var_type: ordinal, levels: [low, mid, high], pos: [150, -140] }
+  - { name: Maternal smoking, role: exposure, type: nominal, levels: [no, yes], pos: [0, 0] }
+  - { name: Birth weight, role: outcome, type: quantitative, subtype: continuous, unit: g, pos: [300, 0] }
+  - { name: SES, type: ordinal, levels: [low, mid, high], pos: [150, -140] }
 edges:
   - { from: SES, to: Maternal smoking }
   - { from: SES, to: Birth weight }
@@ -240,13 +242,13 @@ Claims:
 ## 7. Mediators (`mediators`)
 
 ```yaml
-schema: graphcreator/0.1
+schema: graphcreator/0.2
 name: Smoking, gestational age and birth weight
 nodes:
-  - { name: Maternal smoking, role: exposure, var_type: categorical, levels: [no, yes], pos: [0, 0] }
-  - { name: Birth weight, role: outcome, var_type: continuous, unit: g, pos: [300, 0] }
-  - { name: SES, role: adjusted, var_type: ordinal, levels: [low, mid, high], pos: [150, -140] }
-  - { name: Gestational age, var_type: continuous, unit: weeks, pos: [150, 140] }
+  - { name: Maternal smoking, role: exposure, type: nominal, levels: [no, yes], pos: [0, 0] }
+  - { name: Birth weight, role: outcome, type: quantitative, subtype: continuous, unit: g, pos: [300, 0] }
+  - { name: SES, role: adjusted, type: ordinal, levels: [low, mid, high], pos: [150, -140] }
+  - { name: Gestational age, type: quantitative, subtype: continuous, unit: weeks, pos: [150, 140] }
 edges:
   - { from: SES, to: Maternal smoking }
   - { from: SES, to: Birth weight }
@@ -288,14 +290,14 @@ Claims:
 The M-bias shape, with two unmeasured causes.
 
 ```yaml
-schema: graphcreator/0.1
+schema: graphcreator/0.2
 name: M-bias
 nodes:
-  - { name: Maternal smoking, role: exposure, var_type: categorical, levels: [no, yes], pos: [0, 0] }
-  - { name: Birth weight, role: outcome, var_type: continuous, unit: g, pos: [300, 0] }
-  - { name: Health awareness, role: latent, var_type: continuous, pos: [0, -220] }
-  - { name: Clinic access, role: latent, var_type: categorical, levels: [no, yes], pos: [300, -220] }
-  - { name: Prenatal visits, var_type: discrete, pos: [150, -110] }
+  - { name: Maternal smoking, role: exposure, type: nominal, levels: [no, yes], pos: [0, 0] }
+  - { name: Birth weight, role: outcome, type: quantitative, subtype: continuous, unit: g, pos: [300, 0] }
+  - { name: Health awareness, role: latent, type: quantitative, subtype: continuous, pos: [0, -220] }
+  - { name: Clinic access, role: latent, type: nominal, levels: [no, yes], pos: [300, -220] }
+  - { name: Prenatal visits, type: quantitative, subtype: discrete, pos: [150, -110] }
 edges:
   - { from: Health awareness, to: Maternal smoking }
   - { from: Health awareness, to: Prenatal visits }
@@ -333,12 +335,12 @@ Claims:
 ## 9. Selection bias (`selection`)
 
 ```yaml
-schema: graphcreator/0.1
+schema: graphcreator/0.2
 name: Selection on NICU admission
 nodes:
-  - { name: Maternal smoking, role: exposure, var_type: categorical, levels: [no, yes], pos: [0, 0] }
-  - { name: Birth weight, role: outcome, var_type: continuous, unit: g, pos: [300, 0] }
-  - { name: NICU admission, var_type: categorical, levels: [no, yes], pos: [150, 140] }
+  - { name: Maternal smoking, role: exposure, type: nominal, levels: [no, yes], pos: [0, 0] }
+  - { name: Birth weight, role: outcome, type: quantitative, subtype: continuous, unit: g, pos: [300, 0] }
+  - { name: NICU admission, type: nominal, levels: [no, yes], pos: [150, 140] }
 edges:
   - { from: Maternal smoking, to: Birth weight }
   - { from: Maternal smoking, to: NICU admission }
@@ -376,14 +378,14 @@ Claims:
 ## 10. Unmeasured variables (`latent`)
 
 ```yaml
-schema: graphcreator/0.1
+schema: graphcreator/0.2
 name: An unmeasured confounder
 nodes:
-  - { name: Maternal smoking, role: exposure, var_type: categorical, levels: [no, yes], pos: [0, 0] }
-  - { name: Birth weight, role: outcome, var_type: continuous, unit: g, pos: [300, 0] }
-  - { name: SES, var_type: ordinal, levels: [low, mid, high], pos: [0, -180] }
-  - { name: Diet, var_type: ordinal, levels: [poor, fair, good], pos: [300, -180] }
-  - { name: Genetic factors, role: latent, var_type: continuous, pos: [300, 160] }
+  - { name: Maternal smoking, role: exposure, type: nominal, levels: [no, yes], pos: [0, 0] }
+  - { name: Birth weight, role: outcome, type: quantitative, subtype: continuous, unit: g, pos: [300, 0] }
+  - { name: SES, type: ordinal, levels: [low, mid, high], pos: [0, -180] }
+  - { name: Diet, type: ordinal, levels: [poor, fair, good], pos: [300, -180] }
+  - { name: Genetic factors, role: latent, type: quantitative, subtype: continuous, pos: [300, 160] }
 edges:
   - { from: SES, to: Maternal smoking }
   - { from: SES, to: Diet }
@@ -425,15 +427,15 @@ Claims:
 The extended running example, also used by lessons 12 and 14:
 
 ```yaml
-schema: graphcreator/0.1
+schema: graphcreator/0.2
 name: Smoking and birth weight, extended
 nodes:
-  - { name: Maternal smoking, role: exposure, var_type: categorical, levels: [no, yes], pos: [0, 0] }
-  - { name: Birth weight, role: outcome, var_type: continuous, unit: g, pos: [400, 0] }
-  - { name: SES, var_type: ordinal, levels: [low, mid, high], pos: [100, -180] }
-  - { name: Diet, var_type: ordinal, levels: [poor, fair, good], pos: [300, -180] }
-  - { name: Maternal age, var_type: continuous, unit: years, pos: [200, -70] }
-  - { name: Gestational age, var_type: continuous, unit: weeks, pos: [200, 130] }
+  - { name: Maternal smoking, role: exposure, type: nominal, levels: [no, yes], pos: [0, 0] }
+  - { name: Birth weight, role: outcome, type: quantitative, subtype: continuous, unit: g, pos: [400, 0] }
+  - { name: SES, type: ordinal, levels: [low, mid, high], pos: [100, -180] }
+  - { name: Diet, type: ordinal, levels: [poor, fair, good], pos: [300, -180] }
+  - { name: Maternal age, type: quantitative, subtype: continuous, unit: years, pos: [200, -70] }
+  - { name: Gestational age, type: quantitative, subtype: continuous, unit: weeks, pos: [200, 130] }
 edges:
   - { from: SES, to: Maternal smoking }
   - { from: SES, to: Diet }
@@ -515,13 +517,13 @@ Claims:
 ## 13. Instrumental variables (`instruments`)
 
 ```yaml
-schema: graphcreator/0.1
+schema: graphcreator/0.2
 name: A cigarette tax as instrument
 nodes:
-  - { name: Cigarette tax, var_type: continuous, unit: "%", pos: [0, 0] }
-  - { name: Maternal smoking, role: exposure, var_type: categorical, levels: [no, yes], pos: [220, 0] }
-  - { name: Birth weight, role: outcome, var_type: continuous, unit: g, pos: [440, 0] }
-  - { name: Lifestyle, role: latent, var_type: continuous, pos: [330, -160] }
+  - { name: Cigarette tax, type: quantitative, subtype: continuous, unit: "%", pos: [0, 0] }
+  - { name: Maternal smoking, role: exposure, type: nominal, levels: [no, yes], pos: [220, 0] }
+  - { name: Birth weight, role: outcome, type: quantitative, subtype: continuous, unit: g, pos: [440, 0] }
+  - { name: Lifestyle, role: latent, type: quantitative, subtype: continuous, pos: [330, -160] }
 edges:
   - { from: Cigarette tax, to: Maternal smoking }
   - { from: Maternal smoking, to: Birth weight }
@@ -559,7 +561,7 @@ Claims:
 
 ## 14. Reporting your DAG (`reporting`)
 
-Practice graph: the lesson 11 graph with SES and Maternal age `adjusted`, evidence `["PMID:123"]` and note `Well established` on SES → Maternal smoking, and a latent `Genetic factors` (`var_type: continuous`, `pos: [400, 160]`) with an edge to Birth weight.
+Practice graph: the lesson 11 graph with SES and Maternal age `adjusted`, evidence `["PMID:123"]` and note `Well established` on SES → Maternal smoking, and a latent `Genetic factors` (`type: quantitative`, `subtype: continuous`, `pos: [400, 160]`) with an edge to Birth weight.
 
 | # | Title | Body | Key idea | Task | Check | Pointer |
 |---|---|---|---|---|---|---|

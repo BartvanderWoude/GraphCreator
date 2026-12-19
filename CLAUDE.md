@@ -10,7 +10,7 @@
 ## Rules
 
 - `src/model/` is pure TypeScript: no React, Zustand, `@xyflow/react` or DOM imports.
-- No backend. The app is static files. A graph's structure, descriptions, notes and evidence never leave the browser. Only code lookup talks to a server: the browser sends codes, units, search words and the names of nodes opened in the editor to the US National Library of Medicine ([docs/CODES_SPEC.md](docs/CODES_SPEC.md) 4.8).
+- No backend. The app is static files. Graphs live in the browser (localStorage) and in files the user downloads and opens. A graph's structure, descriptions, notes and evidence never leave the browser. To find and check codes, the browser asks the US National Library of Medicine directly: it sends codes, units, typed search words and the names of nodes opened in the editor, and nothing else. To learn how a LOINC code is measured, when NLM does not say, it sends the code, and nothing else, to HL7's terminology server tx.fhir.org ([docs/CODES_SPEC.md](docs/CODES_SPEC.md) 4.10).
 - MIT licence. No GPL code (in particular not DAGitty's `jslib`); write algorithms here.
 
 ## Commands

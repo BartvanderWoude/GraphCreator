@@ -37,7 +37,7 @@ const TITLES = [
   'Reporting your DAG',
 ]
 
-const STEPS = [5, 7, 6, 7, 7, 6, 6, 6, 6, 6, 6, 6, 6, 6]
+const STEPS = [5, 8, 6, 7, 7, 6, 6, 6, 6, 6, 6, 6, 6, 6]
 
 const lessonPanel = (page: Page) =>
   page.getByRole('complementary', { name: 'Lesson' })
@@ -101,6 +101,11 @@ async function setRole(page: Page, name: string, role: string) {
   await circle(page, name).click()
   await panel(page).getByRole('combobox', { name: 'Role' }).click()
   await page.getByRole('option', { name: role, exact: true }).click()
+}
+
+async function choose(page: Page, name: string, option: string) {
+  await panel(page).getByRole('combobox', { name, exact: true }).click()
+  await page.getByRole('option', { name: option, exact: true }).click()
 }
 
 async function download(page: Page, action: () => Promise<void>) {
@@ -229,6 +234,83 @@ test('lesson 6 runs from start to finish, and stays finished after a reload', as
   await expect(
     lessonsDialog(page).getByRole('img', { name: 'Finished' }),
   ).toHaveCount(1)
+  await expect(lessonsDialog(page)).toContainText('1 of 14 finished.')
+})
+
+test('lesson 2 runs from start to finish, with the type, levels and subtype set in the editor', async ({
+  page,
+}) => {
+  await startLesson(page, 'Describing your variables')
+  await expect(nodes(page)).toHaveCount(4)
+
+  await expectStep(page, 1, 8, 'The exposure')
+  await expect(nextButton(page)).toBeDisabled()
+  await setRole(page, 'Maternal smoking', 'Exposure')
+  await expectDoneAndNext(page)
+
+  await expectStep(page, 2, 8, 'The outcome')
+  await setRole(page, 'Birth weight', 'Outcome')
+  await expectDoneAndNext(page)
+
+  await expectStep(page, 3, 8, 'Unmeasured variables')
+  await setRole(page, 'Genetic factors', 'Latent')
+  await expectDoneAndNext(page)
+
+  await expectStep(page, 4, 8, 'Variable types')
+  await expect(lessonPanel(page)).toContainText(
+    'Quantitative means a measured number, ordinal means ordered categories, and nominal means categories without an order.',
+  )
+  await expect(lessonPanel(page)).not.toContainText(/scale/i)
+  await circle(page, 'Birth weight').click()
+  await choose(page, 'Type', 'Quantitative')
+  await expect(nextButton(page)).toBeDisabled()
+  const unit = panel(page).getByRole('textbox', { name: 'Unit' })
+  await unit.fill('g')
+  await unit.press('Enter')
+  await expectDoneAndNext(page)
+
+  await expectStep(page, 5, 8, 'Levels')
+  await expect(pointer(page, 'SES')).toHaveText('Ordinal')
+  await circle(page, 'SES').click()
+  await choose(page, 'Type', 'Ordinal')
+  const levels = panel(page).getByRole('group', { name: 'Levels' })
+  await levels.getByRole('button', { name: 'Add level' }).click()
+  for (const [i, level] of ['low', 'mid', 'high'].entries()) {
+    const input = levels.getByRole('textbox', {
+      name: `Level ${i + 1}`,
+      exact: true,
+    })
+    await input.fill(level)
+    await input.press('Enter')
+  }
+  await expectDoneAndNext(page)
+
+  await expectStep(page, 6, 8, 'Subtype')
+  await expect(callout(page)).toHaveText(
+    'Try it: Give Birth weight the subtype Continuous in its Simulation section.',
+  )
+  await expect(pointer(page, 'Birth weight')).toHaveText('Any value')
+  await expect(nextButton(page)).toBeDisabled()
+  await circle(page, 'Birth weight').click()
+  const simulation = panel(page).getByRole('button', { name: /^Simulation/ })
+  if ((await simulation.getAttribute('aria-expanded')) !== 'true') {
+    await simulation.click()
+  }
+  await choose(page, 'Subtype', 'Continuous')
+  await expectDoneAndNext(page)
+
+  await expectStep(page, 7, 8, 'Descriptions')
+  await circle(page, 'Maternal smoking').click()
+  await panel(page)
+    .getByRole('textbox', { name: 'Description' })
+    .fill('Self-reported during pregnancy')
+  await page.keyboard.press('Tab')
+  await expectDoneAndNext(page)
+
+  await expectStep(page, 8, 8, 'Done')
+  await lessonPanel(page).getByRole('button', { name: 'Finish' }).click()
+  await expectUserGraph(page)
+  await openLessons(page)
   await expect(lessonsDialog(page)).toContainText('1 of 14 finished.')
 })
 

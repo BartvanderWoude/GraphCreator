@@ -67,7 +67,7 @@ interface DocStep {
   kind: StepKind
 }
 
-export function docSteps(id: string): DocStep[] {
+function docSteps(id: string): DocStep[] {
   const section = docSection(id)
   const rows = tableRows(section, '| # | Title | Body |')
   const pickRows = tableRows(section, '| Step | Answers |')
@@ -123,7 +123,7 @@ export function expectStepsAsInDoc(lesson: Lesson): void {
 
 export function expectPracticeGraphAsInDoc(lesson: Lesson): void {
   const yaml = practiceYaml(lesson.id)
-  expect(yaml).toMatch(/^schema: graphcreator\/0\.[12]\n/)
+  expect(yaml).toMatch(/^schema: graphcreator\/0\.2\n/)
   const sample = lesson.sample()
   expect(sample).toEqual(practiceGraph(yaml!))
   expect(lesson.sample()).not.toBe(sample)

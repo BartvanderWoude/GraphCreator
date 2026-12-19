@@ -147,7 +147,7 @@ async function saveText(page: Page): Promise<string> {
 }
 
 async function choose(page: Page, name: string, option: string) {
-  await panel(page).getByRole('combobox', { name }).click()
+  await panel(page).getByRole('combobox', { name, exact: true }).click()
   await page.getByRole('option', { name: option, exact: true }).click()
 }
 
@@ -231,6 +231,65 @@ test('the Simulation section is closed by default, marks set details and stays o
   await expect(
     panel(page).getByRole('combobox', { name: 'Strength' }),
   ).toHaveText('Medium')
+})
+
+test('a quantitative node has a Subtype that is saved, marks the section, is undone in one step and goes with the type', async ({
+  page,
+}) => {
+  const undo = rail(page).getByRole('button', { name: 'Undo', exact: true })
+  const subtype = panel(page).getByRole('combobox', {
+    name: 'Subtype',
+    exact: true,
+  })
+  await addNodeAt(page, 200, 200)
+  await openSection(page)
+  await expect(panel(page)).toContainText(
+    'Add causes or levels to describe how to simulate this variable.',
+  )
+  await expect(subtype).toHaveCount(0)
+
+  await choose(page, 'Type', 'Quantitative')
+  await expect(subtype).toHaveText('Not set')
+  await expect(panel(page)).not.toContainText(
+    'Add causes or levels to describe how to simulate this variable.',
+  )
+  await expect(
+    panel(page).getByRole('button', { name: 'About subtype' }),
+  ).toBeVisible()
+
+  await subtype.click()
+  await expect(page.getByRole('option')).toHaveText([
+    'Not set',
+    'Continuous',
+    'Discrete',
+  ])
+  await page.getByRole('option', { name: 'Discrete', exact: true }).click()
+  await expect(subtype).toHaveText('Discrete')
+  await expect
+    .poll(() => stored(page))
+    .toContain('    type: quantitative\n    subtype: discrete\n')
+  expect(await saveText(page)).toContain(
+    '    type: quantitative\n    subtype: discrete\n',
+  )
+
+  await trigger(page).click()
+  await expect(trigger(page)).toHaveAttribute('aria-expanded', 'false')
+  await expect(trigger(page)).toHaveAccessibleName('Simulation set')
+
+  await undo.click()
+  await expect.poll(() => stored(page)).not.toContain('subtype:')
+  await expect.poll(() => stored(page)).toContain('type: quantitative')
+  await expect(trigger(page)).toHaveAccessibleName('Simulation')
+  await rail(page).getByRole('button', { name: 'Redo', exact: true }).click()
+  await expect.poll(() => stored(page)).toContain('subtype: discrete')
+  await expect(trigger(page)).toHaveAccessibleName('Simulation set')
+
+  await choose(page, 'Type', 'Ordinal')
+  await expect.poll(() => stored(page)).not.toContain('subtype:')
+  await expect.poll(() => stored(page)).toContain('type: ordinal')
+  await expect(trigger(page)).toHaveAccessibleName('Simulation')
+  await openSection(page)
+  await expect(subtype).toHaveCount(0)
 })
 
 test('Add shares gives equal shares, a share edit updates the total, and the file has them', async ({

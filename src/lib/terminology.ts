@@ -1,4 +1,4 @@
-import type { CodeType } from '@/model/codes'
+import { typeFromScale, typeFromSynonyms, type CodeType } from '@/model/codes'
 
 export interface LoincItem {
   code: string
@@ -33,6 +33,11 @@ export interface TerminologyClient {
     terms: string,
     opts?: ClientOpts & { max?: number },
   ): Promise<Lookup<UcumItem[]>>
+  lookupLoincTypes(
+    codes: string[],
+    opts?: ClientOpts,
+  ): Promise<Lookup<Record<string, CodeType>>>
+  lookupScale(code: string, opts?: ClientOpts): Promise<Lookup<CodeType>>
 }
 
 export const LOINC_SEARCH_URL =
@@ -41,18 +46,32 @@ export const UCUM_SEARCH_URL =
   'https://clinicaltables.nlm.nih.gov/api/ucum/v3/search'
 export const UCUM_VALID_URL =
   'https://ucum.nlm.nih.gov/ucum-service/v1/isValidUCUM/'
+export const TX_LOOKUP_URL = 'https://tx.fhir.org/r4/CodeSystem/$lookup'
 export const LOOKUP_TIMEOUT_MS = 8000
 export const LOINC_SEARCH_MAX = 500
 
 type Fetched = { ok: true; response: Response } | { ok: false }
 
-async function request(url: string, opts: ClientOpts = {}): Promise<Fetched> {
+interface RequestOptions {
+  headers?: Record<string, string>
+  statuses?: number[]
+}
+
+async function request(
+  url: string,
+  opts: ClientOpts = {},
+  init: RequestOptions = {},
+): Promise<Fetched> {
   const fetchFn = opts.fetchFn ?? globalThis.fetch
   const timeout = AbortSignal.timeout(LOOKUP_TIMEOUT_MS)
   const signal = opts.signal ? AbortSignal.any([opts.signal, timeout]) : timeout
   try {
-    const response = await fetchFn(url, { signal })
-    if (response.status !== 200) return { ok: false }
+    const response = await fetchFn(
+      url,
+      init.headers ? { signal, headers: init.headers } : { signal },
+    )
+    if (!(init.statuses ?? [200]).includes(response.status))
+      return { ok: false }
     return { ok: true, response }
   } catch (error) {
     if (opts.signal?.aborted) throw error
@@ -63,9 +82,11 @@ async function request(url: string, opts: ClientOpts = {}): Promise<Fetched> {
 async function requestJson(
   url: string,
   opts?: ClientOpts,
+  init?: RequestOptions,
 ): Promise<Lookup<unknown>> {
-  const fetched = await request(url, opts)
+  const fetched = await request(url, opts, init)
   if (!fetched.ok) return { ok: false }
+  if (fetched.response.status !== 200) return { ok: true, value: null }
   try {
     return { ok: true, value: await fetched.response.json() }
   } catch (error) {
@@ -118,20 +139,24 @@ function flattenUnits(value: unknown): string[] {
   return units
 }
 
-function typeFromDatatype(datatype: unknown): CodeType {
-  if (datatype === 'REAL') return 'quantitative'
-  if (datatype === 'CNE' || datatype === 'CWE') return 'nominal'
-  return 'other'
+function synonymsAt(extra: SearchBody['extra'], index: number): string | null {
+  const synonyms = entryAt(extra, 'RELATEDNAMES2', index)
+  return typeof synonyms === 'string' ? synonyms : null
 }
 
-function parseLoincItems(body: unknown): LoincItem[] | null {
+function parseLoincItems(
+  body: unknown,
+  withSynonyms: boolean,
+): LoincItem[] | null {
   const parsed = parseSearchBody(body)
   if (!parsed) return null
   return parsed.rows.map(([code, display], index) => {
     return {
       code,
       display,
-      type: typeFromDatatype(entryAt(parsed.extra, 'datatype', index)),
+      type: withSynonyms
+        ? typeFromSynonyms(synonymsAt(parsed.extra, index))
+        : null,
       units: flattenUnits(entryAt(parsed.extra, 'units', index)),
     }
   })
@@ -143,17 +168,18 @@ function loincUrl(terms: string, max: number, exact: boolean): string {
   else params.set('type', 'question')
   params.set('maxList', String(max))
   params.set('df', 'LOINC_NUM,LONG_COMMON_NAME')
-  params.set('ef', 'datatype,units')
+  params.set('ef', exact ? 'RELATEDNAMES2,units' : 'units')
   return `${LOINC_SEARCH_URL}?${params.toString()}`
 }
 
 async function fetchLoinc(
   url: string,
+  withSynonyms: boolean,
   opts?: ClientOpts,
 ): Promise<Lookup<LoincItem[]>> {
   const body = await requestJson(url, opts)
   if (!body.ok) return { ok: false }
-  const items = parseLoincItems(body.value)
+  const items = parseLoincItems(body.value, withSynonyms)
   return items ? { ok: true, value: items } : { ok: false }
 }
 
@@ -162,14 +188,14 @@ export function searchLoinc(
   opts?: ClientOpts & { max?: number },
 ): Promise<Lookup<LoincItem[]>> {
   const max = Math.min(opts?.max ?? 7, LOINC_SEARCH_MAX)
-  return fetchLoinc(loincUrl(terms, max, false), opts)
+  return fetchLoinc(loincUrl(terms, max, false), false, opts)
 }
 
 export async function lookupLoinc(
   code: string,
   opts?: ClientOpts,
 ): Promise<Lookup<LoincItem | null>> {
-  const found = await fetchLoinc(loincUrl(code, 5, true), opts)
+  const found = await fetchLoinc(loincUrl(code, 5, true), true, opts)
   if (!found.ok) return { ok: false }
   return {
     ok: true,
@@ -216,4 +242,73 @@ export async function searchUcum(
     ok: true,
     value: parsed.rows.map(([code, name]) => ({ code, name })),
   }
+}
+
+export async function lookupLoincTypes(
+  codes: string[],
+  opts?: ClientOpts,
+): Promise<Lookup<Record<string, CodeType>>> {
+  if (codes.length === 0) return { ok: true, value: {} }
+  const params = new URLSearchParams({ terms: '' })
+  params.set('q', `LOINC_NUM:(${codes.join(' OR ')})`)
+  params.set('maxList', String(codes.length))
+  params.set('df', 'LOINC_NUM')
+  params.set('ef', 'RELATEDNAMES2')
+  const body = await requestJson(
+    `${LOINC_SEARCH_URL}?${params.toString()}`,
+    opts,
+  )
+  if (!body.ok) return { ok: false }
+  if (!Array.isArray(body.value) || body.value.length < 3) return { ok: false }
+  const [total, found, extra] = body.value as unknown[]
+  if (typeof total !== 'number' || !Array.isArray(found)) return { ok: false }
+  if (extra !== null && extra !== undefined && !isRecord(extra)) {
+    return { ok: false }
+  }
+  if (!found.every((code) => typeof code === 'string')) return { ok: false }
+  const types: Record<string, CodeType> = {}
+  for (const [index, code] of (found as string[]).entries()) {
+    types[code] = typeFromSynonyms(synonymsAt(extra ?? null, index))
+  }
+  return { ok: true, value: types }
+}
+
+function scaleFromParameters(body: unknown): string | null | undefined {
+  if (!isRecord(body) || !Array.isArray(body.parameter)) return undefined
+  for (const parameter of body.parameter as unknown[]) {
+    if (!isRecord(parameter) || parameter.name !== 'property') continue
+    if (!Array.isArray(parameter.part)) continue
+    const parts = (parameter.part as unknown[]).filter(isRecord)
+    const code = parts.find((part) => part.name === 'code')
+    if (code?.valueCode !== 'SCALE_TYP') continue
+    const description = parts.find((part) => part.name === 'description')
+    return typeof description?.valueString === 'string'
+      ? description.valueString
+      : null
+  }
+  return null
+}
+
+export async function lookupScale(
+  code: string,
+  opts?: ClientOpts,
+): Promise<Lookup<CodeType>> {
+  const params = new URLSearchParams({
+    system: 'http://loinc.org',
+    code,
+    property: 'SCALE_TYP',
+  })
+  const body = await requestJson(
+    `${TX_LOOKUP_URL}?${params.toString()}`,
+    opts,
+    {
+      headers: { Accept: 'application/fhir+json' },
+      statuses: [200, 404],
+    },
+  )
+  if (!body.ok) return { ok: false }
+  if (body.value === null) return { ok: true, value: null }
+  const scale = scaleFromParameters(body.value)
+  if (scale === undefined) return { ok: false }
+  return { ok: true, value: typeFromScale(scale) }
 }

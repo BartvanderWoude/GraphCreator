@@ -1,6 +1,6 @@
 # The GraphCreator file format
 
-GraphCreator saves a causal DAG (directed acyclic graph) as a YAML file named `<name>.dag.yaml`. This document describes that file for programs that read it, such as a tool that generates synthetic data sets from DAGs. It covers the format `graphcreator/0.1`.
+GraphCreator saves a causal DAG (directed acyclic graph) as a YAML file named `<name>.dag.yaml`. This document describes that file for programs that read it, such as a tool that generates synthetic data sets from DAGs. It covers the format `graphcreator/0.2`. Files of the older version 0.1 are described in [Files of version 0.1](#files-of-version-01).
 
 A file describes:
 
@@ -13,11 +13,11 @@ Every field except `schema` and the names is optional. A reader should not expec
 ## Example
 
 ```yaml
-schema: graphcreator/0.1
+schema: graphcreator/0.2
 name: Surgical site infection
 nodes:
   - name: Diabetes
-    var_type: categorical
+    type: nominal
     levels: ["no", "yes"]
     shares: [0.88, 0.12]
     description: Type 2 diabetes at the time of surgery.
@@ -26,19 +26,20 @@ nodes:
       - {system: icd-10-gm, code: E11}
     pos: [0, 0]
   - name: Wound class
-    var_type: categorical
+    type: nominal
     levels: [clean, clean-contaminated, contaminated]
     shares: [0.6, 0.3, 0.1]
     form: threshold
     pos: [0, 160]
   - name: Age
-    var_type: continuous
+    type: quantitative
+    subtype: continuous
     unit: a
     unit_label: years
     pos: [0, 320]
   - name: SSI
     role: outcome
-    var_type: categorical
+    type: nominal
     levels: ["no", "yes"]
     shares: [0.92, 0.08]
     form: linear
@@ -81,7 +82,7 @@ The file is UTF-8 text in YAML. Its top level is a map with these keys, in this 
 
 | Key | Type | Required | Meaning |
 |---|---|---|---|
-| `schema` | text | yes | The format and its version: `graphcreator/0.1`. |
+| `schema` | text | yes | The format and its version: `graphcreator/0.2`. |
 | `name` | text | no | The graph's title. |
 | `locked` | true | no | An editor setting: GraphCreator does not let people change the graph. It has no causal or simulation meaning; readers can ignore it. Written only when the graph is locked. |
 | `nodes` | list of nodes | no | The variables. Missing means none. GraphCreator always writes it, as `[]` when empty. |
@@ -97,12 +98,13 @@ Each item of `nodes` is a map with these keys, written in this order:
 |---|---|---|---|
 | `name` | text | yes | The variable's name. Unique and not empty. |
 | `role` | `exposure`, `outcome`, `latent`, `adjusted`, `selected` or `other` | no | The part the variable plays in the causal question. Missing means `other`. |
-| `var_type` | `categorical`, `ordinal`, `continuous` or `discrete` | no | How the variable is measured. Missing means the type is not known. |
-| `levels` | list of text | no | The values of a categorical or ordinal variable, in order. Only with those two types. |
+| `type` | `quantitative`, `ordinal` or `nominal` | no | How the variable is measured (see [Types and levels](#types-and-levels)). Missing means the type is not known yet. |
+| `subtype` | `continuous` or `discrete` | no | Whether a quantitative variable takes any value or only whole numbers. Only with `quantitative`. Missing means not set. |
+| `levels` | list of text | no | The values of an ordinal or nominal variable, in order. Only with those two types. |
 | `shares` | list of numbers | no | How common each level is, in level order. Only with `levels`. |
 | `description` | text | no | What the variable is, in words. |
 | `codes` | list of codes | no | The standard concepts the variable stands for (see [Codes](#codes)). The first entry is the primary one. Missing means none; an empty list is not written. |
-| `unit` | text | no | The unit of a continuous or discrete variable as a UCUM code, such as `g`, `a` or `mg/dL`. Only with those two types. A file written before codes were added may hold free text here, such as `years`. |
+| `unit` | text | no | The unit of a quantitative variable as a UCUM code, such as `g`, `a` or `mg/dL`. Only with `quantitative`. A file written before codes were added may hold free text here, such as `years`. |
 | `unit_label` | text | no | The unit in everyday words, such as `years`. Only together with `unit`. |
 | `form` | `linear`, `smooth` or `threshold` | no | How the variable's causes combine. |
 | `pos` | `[x, y]`, two numbers | no | The position on GraphCreator's canvas. |
@@ -153,7 +155,7 @@ GraphCreator refuses to open a file that breaks one of these rules, and never sa
 - Every node has a name, and no two nodes share a name. Names are compared exactly, after removing spaces at the start and end: `Age` and `age` are two different nodes.
 - `from` and `to` name existing nodes.
 - No edge points from a node to itself, no edge appears twice, and the edges form no directed cycle.
-- `levels` appear only on categorical and ordinal nodes, and `unit` and `unit_label` only on continuous and discrete nodes.
+- `levels` appear only on ordinal and nominal nodes, and `unit`, `unit_label` and `subtype` only on quantitative nodes.
 - `unit_label` appears only on a node that has a `unit`.
 - Every code has a `system` that is a short name from the [systems table](#codes) or a URI starting with `http://` or `https://`, and a `code` that is not empty.
 - No node has the same `system` and `code` twice.
@@ -162,7 +164,7 @@ GraphCreator refuses to open a file that breaks one of these rules, and never sa
 Other problems are only warnings in GraphCreator, so a saved file can contain them. A reader should cope with them (see [Reading rules](#reading-rules)):
 
 - a node without a type;
-- a categorical or ordinal node with fewer than two levels, or with the same level twice;
+- an ordinal or nominal node with fewer than two levels, or with the same level twice;
 - shares that do not add up to 1;
 - a form on a node without causes;
 - a code that does not have the form of its code book, such as a LOINC or SNOMED CT code with a wrong check digit;
@@ -191,21 +193,49 @@ A node has exactly one role. Any number of nodes may be exposures or outcomes.
 
 | Type | Meaning | Extra fields |
 |---|---|---|
-| `categorical` | Values are categories without an order, such as blood group. A yes/no variable is categorical with two levels. | `levels`, `shares` |
+| `quantitative` | Values are numbers, such as weight, a blood pressure or a count. | `subtype`, `unit`, `unit_label` |
 | `ordinal` | Values are ordered categories, such as low, mid and high. | `levels`, `shares` |
-| `continuous` | Values are measured numbers, such as weight. | `unit`, `unit_label` |
-| `discrete` | Values are whole numbers, such as a count. | `unit`, `unit_label` |
+| `nominal` | Values are categories without an order, such as blood group. A yes/no variable is nominal with two levels. | `levels`, `shares` |
 
-The order of `levels` matters for both categorical and ordinal variables:
+The three types follow LOINC, the code book for measurements (see [Types and LOINC](#types-and-loinc)).
+
+`subtype` tells a simulator more about a quantitative variable:
+
+| Subtype | Meaning |
+|---|---|
+| `continuous` | Values can be any number, such as weight. |
+| `discrete` | Values are whole numbers, such as a count. |
+
+A quantitative variable without a subtype leaves this choice to the reader.
+
+The order of `levels` matters for both ordinal and nominal variables:
 
 - For an ordinal variable, the levels go from lowest to highest.
 - For an ordinal variable, and for a variable with levels on the effect side of an edge, a later level counts as higher when a sign is read (see [Sign](#sign)). For a variable with levels `["no", "yes"]`, "yes" is higher.
-- For a categorical cause, every level carries its own sign, the first level included. There is no reference level.
+- For a nominal cause, every level carries its own sign, the first level included. There is no reference level.
 
-Two words for the two sides of an edge:
+Two kinds of variable matter for the two sides of an edge:
 
-- A categorical variable with three or more levels is called **nominal**. An ordinal variable is never nominal, because its levels are ordered. The **effect** side uses this word: an effect's levels are alternatives whose chances add up to 1, so an effect with two levels needs only one sign (if "yes" becomes more likely, "no" becomes less likely).
-- A categorical variable with two or more levels **has levels for signs**. The **cause** side uses this: a cause's levels are not alternatives in one sum, so each of them has its own answer to "does being in this level raise or lower the effect?".
+- A nominal variable with **three or more levels**. An ordinal variable never counts as one, because its levels are ordered. The **effect** side uses this: an effect's levels are alternatives whose chances add up to 1, so an effect with two levels needs only one sign (if "yes" becomes more likely, "no" becomes less likely).
+- A nominal variable with two or more levels **has levels for signs**. The **cause** side uses this: a cause's levels are not alternatives in one sum, so each of them has its own answer to "does being in this level raise or lower the effect?".
+
+### Types and LOINC
+
+LOINC says how a measurement is reported with a property it calls the **scale**. GraphCreator's three types group LOINC's scales:
+
+| LOINC scale | What LOINC means | GraphCreator type |
+|---|---|---|
+| `Qn` | Quantitative: a number | `quantitative` |
+| `SemiQn` | Semi-quantitative: a number read off fixed steps, such as a urine pH or a titer | `quantitative` |
+| `Ord` | Ordinal: ordered categories | `ordinal` |
+| `OrdQn` | Ordinal or quantitative | `ordinal` |
+| `Nom` | Nominal: categories without an order | `nominal` |
+| `Nar` | Narrative text | not a variable |
+| `Doc` | A document | not a variable |
+| `Multi` | Several results in one text | not a variable |
+| `Set` | A group of attachments | not a variable |
+
+LOINC's `-` (no scale) gives no type. When a LOINC code is added to a node without a type, GraphCreator sets the node's type by this table. When a node's type and the type of its LOINC code differ, GraphCreator warns.
 
 ### Shares
 
@@ -241,24 +271,24 @@ A reader may use other numbers, but these are the shared default. With a sign pe
 
 ### Sign
 
-`sign` says whether a cause raises or lowers its effect. What it looks like depends on the two ends, in this order:
+`sign` says whether a cause raises or lowers its effect. What it looks like depends on the two ends, in this order. "3+ levels" means three or more levels:
 
 | Cause (`from`) | Effect (`to`) | Sign | Meaning |
 |---|---|---|---|
-| nominal | nominal | none | A sign is not available, because a level-by-level table would be needed. Strength is still allowed. |
-| any | nominal | a map from the effect's levels to words | `positive`: a higher cause, or being in that level of the cause, makes that level of the effect more likely. `negative`: less likely. Levels left out are not specified. |
-| has levels for signs | not nominal | a map from **all** the cause's levels to words | `B: positive` means that being in level B gives a higher effect than the average over the cause's levels; `negative` a lower one. There is no reference level. Levels left out are not specified. |
-| no levels for signs | not nominal | one word | `positive`: a higher cause gives a higher effect. `negative`: a higher cause gives a lower effect. |
+| nominal, 3+ levels | nominal, 3+ levels | none | A sign is not available, because a level-by-level table would be needed. Strength is still allowed. |
+| any | nominal, 3+ levels | a map from the effect's levels to words | `positive`: a higher cause, or being in that level of the cause, makes that level of the effect more likely. `negative`: less likely. Levels left out are not specified. |
+| has levels for signs | any other | a map from **all** the cause's levels to words | `B: positive` means that being in level B gives a higher effect than the average over the cause's levels; `negative` a lower one. There is no reference level. Levels left out are not specified. |
+| no levels for signs | any other | one word | `positive`: a higher cause gives a higher effect. `negative`: a higher cause gives a lower effect. |
 
-- "Higher" follows the level order for an ordinal variable and for a leveled effect, and the value for continuous and discrete ones. An untyped variable is neither nominal nor leveled for signs.
+- "Higher" follows the level order for an ordinal variable and for a leveled effect, and the value for a quantitative one. An untyped variable has no levels that count for signs.
 - **Any combination of signs is allowed** on a map over a cause's levels, every level `positive` included. The file may describe a sample that is not a representative population sample, so GraphCreator does not restrict or warn about the combination. If your model needs the level effects to cancel out, centre them yourself (for example by subtracting their share-weighted mean).
 - **One word instead of a map** on an edge whose cause has exactly two levels means a sign on the **second** level, the first unspecified: `positive` reads as "yes raises the effect". Files written before per-level signs use this form, and it keeps its meaning. With three or more levels a word does not fit; treat it as missing.
 
 In the example:
 
 - `Diabetes → SSI`: the cause has two levels and a word, so it signs the second level. `positive`: having diabetes ("yes") raises the chance of SSI ("yes"); the "no" level is not specified.
-- `Diabetes → Wound class`: the effect is nominal, so a map over the effect's levels. Diabetes makes `clean` less likely and `contaminated` more likely; `clean-contaminated` is not specified.
-- `Wound class → SSI`: the cause has levels for signs and the effect is not nominal, so a map over all the cause's levels. Compared with the average wound class, a `clean` wound lowers the chance of SSI, and `clean-contaminated` and `contaminated` wounds raise it.
+- `Diabetes → Wound class`: the effect is nominal with three levels, so a map over the effect's levels. Diabetes makes `clean` less likely and `contaminated` more likely; `clean-contaminated` is not specified.
+- `Wound class → SSI`: the cause has levels for signs and the effect has only two levels, so a map over all the cause's levels. Compared with the average wound class, a `clean` wound lowers the chance of SSI, and `clean-contaminated` and `contaminated` wounds raise it.
 
 A sign map is written in flow style, with its keys in the order of the levels they name.
 
@@ -296,19 +326,34 @@ So a code in a saved file has usually been checked, but a reader should not rely
 
 A reader that generates data from a file should follow these rules, so that every reader understands a file the same way:
 
-- **Check `schema`.** It must be `graphcreator/0.1`.
+- **Check `schema`.** It must be `graphcreator/0.2`. A reader may also accept `graphcreator/0.1` by upgrading it as GraphCreator does (see [Files of version 0.1](#files-of-version-01)).
 - **Use names as given.** A name is any text, such as `Kidney disease` or `BMI (kg/m²)`. Use it as it is, or derive your own identifiers from it; do not expect it to be a valid variable name in R or Python.
 - **Sort the nodes yourself.** The order of `nodes` is the order in which they were drawn, not a topological order. Sort them by the edges before generating data (for example with Python's `graphlib.TopologicalSorter`).
 - **Level order is meaningful.** The position of a level in `levels` is its class index (0 for the first level), and it defines which level counts as higher for signs.
 - **A sign map over a cause's levels has no reference level.** Each sign is read against the average over that cause's levels, and the first level is an ordinary key. A map written before per-level signs may have no key for the first level; that level is then simply unspecified.
 - **Normalise shares.** Divide each share by their sum. Read them as decimal numbers: a share of `1` is written without a decimal point. When the sum is 0, treat the shares as missing.
 - **Ignore sign-map keys that are not levels** of the node the map is about.
-- **Treat a sign that does not fit the edge as missing:** a map where a word is expected, any sign between two nominal nodes, or a word where a map is expected — except the one-word form on a cause with exactly two levels, which signs that cause's second level. GraphCreator warns about each of the others.
+- **Treat a sign that does not fit the edge as missing:** a map where a word is expected, any sign between two nominal nodes with three or more levels, or a word where a map is expected — except the one-word form on a cause with exactly two levels, which signs that cause's second level. GraphCreator warns about each of the others.
 - **Convert a short system name with the table.** A `system` that is a short name stands for the URI in the [systems table](#codes); together with `code`, `display` and `version` that gives a FHIR `Coding`. Compare codes by system and code, never by `display`.
 - **Treat an unknown URI as an opaque code system.** A `system` that is a URI you do not know is still a valid code: keep it, and match it only against the same URI and code.
 - **`unit` is UCUM, but check it.** A file written before codes were added may hold free text in `unit`, such as `years`, and GraphCreator only warns about a unit that is not UCUM. A reader that needs a UCUM unit should validate it and fall back to using the text as a label. `unit_label` is for people only.
 - **Map the roles to your own concepts.** For example, `outcome` can become the target column and `latent` a hidden variable that is generated but not included in the output. `exposure`, `adjusted`, `selected` and `other` describe the causal question and carry no simulation meaning.
-- **Fill in what is missing.** Every simulation detail is optional. A node without a type, shares or form, and an edge without a sign or strength, leave the choice to the reader.
+- **Fill in what is missing.** Every simulation detail is optional. A node without a type, subtype, shares or form, and an edge without a sign or strength, leave the choice to the reader.
+
+## Files of version 0.1
+
+Files saved before the current version have `schema: graphcreator/0.1`. Instead of `type` and `subtype`, their nodes have one key, `var_type`, with four values. Everything else is the same as in 0.2.
+
+GraphCreator opens these files without a message. It reads `var_type` with this table and then treats the file as 0.2:
+
+| 0.1 `var_type` | 0.2 `type` | 0.2 `subtype` |
+|---|---|---|
+| `categorical` | `nominal` | |
+| `ordinal` | `ordinal` | |
+| `continuous` | `quantitative` | `continuous` |
+| `discrete` | `quantitative` | `discrete` |
+
+Saving the file writes it as 0.2. A 0.1 file with any other `var_type` value, or with a `type` or `subtype` key, does not open, and neither does a 0.2 file with `var_type`. A reader that wants to accept 0.1 files can use the same table.
 
 ## Text and YAML 1.1
 
@@ -336,19 +381,19 @@ import yaml
 with open("surgical-site-infection.dag.yaml", encoding="utf-8") as f:
     graph = yaml.safe_load(f)
 
-if graph.get("schema") != "graphcreator/0.1":
-    raise ValueError("not a GraphCreator 0.1 file")
+if graph.get("schema") != "graphcreator/0.2":
+    raise ValueError("not a GraphCreator 0.2 file")
 
 nodes = {node["name"]: node for node in graph.get("nodes") or []}
 edges = graph.get("edges") or []
 
 
 def is_nominal(node):
-    return node.get("var_type") == "categorical" and len(node.get("levels", [])) >= 3
+    return node.get("type") == "nominal" and len(node.get("levels", [])) >= 3
 
 
 def has_classes(node):
-    return node.get("var_type") == "categorical" and len(node.get("levels", [])) >= 2
+    return node.get("type") == "nominal" and len(node.get("levels", [])) >= 2
 
 
 def shares(node):
@@ -384,7 +429,7 @@ order = list(TopologicalSorter(parents).static_order())
 
 for name in order:
     node = nodes[name]
-    print(name, node.get("var_type"), node.get("levels"), shares(node), node.get("form"))
+    print(name, node.get("type"), node.get("levels"), shares(node), node.get("form"))
 for edge in edges:
     print(edge["from"], "->", edge["to"], sign(edge), edge.get("strength"))
 ```
@@ -392,10 +437,10 @@ for edge in edges:
 For the example file it prints:
 
 ```text
-Diabetes categorical ['no', 'yes'] [0.88, 0.12] None
-Age continuous None None None
-Wound class categorical ['clean', 'clean-contaminated', 'contaminated'] [0.6, 0.3, 0.1] threshold
-SSI categorical ['no', 'yes'] [0.92, 0.08] linear
+Diabetes nominal ['no', 'yes'] [0.88, 0.12] None
+Age quantitative None None None
+Wound class nominal ['clean', 'clean-contaminated', 'contaminated'] [0.6, 0.3, 0.1] threshold
+SSI nominal ['no', 'yes'] [0.92, 0.08] linear
 Diabetes -> SSI {'yes': 'positive'} medium
 Diabetes -> Wound class {'clean': 'negative', 'contaminated': 'positive'} small
 Wound class -> SSI {'clean': 'negative', 'clean-contaminated': 'positive', 'contaminated': 'positive'} large

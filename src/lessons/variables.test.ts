@@ -6,7 +6,7 @@ import {
   expectNamesExist,
   expectPracticeGraphAsInDoc,
   expectScriptedRun,
-  docSteps,
+  expectStepsAsInDoc,
   expectWritingRules,
   idOf,
   stepStart,
@@ -30,7 +30,8 @@ const TASKS: Tasks = {
   4: (c) => patchNode(c, 'Birth weight', { type: 'quantitative', unit: 'g' }),
   5: (c) =>
     patchNode(c, 'SES', { type: 'ordinal', levels: ['low', 'mid', 'high'] }),
-  6: (c) =>
+  6: (c) => patchNode(c, 'Birth weight', { subtype: 'continuous' }),
+  7: (c) =>
     patchNode(c, 'Maternal smoking', {
       description: 'Self-reported during pregnancy',
     }),
@@ -69,26 +70,32 @@ describe('variables lesson', () => {
     ])
   })
 
-  it('has the step texts and pointers of LESSONS.md, apart from the new type names', () => {
-    expect(lesson.steps).toHaveLength(7)
-    const renamed = new Set([3, 4])
-    const texts = lesson.steps.map(({ check, ...rest }) => ({
-      ...rest,
-      kind: check ? 'check' : 'reading',
-    }))
-    const doc = docSteps(lesson.id)
-    expect(texts.filter((_, i) => !renamed.has(i))).toEqual(
-      doc.filter((_, i) => !renamed.has(i)),
-    )
-    expect(lesson.steps[3].body).toBe(
-      'The type says how a variable is measured, and the small warning dot marks variables without one. Birth weight is a number measured in grams, so it is quantitative.',
-    )
-    expect(lesson.steps[3].task).toBe(
-      'Set the type of Birth weight to Quantitative and its unit to g.',
-    )
-    expect(lesson.steps[4].body).toBe(
-      'Ordinal and nominal variables take a fixed set of values, called levels. For an ordinal variable, list the levels from lowest to highest.',
-    )
+  it('has the step texts and pointers of LESSONS.md', () => {
+    expect(lesson.steps).toHaveLength(8)
+    expect(lesson.steps.map((s) => s.title)).toEqual([
+      'The exposure',
+      'The outcome',
+      'Unmeasured variables',
+      'Variable types',
+      'Levels',
+      'Subtype',
+      'Descriptions',
+      'Done',
+    ])
+    expectStepsAsInDoc(lesson)
+  })
+
+  it('says type, never scale, and names the three types and both subtypes', () => {
+    const text = lesson.steps
+      .flatMap((s) => [s.title, s.body, s.keyIdea, s.task])
+      .join(' ')
+    expect(text).not.toMatch(/scale/i)
+    expect(lesson.steps[3].body).toContain('LOINC')
+    for (const word of ['Quantitative', 'ordinal', 'nominal']) {
+      expect(lesson.steps[3].body).toContain(word)
+    }
+    expect(lesson.steps[5].body).toContain('Continuous')
+    expect(lesson.steps[5].body).toContain('discrete')
   })
 
   it('keeps bodies to three sentences, key ideas and tasks to one, labels to three words', () => {
@@ -149,8 +156,32 @@ describe('variables lesson', () => {
     )
   })
 
-  it('step 6 needs a description that is not blank', () => {
+  it('step 6 needs Birth weight with the subtype continuous', () => {
     const start = startOf(6)
+    expect(nodeNamed(start.graph, 'Birth weight')?.type).toBe('quantitative')
+    expect(
+      done(6, patchNode(start, 'Birth weight', { subtype: 'discrete' })),
+    ).toBe(false)
+    expect(
+      done(
+        6,
+        patchNode(start, 'SES', {
+          type: 'quantitative',
+          subtype: 'continuous',
+        }),
+      ),
+    ).toBe(false)
+    const continuous = patchNode(start, 'Birth weight', {
+      subtype: 'continuous',
+    })
+    expect(done(6, continuous)).toBe(true)
+    expect(
+      done(6, patchNode(continuous, 'Birth weight', { type: 'ordinal' })),
+    ).toBe(false)
+  })
+
+  it('step 7 needs a description that is not blank', () => {
+    const start = startOf(7)
     const blank: LessonContext = {
       ...start,
       graph: {
@@ -160,9 +191,9 @@ describe('variables lesson', () => {
         ),
       },
     }
-    expect(done(6, blank)).toBe(false)
+    expect(done(7, blank)).toBe(false)
     expect(
-      done(6, patchNode(start, 'SES', { description: 'Household income' })),
+      done(7, patchNode(start, 'SES', { description: 'Household income' })),
     ).toBe(false)
   })
 

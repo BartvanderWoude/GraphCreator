@@ -1,4 +1,4 @@
-import type { NodeType } from '@/model/schema'
+import type { NodeType, Subtype } from '@/model/schema'
 import { nodeNamed, practiceGraph, roleIs } from './helpers'
 import type { Lesson, LessonContext } from './types'
 
@@ -18,6 +18,14 @@ edges:
 
 function typeIs(ctx: LessonContext, name: string, type: NodeType): boolean {
   return nodeNamed(ctx.graph, name)?.type === type
+}
+
+function subtypeIs(
+  ctx: LessonContext,
+  name: string,
+  subtype: Subtype,
+): boolean {
+  return nodeNamed(ctx.graph, name)?.subtype === subtype
 }
 
 function unitIs(ctx: LessonContext, name: string, unit: string): boolean {
@@ -75,7 +83,7 @@ export const variablesLesson: Lesson = {
     },
     {
       title: 'Variable types',
-      body: 'The type says how a variable is measured, and the small warning dot marks variables without one. Birth weight is a number measured in grams, so it is quantitative.',
+      body: 'The type says how a variable is measured, as the medical standard LOINC describes it, and a small warning dot marks variables without one. Quantitative means a measured number, ordinal means ordered categories, and nominal means categories without an order. Birth weight is a number measured in grams, so it is quantitative.',
       task: 'Set the type of Birth weight to Quantitative and its unit to g.',
       check: (ctx) =>
         typeIs(ctx, 'Birth weight', 'quantitative') &&
@@ -91,6 +99,13 @@ export const variablesLesson: Lesson = {
       pointer: [{ node: 'SES', label: 'Ordinal' }],
     },
     {
+      title: 'Subtype',
+      body: 'A quantitative variable can also have a subtype, which tells a simulator what numbers to generate. Continuous means any value, such as a weight; discrete means whole numbers, such as a count of visits. LOINC does not make this distinction, so the subtype is an optional simulation detail.',
+      task: 'Give Birth weight the subtype Continuous in its Simulation section.',
+      check: (ctx) => subtypeIs(ctx, 'Birth weight', 'continuous'),
+      pointer: [{ node: 'Birth weight', label: 'Any value' }],
+    },
+    {
       title: 'Descriptions',
       body: 'A description says exactly what was measured and how. Readers of your paper need it to judge the DAG.',
       task: 'Give Maternal smoking a description, such as Self-reported during pregnancy.',
@@ -98,7 +113,7 @@ export const variablesLesson: Lesson = {
     },
     {
       title: 'Done',
-      body: 'Roles, types, levels, units and descriptions are all kept in the GraphCreator file. Your own graph comes back when you finish.',
+      body: 'Roles, types, subtypes, levels, units and descriptions are all kept in the GraphCreator file. Your own graph comes back when you finish.',
     },
   ],
 }

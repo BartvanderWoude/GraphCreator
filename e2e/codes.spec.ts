@@ -119,9 +119,6 @@ test('the dialog searches, adds a code by hand and refuses a duplicate', async (
   await expect(
     codes(page).getByRole('listitem', { name: 'LOINC 72166-2' }),
   ).toBeVisible()
-  await expect(panel(page).getByRole('combobox', { name: 'Type' })).toHaveText(
-    'Nominal',
-  )
 
   await codes(page).getByRole('button', { name: 'Find a code' }).click()
   await dialog.getByRole('button', { name: 'Enter a code by hand' }).click()

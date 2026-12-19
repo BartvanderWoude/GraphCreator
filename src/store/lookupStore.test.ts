@@ -75,6 +75,13 @@ function fakeClient(over: Partial<TerminologyClient> = {}) {
       ok: true,
       value: [],
     })),
+    lookupLoincTypes: vi.fn<TerminologyClient['lookupLoincTypes']>(
+      async () => ({ ok: true, value: {} }),
+    ),
+    lookupScale: vi.fn<TerminologyClient['lookupScale']>(async () => ({
+      ok: true,
+      value: null,
+    })),
     ...over,
   }
   setTerminologyClient(client)

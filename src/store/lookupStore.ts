@@ -4,6 +4,8 @@ import {
   isValidUcum,
   LOINC_SEARCH_MAX,
   lookupLoinc,
+  lookupLoincTypes,
+  lookupScale,
   searchLoinc,
   searchUcum,
   type LoincItem,
@@ -37,6 +39,8 @@ let client: TerminologyClient = {
   lookupLoinc,
   isValidUcum,
   searchUcum,
+  lookupLoincTypes,
+  lookupScale,
 }
 
 export function setTerminologyClient(next: TerminologyClient): void {

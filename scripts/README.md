@@ -74,10 +74,12 @@ It needs Node and the system tool `pdftotext` (package `poppler-utils`), and no 
 node scripts/build-common-loinc.mjs
 ```
 
-The script reads LOINC's "Top 2000+ Lab Observations" in both editions: the US edition with its ranks from NLM's "LOINC Mapper's Guide to Top 2000++ US Lab Tests" (a PDF), and the SI edition from the Swiss lab-order guide's copy of LOINC's value set, whose order is the rank. For every code it asks NLM's search for the name, the data type and the example unit; codes NLM does not know or calls deprecated are dropped. Run it again when LOINC publishes new lists.
+The script reads LOINC's "Top 2000+ Lab Observations" in both editions: the US edition with its ranks from NLM's "LOINC Mapper's Guide to Top 2000++ US Lab Tests" (a PDF), and the SI edition from the Swiss lab-order guide's copy of LOINC's value set, whose order is the rank. For every code it asks NLM's search for the name, the example unit and LOINC's synonyms; codes NLM does not know or calls deprecated are dropped. Then it asks HL7's terminology server tx.fhir.org for each code's scale (LOINC's `SCALE_TYP`), at most 4 requests at a time, and writes the code's `type` from it; when tx.fhir.org gives no scale, the type comes from the synonyms, and otherwise it stays `null`. It prints how many entries got each type and from which source. Run it again when LOINC publishes new lists.
+
+The script cannot import TypeScript, so it carries its own copies of the two mappings `typeFromScale` and `typeFromSynonyms` of `src/model/codes.ts` (CODES_SPEC.md 3.8). When one of them changes in `codes.ts`, change the script's copy the same way and run the script again.
 
 ```bash
 node scripts/build-common-loinc.mjs fixtures
 ```
 
-This records NLM's answers for the node names of the acceptance table (CODES_SPEC.md 4.9) in `src/model/__fixtures__/loincSearch/`, for `commonCodes.test.ts`. Run it again only when the table changes; new answers can change what the tests expect.
+This records NLM's answers for the node names of the acceptance table (CODES_SPEC.md 4.9) in `src/model/__fixtures__/loincSearch/`, for `commonCodes.test.ts`. It asks as the app's search does, for names and units only, so every recorded code has the type `null`. Run it again only when the table changes; new answers can change what the tests expect.

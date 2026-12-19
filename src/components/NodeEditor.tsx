@@ -24,6 +24,7 @@ import {
   FORM_DESCRIPTIONS,
   FORM_LABELS,
   GRAPH_LOCK,
+  SUBTYPE_LABELS,
   TYPE_LABELS,
 } from '@/lib/copy'
 import type { GNode } from '@/model/graph'
@@ -32,8 +33,10 @@ import {
   isLeveledType,
   isQuantitative,
   NODE_TYPES,
+  SUBTYPES,
   type Form,
   type NodeType,
+  type Subtype,
 } from '@/model/schema'
 import { equalShares, hasSimulationDetails } from '@/model/simulation'
 import { useGraphStore } from '@/store/graphStore'
@@ -41,6 +44,7 @@ import { useUiStore } from '@/store/uiStore'
 
 const UNTYPED = 'untyped'
 const NO_FORM = 'none'
+const NO_SUBTYPE = 'none'
 const READ_ONLY = 'cursor-default bg-input/50 dark:bg-input/80'
 
 export function NodeEditor({ node }: { node: GNode }) {
@@ -322,8 +326,9 @@ function NodeSimulation({
     isLeveledType(node.type) &&
     (levels.length >= 2 || (node.shares !== undefined && levels.length > 0))
   const showForm = hasCauses || node.form !== undefined
+  const showSubtype = isQuantitative(node.type)
 
-  if (!showShares && !showForm) {
+  if (!showSubtype && !showShares && !showForm) {
     return (
       <p className="text-[13px] leading-[1.4] text-muted-foreground">
         Add causes or levels to describe how to simulate this variable.
@@ -333,6 +338,15 @@ function NodeSimulation({
 
   return (
     <>
+      {showSubtype && (
+        <SubtypeField
+          id={`${id}-subtype`}
+          subtype={node.subtype}
+          disabled={disabled}
+          onChange={(subtype) => updateNode(node.id, { subtype })}
+        />
+      )}
+
       {showShares && (
         <div
           role="group"
@@ -398,6 +412,43 @@ function NodeSimulation({
         />
       )}
     </>
+  )
+}
+
+function SubtypeField({
+  id,
+  subtype,
+  disabled,
+  onChange,
+}: {
+  id: string
+  subtype: Subtype | undefined
+  disabled: boolean
+  onChange(subtype: Subtype | undefined): void
+}) {
+  return (
+    <div className="flex flex-col gap-2">
+      <FieldLabel htmlFor={id} label="Subtype" tip={FIELD_TIPS.subtype} />
+      <Select
+        value={subtype ?? NO_SUBTYPE}
+        disabled={disabled}
+        onValueChange={(value) =>
+          onChange(value === NO_SUBTYPE ? undefined : (value as Subtype))
+        }
+      >
+        <SelectTrigger id={id} className="w-full rounded-md">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value={NO_SUBTYPE}>Not set</SelectItem>
+          {SUBTYPES.map((s) => (
+            <SelectItem key={s} value={s}>
+              {SUBTYPE_LABELS[s]}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
   )
 }
 

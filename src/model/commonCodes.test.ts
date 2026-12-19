@@ -13,33 +13,16 @@ import {
 } from '@/model/commonCodes'
 import type { CodeType } from '@/model/codes'
 
-function typeFromDatatype(datatype: string | null): CodeType {
-  if (datatype === 'REAL') return 'quantitative'
-  if (datatype === 'CNE' || datatype === 'CWE') return 'nominal'
-  return 'other'
-}
+const COMMON = commonFile as CommonCode[]
 
-function withType<T extends { datatype: string | null }>({
-  datatype,
-  ...rest
-}: T): Omit<T, 'datatype'> & { type: CodeType } {
-  return { ...rest, type: typeFromDatatype(datatype) }
-}
-
-const COMMON: CommonCode[] = commonFile.map(withType)
-
-type RecordedItem = Omit<CodeCandidate, 'type'> & { datatype: string | null }
-
-const answers: Record<string, { default: RecordedItem[] }> = import.meta.glob(
+const answers: Record<string, { default: CodeCandidate[] }> = import.meta.glob(
   './__fixtures__/loincSearch/*.json',
   { eager: true },
 )
 
 function recorded(name: string): CodeCandidate[] {
   const file = name.toLowerCase().replaceAll(' ', '-')
-  return answers[`./__fixtures__/loincSearch/${file}.json`].default.map(
-    withType,
-  )
+  return answers[`./__fixtures__/loincSearch/${file}.json`].default
 }
 
 function item(
@@ -199,6 +182,34 @@ describe('rankCandidates', () => {
     expect(first.units).toEqual(['mmol/L'])
   })
 
+  it('takes the type from the common list when it has one', () => {
+    const common: CommonCode[] = [
+      { ...SODIUM, type: 'ordinal' },
+      { ...MOLAR, type: null },
+    ]
+    const found = [
+      item('2951-2', SODIUM.display, null),
+      item('14682-9', MOLAR.display, 'quantitative'),
+      item('9-9', 'Sodium in Sweat', null),
+    ]
+    expect(
+      rankCandidates('x', found, common).map((entry) => [
+        entry.code,
+        entry.type,
+      ]),
+    ).toEqual([
+      ['14682-9', 'quantitative'],
+      ['2951-2', 'ordinal'],
+      ['9-9', null],
+    ])
+  })
+
+  it('drops a code the common list calls other', () => {
+    const common: CommonCode[] = [{ ...SODIUM, type: 'other' }]
+    const found = [item('2951-2', SODIUM.display, null)]
+    expect(rankCandidates('sodium', found, common)).toEqual([])
+  })
+
   it('drops noise, or sorts it last when asked to keep it', () => {
     const found = [
       item('1-1', 'Deprecated Heart rate'),
@@ -283,6 +294,10 @@ describe('the acceptance table of CODES_SPEC.md 4.9', () => {
     expect(first(name, expected.length)).toEqual(expected)
   })
 
+  it('ranks recorded answers that carry no type', () => {
+    expect(recorded('HbA1c').every((entry) => entry.type === null)).toBe(true)
+  })
+
   it.each([
     ['CRP', '1988-5'],
     ['BMI', '39156-5'],
@@ -300,6 +315,30 @@ describe('the acceptance table of CODES_SPEC.md 4.9', () => {
 })
 
 describe('the data file', () => {
+  const types: CodeType[] = [
+    'quantitative',
+    'ordinal',
+    'nominal',
+    'other',
+    null,
+  ]
+  const typeOf = (code: string) =>
+    COMMON.find((entry) => entry.code === code)?.type
+
+  it('gives every entry a type and no data type', () => {
+    for (const entry of commonFile as Record<string, unknown>[]) {
+      expect(Object.hasOwn(entry, 'type')).toBe(true)
+      expect(Object.hasOwn(entry, 'datatype')).toBe(false)
+      expect(types).toContain(entry.type)
+    }
+  })
+
+  it('has the types of the LOINC scale', () => {
+    expect(typeOf('4548-4')).toBe('quantitative')
+    expect(typeOf('20454-5')).toBe('ordinal')
+    expect(typeOf('2756-5')).toBe('quantitative')
+  })
+
   it('has well-formed, unique entries', () => {
     expect(COMMON.length).toBeGreaterThan(2000)
     expect(COMMON.length).toBeLessThan(2600)

@@ -147,13 +147,13 @@ export function rankCandidates(
   const pool = new Map<string, CodeCandidate>()
   for (const item of found) {
     if (pool.has(item.code)) continue
-    const unit = byCode.get(item.code)?.unit
-    pool.set(
-      item.code,
-      item.units.length === 0 && unit != null
-        ? { ...item, units: [unit] }
-        : item,
-    )
+    const entry = byCode.get(item.code)
+    const unit = entry?.unit
+    pool.set(item.code, {
+      ...item,
+      type: entry?.type ?? item.type,
+      units: item.units.length === 0 && unit != null ? [unit] : item.units,
+    })
   }
   for (const item of matchCommon(terms, common)) {
     if (!pool.has(item.code)) pool.set(item.code, item)

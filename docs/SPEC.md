@@ -1,17 +1,17 @@
 # GraphCreator spec
 
-**Status:** spec agreed 2026-11-08; v1 implemented (waves 1–5, phases 1–9 done). The "Calm teal" redesign (5.7), agreed on 2026-11-08, is implemented (waves 6–8, phases 10–16 done). The light/dark toggle (wave 9, phase 17) is implemented. The top bar rework and double-click renaming (wave 10, phase 18) are implemented, as are the own theme store that replaced `next-themes` and Save opening the GraphCreator dialog (wave 11, phases 19–20). Undo/redo, image export and share links (wave 12, phases 21–23, agreed 2026-11-08; 4.10–4.12) are implemented. Causal analysis (4.13–4.14, 5.8; waves 13–15, phases 24–30) was agreed on 2026-11-09; it is implemented (waves 13–15, phases 24–30: contracts, the four analyses, canvas marking, the Analysis tab, integration and end-to-end tests). Import and export (dagitty details in 4.2, PDF, legend and dark theme in 4.11, the exchange formats in 4.15, the dialogs in 5.4; waves 16–18, phases 31–40) was agreed on 2026-11-09; waves 16–17 (phases 31–39: contracts, the six formats, dagitty details, the image scene with legend and theme, the PDF writer and the dialogs) are done, and so is wave 18 (phase 40: the real-tool reference and end-to-end tests); import and export is implemented. Lessons (the engine additions in 4.8 and 5.7.10, the Help menu and Lessons dialog in 5.7.11, the canvas pointer in 5.7.12, and the 14 lessons in [LESSONS.md](LESSONS.md); waves 19–21, phases 41–48) were agreed on 2026-11-09; they are implemented (waves 19–21, phases 41–48: the engine, the panel additions, the canvas pointer, the Help menu and Lessons dialog, the 13 lessons, and the end-to-end tests). Simulation details (4.16 and 5.9: level shares, functional form, edge sign and strength in the YAML file, read directly by synthetic-data tools, with the reader doc [FORMAT.md](FORMAT.md); waves 22–24, phases 49–56) were agreed on 2026-11-11 and are implemented (waves 22–24, phases 49–56: contracts, YAML, validation, the node and edge editors, canvas badges, image signs and FORMAT.md, and the end-to-end tests). Equal circles, the live name preview and the graph lock (4.17, 5.3, 5.7.6 and 5.10, for GitHub issues #3–#5; waves 25–27, phases 57–62) were agreed on 2026-11-13 and are implemented (waves 25–27, phases 57–62: the contracts, the canvas, the editors, the rail toggle, the images, and the end-to-end tests). Per-level edge signs on a categorical cause (4.16 and 5.9: every level of a cause carries its own sign, read against the average over its levels, with no reference level; waves 28–30, phases 63–66) were agreed on 2026-11-17 and are implemented (the model and the validator, the editor, the reader doc and the end-to-end tests). Display options (4.18 and 5.11: signs, sign colours, strength widths, form and type marks and dashed latent nodes, switched in a Display section of the Edit tab and shown on the canvas and in exported images; waves 31–33, phases 67–71) were agreed on 2026-11-17 and are implemented (waves 31–33, phases 67–71: contracts, the Display section and Export dialog, the canvas, the images, and the end-to-end tests). The "technical" restyle (5.7.3–5.7.4: Hanken Grotesk and JetBrains Mono, 2 px corners, uppercase mono labels, underline tabs; wave 34, phase 72) was agreed on 2026-12-18 and is implemented. The sidebar layout (5.1: a labelled sidebar in place of the top bar and tool rail, a header above the canvas, floating canvas controls and a side panel of cards, with draggable panel borders; wave 35, phases 73 and 74) was agreed on 2026-12-18 and is implemented. Sections 4.5–5.3 and 5.7 describe the app as it is now; 5.6 records the v1 look. This document is the brief for the implementation sessions: phases are grouped into waves (section 8); a wave can be built by parallel sub agents, one commit per phase. Medical codes (LOINC and other code books on nodes, UCUM units, lookup and checks through the US National Library of Medicine; waves 36–38, phases 80–88) were agreed on 2026-12-19 and are designed in [CODES_SPEC.md](CODES_SPEC.md); they are implemented. Deferred features are in [IDEAS.md](IDEAS.md). [research.md](research.md) is background reading only; where it disagrees with this spec, this spec wins.
+**Status:** spec agreed 2026-11-08; v1 implemented (waves 1–5, phases 1–9 done). The "Calm teal" redesign (5.7), agreed on 2026-11-08, is implemented (waves 6–8, phases 10–16 done). The light/dark toggle (wave 9, phase 17) is implemented. The top bar rework and double-click renaming (wave 10, phase 18) are implemented, as are the own theme store that replaced `next-themes` and Save opening the GraphCreator dialog (wave 11, phases 19–20). Undo/redo, image export and share links (wave 12, phases 21–23, agreed 2026-11-08; 4.10–4.12) are implemented. Causal analysis (4.13–4.14, 5.8; waves 13–15, phases 24–30) was agreed on 2026-11-09; it is implemented (waves 13–15, phases 24–30: contracts, the four analyses, canvas marking, the Analysis tab, integration and end-to-end tests). Import and export (dagitty details in 4.2, PDF, legend and dark theme in 4.11, the exchange formats in 4.15, the dialogs in 5.4; waves 16–18, phases 31–40) was agreed on 2026-11-09; waves 16–17 (phases 31–39: contracts, the six formats, dagitty details, the image scene with legend and theme, the PDF writer and the dialogs) are done, and so is wave 18 (phase 40: the real-tool reference and end-to-end tests); import and export is implemented. Lessons (the engine additions in 4.8 and 5.7.10, the Help menu and Lessons dialog in 5.7.11, the canvas pointer in 5.7.12, and the 14 lessons in [LESSONS.md](LESSONS.md); waves 19–21, phases 41–48) were agreed on 2026-11-09; they are implemented (waves 19–21, phases 41–48: the engine, the panel additions, the canvas pointer, the Help menu and Lessons dialog, the 13 lessons, and the end-to-end tests). Simulation details (4.16 and 5.9: level shares, functional form, edge sign and strength in the YAML file, read directly by synthetic-data tools, with the reader doc [FORMAT.md](FORMAT.md); waves 22–24, phases 49–56) were agreed on 2026-11-11 and are implemented (waves 22–24, phases 49–56: contracts, YAML, validation, the node and edge editors, canvas badges, image signs and FORMAT.md, and the end-to-end tests). Equal circles, the live name preview and the graph lock (4.17, 5.3, 5.7.6 and 5.10, for GitHub issues #3–#5; waves 25–27, phases 57–62) were agreed on 2026-11-13 and are implemented (waves 25–27, phases 57–62: the contracts, the canvas, the editors, the rail toggle, the images, and the end-to-end tests). Per-level edge signs on a nominal cause (4.16 and 5.9: every level of a cause carries its own sign, read against the average over its levels, with no reference level; waves 28–30, phases 63–66) were agreed on 2026-11-17 and are implemented (the model and the validator, the editor, the reader doc and the end-to-end tests). Display options (4.18 and 5.11: signs, sign colours, strength widths, form and type marks and dashed latent nodes, switched in a Display section of the Edit tab and shown on the canvas and in exported images; waves 31–33, phases 67–71) were agreed on 2026-11-17 and are implemented (waves 31–33, phases 67–71: contracts, the Display section and Export dialog, the canvas, the images, and the end-to-end tests). The "technical" restyle (5.7.3–5.7.4: Hanken Grotesk and JetBrains Mono, 2 px corners, uppercase mono labels, underline tabs; wave 34, phase 72) was agreed on 2026-12-18 and is implemented. The sidebar layout (5.1: a labelled sidebar in place of the top bar and tool rail, a header above the canvas, floating canvas controls and a side panel of cards, with draggable panel borders; wave 35, phases 73 and 74) was agreed on 2026-12-18 and is implemented. Sections 4.5–5.3 and 5.7 describe the app as it is now; 5.6 records the v1 look. This document is the brief for the implementation sessions: phases are grouped into waves (section 8); a wave can be built by parallel sub agents, one commit per phase. Medical codes (LOINC and other code books on nodes, UCUM units, lookup and checks through the US National Library of Medicine; waves 36–38, phases 80–88) were agreed on 2026-12-19 and are designed in [CODES_SPEC.md](CODES_SPEC.md); they are implemented. Deferred features are in [IDEAS.md](IDEAS.md). [research.md](research.md) is background reading only; where it disagrees with this spec, this spec wins.
 
 ## 1. Purpose
 
-Epidemiologists draw causal DAGs (directed acyclic graphs) to reason about confounding and to report their assumptions. DAGitty is the standard tool, but it treats a DAG as a picture: nodes carry roles and positions, nothing more. GraphCreator is its own browser-based DAG editor in which the DAG is a **documented model**. Every variable can carry a type (categorical, ordinal, continuous, discrete), ordered levels, a description and a unit, and every edge can carry evidence and a note. Its native format is a versioned YAML file. It is compatible with DAGitty through import and export of the dagitty text format, but it is not a DAGitty clone.
+Epidemiologists draw causal DAGs (directed acyclic graphs) to reason about confounding and to report their assumptions. DAGitty is the standard tool, but it treats a DAG as a picture: nodes carry roles and positions, nothing more. GraphCreator is its own browser-based DAG editor in which the DAG is a **documented model**. Every variable can carry a type (quantitative, ordinal, nominal; a quantitative one also a subtype, continuous or discrete), ordered levels, a description and a unit, and every edge can carry evidence and a note. Its native format is a versioned YAML file. It is compatible with DAGitty through import and export of the dagitty text format, but it is not a DAGitty clone.
 
 v1 delivers: drawing, typed variables and metadata, the YAML format, dagitty import/export and auto-layout. Causal analysis follows in waves 13–15 (4.13–4.14, 5.8). Simulation details that synthetic-data tools read from the YAML file follow in waves 22–24 (4.16, 5.9). Simulation-code export and everything else listed in [IDEAS.md](IDEAS.md) come later.
 
 Constraints that hold for the whole project:
 
 - **Licence: MIT.** No GPL code is bundled. In particular, DAGitty's `jslib` is not used; any algorithm is written here.
-- **No backend.** The app is static files. Graphs live in the browser (localStorage) and in files the user downloads and opens. A graph's structure, descriptions, notes and evidence never leave the browser. To find and check codes, the browser asks the US National Library of Medicine directly: it sends codes, units, typed search words and the names of nodes opened in the editor, and nothing else ([CODES_SPEC.md](CODES_SPEC.md)).
+- **No backend.** The app is static files. Graphs live in the browser (localStorage) and in files the user downloads and opens. A graph's structure, descriptions, notes and evidence never leave the browser. To find and check codes, the browser asks the US National Library of Medicine directly: it sends codes, units, typed search words and the names of nodes opened in the editor, and nothing else. To learn how a LOINC code is measured, when NLM does not say, it sends the code, and nothing else, to HL7's terminology server tx.fhir.org ([CODES_SPEC.md](CODES_SPEC.md)).
 - **Graph logic is pure TypeScript.** Everything under `src/model/` has no React, Zustand or DOM imports and is unit-tested with Vitest.
 
 ## 2. Overview
@@ -70,17 +70,23 @@ Stack: Vite 8, React 19, TypeScript (versions from the scaffold), `@xyflow/react
 
 ## 3. Data model
 
+The node types and the file format version were changed by [CODES_SPEC.md](CODES_SPEC.md) 3.8 (wave 42): the four types `categorical`, `ordinal`, `continuous` and `discrete` (key `var_type`, format `graphcreator/0.1`) became the three types `quantitative`, `ordinal` and `nominal` (key `type`) with an optional `subtype` (`continuous` or `discrete`) on quantitative nodes, in format `graphcreator/0.2`. This document describes the new types throughout; its decision table (section 7) keeps the old ones as history.
+
 ### 3.1 Constants (`src/model/schema.ts`)
 
 ```ts
-export const SCHEMA_ID = 'graphcreator/0.1'
-export const KNOWN_SCHEMAS = ['graphcreator/0.1'] as const
+export const SCHEMA_ID = 'graphcreator/0.2'
+export const KNOWN_SCHEMAS = ['graphcreator/0.1', 'graphcreator/0.2'] as const   // 0.1 is upgraded on open (4.1)
 export const ROLES = ['exposure', 'outcome', 'latent', 'adjusted', 'selected', 'other'] as const
-export const VAR_TYPES = ['categorical', 'ordinal', 'continuous', 'discrete'] as const
-export const LEVELED_TYPES = ['categorical', 'ordinal'] as const   // may have levels
-export const NUMERIC_TYPES = ['continuous', 'discrete'] as const   // may have a unit
+export const NODE_TYPES = ['quantitative', 'ordinal', 'nominal'] as const
+export const LEVELED_TYPES = ['ordinal', 'nominal'] as const   // may have levels
+export const SUBTYPES = ['continuous', 'discrete'] as const    // only on quantitative nodes
 export type Role = (typeof ROLES)[number]
-export type VarType = (typeof VAR_TYPES)[number]
+export type NodeType = (typeof NODE_TYPES)[number]
+export type Subtype = (typeof SUBTYPES)[number]
+export function isLeveledType(t: NodeType | undefined): boolean   // ordinal or nominal
+export function isQuantitative(t: NodeType | undefined): boolean  // may have a unit and a subtype
+export function fromVarType(value: unknown): { type: NodeType; subtype?: Subtype } | null   // a 0.1 var_type value, by the table of 4.1
 ```
 
 Phase 49 adds `SIGNS`, `STRENGTHS`, `FORMS`, their types and `EdgeSign` (4.16).
@@ -94,10 +100,11 @@ export interface GNode {
   id: string              // internal, e.g. 'n1'; created by newId()
   name: string            // any text; trimmed, non-empty, unique (case-sensitive)
   role: Role              // default 'other'
-  varType?: VarType       // undefined = untyped (allowed, warned)
-  levels?: string[]       // only when varType is categorical/ordinal; order is meaningful
+  type?: NodeType         // undefined = untyped (allowed, warned)
+  subtype?: Subtype       // only when type is quantitative
+  levels?: string[]       // only when type is ordinal/nominal; order is meaningful
   description?: string
-  unit?: string           // only when varType is continuous/discrete
+  unit?: string           // only when type is quantitative
   pos: { x: number; y: number }   // canvas px, top-left of the node box (React Flow convention)
 }
 export interface GEdge {
@@ -119,7 +126,7 @@ Rules:
 - **Names** are compared after `trim()` and are case-sensitive (`Age` and `age` are different nodes). Empty names are invalid.
 - **Edges** are directed only. A self-edge (`source === target`), a duplicate edge (same source and target) and any edge that closes a directed cycle are invalid.
 - **Roles:** exactly one per node. Any number of nodes may be exposure or outcome; no warning.
-- **Types** are optional. `levels` may exist only for categorical/ordinal; `unit` only for continuous/discrete.
+- **Types** are optional. `levels` may exist only for ordinal/nominal; `unit` and `subtype` only for quantitative.
 - Optional string fields are stored as `undefined`, never as `''` (editors convert an emptied field to `undefined`).
 - **Simulation details** (phase 49): `GNode.shares` and `form`, and `GEdge.sign` and `strength`, with their rules in 4.16.
 - **Graph lock** (phase 57): `Graph.locked?: boolean`, stored as `true` or absent, never `false`. A locked graph is read-only; the rules are in 4.17.
@@ -142,22 +149,23 @@ Every parser and every operation that can fail returns a `Result`. `nodeId` is s
 Saved as `<slug>.dag.yaml`, where `<slug>` is the graph name lower-cased with runs of characters outside `[a-z0-9]` replaced by `-` and leading/trailing `-` trimmed (empty → `graph`). Open accepts `.yaml` and `.yml`.
 
 ```yaml
-schema: graphcreator/0.1
+schema: graphcreator/0.2
 name: Smoking and birth weight
 nodes:
   - name: Maternal smoking
     role: exposure
-    var_type: categorical
+    type: nominal
     levels: [never, former, current]
     description: Self-reported during pregnancy
     pos: [0, 0]
   - name: Birth weight
     role: outcome
-    var_type: continuous
+    type: quantitative
+    subtype: continuous
     unit: g
     pos: [300, 0]
   - name: SES
-    var_type: ordinal
+    type: ordinal
     levels: [low, mid, high]
     pos: [150, -120]
   - name: Genetic factors
@@ -183,10 +191,11 @@ edges:
 | `nodes` | list | no (default `[]`) | |
 | `nodes[].name` | string | yes | Trimmed; non-empty; unique. |
 | `nodes[].role` | enum `ROLES` | no (default `other`) | Not written when `other`. |
-| `nodes[].var_type` | enum `VAR_TYPES` | no | Not written when untyped. |
-| `nodes[].levels` | list of strings | no | Only for categorical/ordinal, else error. Written in flow style. |
+| `nodes[].type` | enum `NODE_TYPES` | no | Not written when untyped. |
+| `nodes[].subtype` | enum `SUBTYPES` | no | Only for quantitative, else error. |
+| `nodes[].levels` | list of strings | no | Only for ordinal/nominal, else error. Written in flow style. |
 | `nodes[].description` | string | no | |
-| `nodes[].unit` | string | no | Only for continuous/discrete, else error. |
+| `nodes[].unit` | string | no | Only for quantitative, else error. |
 | `nodes[].pos` | `[x, y]` numbers | no | Written in flow style, rounded to integers. |
 | `edges` | list | no (default `[]`) | |
 | `edges[].from`, `edges[].to` | string | yes | Must name existing nodes (after trim). |
@@ -204,9 +213,9 @@ Phase 57 adds the top-level `locked` key: a boolean, written as `locked: true` a
 #### `parseYaml(text: string): Result<Graph>` (`src/model/yaml.ts`)
 
 1. Parse with `yaml`'s `parseDocument`. Syntax errors → issues with `line` (1-based); stop.
-2. Check `schema` (rules above); stop on failure.
-3. Validate with `GraphFileSchema.safeParse`. Map each Zod issue to an `Issue` whose `path` is the dotted path (`nodes.2.var_type`) and whose message names the node where possible (`Node "SES": var_type must be one of categorical, ordinal, continuous, discrete.`); stop on failure.
-4. Semantic checks, **all collected, not stopping at the first**: empty or duplicate names; `from`/`to` naming no node; self-edges; duplicate edges; `levels` on a non-leveled type or untyped node; `unit` on a categorical/ordinal or untyped node; a directed cycle (message lists the path, see 5.3).
+2. Upgrade a 0.1 file with `upgradeFile` (below), then check `schema` (rules above); stop on failure.
+3. Validate with `GraphFileSchema.safeParse`. Map each Zod issue to an `Issue` whose `path` is the dotted path (`nodes.2.type`) and whose message names the node where possible (`Node "SES": type must be one of quantitative, ordinal, nominal.`); stop on failure.
+4. Semantic checks, **all collected, not stopping at the first**: empty or duplicate names; `from`/`to` naming no node; self-edges; duplicate edges; `levels` on a non-leveled type or untyped node; `unit` or `subtype` on a node that is not quantitative; a directed cycle (message lists the path, see 5.3).
 5. If any errors: return `{ ok: false, errors }`; nothing is loaded.
 6. Build the `Graph` with fresh internal ids. If any node lacks `pos`, run `autoLayout` on the whole graph and add the warning `Some nodes had no position, so the graph was laid out automatically.`
 7. Add `validateGraph` warnings (4.4) and return.
@@ -217,9 +226,20 @@ Details fixed in phase 4:
 - Zod messages start with `Node "SES": ` (or `Node 2: ` when the name is unknown) or `Edge from "A" to "B": `; e.g. `Unknown field "nodse" at top level.`, `Node "SES": unknown field "colour".`, `Node 2: name is missing.`, `Node "A": item 2 of levels must be text.`, `pos must be a list of two numbers, like [0, 0].` Each has a dotted `path` and, when found, a `line`.
 - Empty or whitespace-only `description`, `unit`, `note` and graph `name` are read as absent (rule 3.2) before the levels/unit checks.
 
+Upgrade of 0.1 files (wave 42, [CODES_SPEC.md](CODES_SPEC.md) 3.8): `upgradeFile(data: unknown): unknown` (exported from `yaml.ts`) returns a map whose `schema` is `graphcreator/0.1` as a copy with `schema: graphcreator/0.2`, and in every node map that has `var_type` replaces that key, in its place, by `type` and `subtype` through `fromVarType`:
+
+| 0.1 `var_type` | 0.2 `type` | 0.2 `subtype` |
+|---|---|---|
+| `categorical` | `nominal` | |
+| `ordinal` | `ordinal` | |
+| `continuous` | `quantitative` | `continuous` |
+| `discrete` | `quantitative` | `discrete` |
+
+Any other value is left as `var_type`, so the file fails with the unknown-key error. A 0.1 file with a `type` or `subtype` key fails the same way (`Node "A": unknown field "type".`), and so does a 0.2 file with `var_type`. There is no warning or notice; `toYaml` writes 0.2, so saving finishes the upgrade. Autosave and share links are YAML read by `parseYaml`, so they upgrade the same way.
+
 #### `toYaml(graph: Graph): string`
 
-Writes keys in the order of the table (`schema`, `name`, `nodes`, `edges`; node keys `name, role, var_type, levels, description, unit, pos`; edge keys `from, to, evidence, note`), omits undefined, default and empty fields as stated, uses flow style for `levels`, `pos` and `evidence`, and ends with a newline. For a canonical file, `toYaml(parseYaml(text).value) === text`. Evidence items are always double-quoted (as in the example); `levels` use plain style. `nodes:` and `edges:` are always written (`[]` when empty); `levels` are written whenever defined. Edges with missing endpoints are skipped, `-0` is written as `0`, long lines are not folded. Fixtures in `src/model/__fixtures__` are excluded from Prettier (`.prettierignore`), which would otherwise rewrite their quoting.
+Writes keys in the order of the table (`schema`, `name`, `nodes`, `edges`; node keys `name, role, type, subtype, levels, description, unit, pos`; edge keys `from, to, evidence, note`), omits undefined, default and empty fields as stated, uses flow style for `levels`, `pos` and `evidence`, and ends with a newline. For a canonical file, `toYaml(parseYaml(text).value) === text`. Evidence items are always double-quoted (as in the example); `levels` use plain style. `nodes:` and `edges:` are always written (`[]` when empty); `levels` are written whenever defined. Edges with missing endpoints are skipped, `-0` is written as `0`, long lines are not folded. Fixtures in `src/model/__fixtures__` are excluded from Prettier (`.prettierignore`), which would otherwise rewrite their quoting.
 
 ### 4.2 dagitty text format (exchange format)
 
@@ -295,9 +315,9 @@ dagitty allows any `key=value` attribute on nodes and edges, and dagitty-R (0.3.
 
 ```
 dag {
-Maternal_smoking [exposure,label="Maternal smoking",pos="0.000,0.000",gc.var_type="categorical",gc.levels="never;former;current",gc.description="Self-reported during pregnancy"]
-Birth_weight [outcome,label="Birth weight",pos="3.000,0.000",gc.var_type="continuous",gc.unit="g"]
-SES [pos="1.500,-1.200",gc.var_type="ordinal",gc.levels="low;mid;high"]
+Maternal_smoking [exposure,label="Maternal smoking",pos="0.000,0.000",gc.type="nominal",gc.levels="never;former;current",gc.description="Self-reported during pregnancy"]
+Birth_weight [outcome,label="Birth weight",pos="3.000,0.000",gc.type="quantitative",gc.subtype="continuous",gc.unit="g"]
+SES [pos="1.500,-1.200",gc.type="ordinal",gc.levels="low;mid;high"]
 Genetic_factors [latent,label="Genetic factors",pos="1.500,1.200"]
 SES -> Maternal_smoking [gc.evidence="PMID:123;doi:10.1000/xyz",gc.note="Well established"]
 Maternal_smoking -> Birth_weight
@@ -306,17 +326,17 @@ Genetic_factors -> Birth_weight
 }
 ```
 
-- **Node attributes**, after role, `label` and `pos`, in this order and only when set: `gc.var_type`, `gc.levels`, `gc.description`, `gc.unit`. **Edge attributes**, in `[…]` after the edge, only when set: `gc.evidence`, `gc.note`. An edge without either has no `[…]`.
+- **Node attributes**, after role, `label` and `pos`, in this order and only when set: `gc.type`, `gc.subtype`, `gc.levels`, `gc.description`, `gc.unit`. **Edge attributes**, in `[…]` after the edge, only when set: `gc.evidence`, `gc.note`. An edge without either has no `[…]`.
 - **Lists** (`levels`, `evidence`) are one string with the items separated by `;`. Inside an item, `\` is written `\\` and `;` is written `\;` (`encodeList`, 4.15). The result is then escaped as any dagitty string (`\` → `\\`, `"` → `\"`). An empty list is not written.
-- **Reading:** `parseDagitty` always reads the six `gc.*` keys, with or without the option, and gives no warning for them. `gc.var_type` must be one of `VAR_TYPES` (else the error `Line N: gc.var_type must be one of categorical, ordinal, continuous, discrete.`); `levels` and `unit` follow the rules of 3.2, checked by `validateGraph` as for YAML. An empty `gc.*` value counts as absent. Any other `gc.*` key gets the usual ignored-attribute warning. `gc.evidence` and `gc.note` on an edge written as a chain or group (`a -> b -> c [gc.note="x"]`) apply to every edge of the statement.
+- **Reading:** `parseDagitty` always reads the seven `gc.*` keys, with or without the option, and gives no warning for them. `gc.type` must be one of `NODE_TYPES` (else the error `Line N: gc.type must be one of quantitative, ordinal, nominal.`) and `gc.subtype` one of `SUBTYPES` (else `Line N: gc.subtype must be one of continuous, discrete.`). The old key `gc.var_type` of files exported before wave 42 is read too, through `fromVarType` (4.1); a value it does not know gives the `gc.type` error, and `gc.type` wins when both are present. `levels` and `unit` follow the rules of 3.2, checked by `validateGraph` as for YAML. An empty `gc.*` value counts as absent. Any other `gc.*` key gets the usual ignored-attribute warning. `gc.evidence` and `gc.note` on an edge written as a chain or group (`a -> b -> c [gc.note="x"]`) apply to every edge of the statement.
 - The plain `toDagitty` example above stays the default output (phase 39 adds the checkbox, 5.4).
 
 Details fixed in phase 32:
-- An invalid `gc.var_type` is a syntax-level error: it stops at the first one, like an invalid `pos`, and carries `line`.
-- A detail key without a value (`[gc.var_type]`), an empty value and a list that decodes to no items all count as absent. An empty value never clears a value set earlier.
+- An invalid `gc.type`, `gc.subtype` or `gc.var_type` is a syntax-level error: it stops at the first one, like an invalid `pos`, and carries `line`.
+- A detail key without a value (`[gc.type]`), an empty value and a list that decodes to no items all count as absent. An empty value never clears a value set earlier.
 - Repeated vertex statements and merged duplicate edges merge their `gc.*` attributes; a later non-empty value wins.
 - Node detail keys on an edge, and edge detail keys on a node, get the usual ignored-attribute warning.
-- Unquoted values (`gc.var_type=continuous`) are accepted. A description or note containing a newline is written inside its quoted string, which the parser accepts across lines.
+- Unquoted values (`gc.type=quantitative`) are accepted. A description or note containing a newline is written inside its quoted string, which the parser accepts across lines.
 
 #### `detectFormat(text, fileName?)` and `parseGraphText(text, fileName?)` (`src/model/fileFormat.ts`, phase 18)
 
@@ -347,7 +367,7 @@ export function findPath(graph: Graph, from: string, to: string): string[] | nul
 ```
 
 - `renameNode` trims; errors `A node needs a name.` and `There is already a node called "Age".` Renaming to the same name is ok. Edges reference ids, so they follow automatically.
-- `updateNode` clears fields not allowed for the node's resulting type: continuous/discrete or untyped drops `levels`; categorical/ordinal or untyped drops `unit`. Pass `varType: undefined` to make a node untyped. Empty or whitespace-only `description` and `unit` become `undefined`; `updateEdge` does the same for `note`.
+- `updateNode` clears fields not allowed for the node's resulting type: quantitative or untyped drops `levels`; ordinal, nominal or untyped drops `unit` and `subtype`. Pass `type: undefined` to make a node untyped. Empty or whitespace-only `description` and `unit` become `undefined`; `updateEdge` does the same for `note`.
 - `addNode` trims a given name; a missing or blank name gets `defaultNodeName`. It does not check uniqueness (callers pass fresh names).
 - `canAddEdge` throws an `Error` on unknown node ids (a programming error, not a user error).
 - `canAddEdge(s, t)` messages: self `A node cannot point to itself.`; duplicate `This edge already exists.`; cycle when `findPath(t, s)` exists: `A → B → C → A would form a cycle.` (names of s, then the path from t back to s, then s again).
@@ -361,15 +381,16 @@ export function validateGraph(graph: Graph): { errors: Issue[]; warnings: Issue[
 - Errors: everything listed in `parseYaml` step 4, applied to an in-memory graph (used by tests and by autosave loading). All are collected, in this order:
   - `A node has no name.` (per empty name)
   - `Node name "Age" is used more than once.` (once per duplicated name)
-  - `Node "SES" has levels, but only categorical and ordinal variables can have levels.`
-  - `Node "SES" has a unit, but only continuous and discrete variables can have a unit.`
+  - `Node "SES" has levels, but only ordinal and nominal variables can have levels.`
+  - `Node "SES" has a unit, but only quantitative variables can have a unit.`
+  - `Node "SES" has a subtype, but only quantitative variables can have a subtype.` (wave 42)
   - `Node "A" points to itself.` (per self-edge)
   - `The edge from "A" to "B" appears more than once.` (per repeat)
   - `An edge refers to a node that does not exist.` (once, for any dangling in-memory edge; `parseYaml` reports missing names more specifically)
   - `The graph has a cycle: A → B → C → A.` (one cycle, ignoring self-edges)
 - Warnings (non-blocking, shown in the UI):
   - `Node "SES" has no variable type.` (one per untyped node)
-  - `Node "SES" is categorical but has fewer than two levels.` (categorical/ordinal with 0–1 levels; says `ordinal` for ordinal nodes)
+  - `Node "SES" is nominal but has fewer than two levels.` (ordinal/nominal with 0–1 levels; says `ordinal` for ordinal nodes)
   - `Node "SES" has duplicate levels ("low").` (all duplicated levels, comma-separated)
 - Phase 51 adds the simulation-detail errors and warnings of 4.16 "Validation".
 
@@ -832,7 +853,8 @@ Six more text formats, so a graph can go to the tools epidemiologists and data s
 export interface ExchangeNode {
   key: string                       // the format's own node id (GML id, DOT id, JSON id), as text
   name: string                      // name ?? label ?? key, trimmed
-  role?: unknown; varType?: unknown; levels?: unknown; description?: unknown; unit?: unknown
+  role?: unknown; type?: unknown; subtype?: unknown; levels?: unknown; description?: unknown; unit?: unknown
+  varType?: unknown                 // the old key (var_type, gc_var_type) of files exported before wave 42
   centre?: { x: number; y: number } // canvas px, y down, the centre of the circle
   line?: number
 }
@@ -849,7 +871,7 @@ export function ignoredAttribute(format: string, key: string, line?: number): Is
 
 `buildGraph` turns the parsed nodes and edges into a `Graph`, so the three parsers share one set of checks and messages:
 
-1. **Field types.** A node's `role` must be one of `ROLES` (`Node "SES": role must be one of exposure, outcome, latent, adjusted, selected, other.`). `var_type` must be one of `VAR_TYPES` (`Node "SES": var_type must be one of categorical, ordinal, continuous, discrete.`). `levels` and `evidence` must be lists of text, or one text, which counts as a one-item list (`Node "SES": levels must be a list of text.`). `description`, `unit` and `note` must be text. Numbers are accepted where text is expected and turned into text. Empty or whitespace-only text counts as absent (3.2).
+1. **Field types.** A node's `role` must be one of `ROLES` (`Node "SES": role must be one of exposure, outcome, latent, adjusted, selected, other.`). `type` must be one of `NODE_TYPES` (`Node "SES": type must be one of quantitative, ordinal, nominal.`) and `subtype` one of `SUBTYPES` (`Node "SES": subtype must be one of continuous, discrete.`). Without `type`, the old `varType` is read through `fromVarType` (4.1), and a value it does not know gives the `type` message; with both, `type` wins. A `subtype` given in the file wins over the one `fromVarType` gives. `levels` and `evidence` must be lists of text, or one text, which counts as a one-item list (`Node "SES": levels must be a list of text.`). `description`, `unit` and `note` must be text. Numbers are accepted where text is expected and turned into text. Empty or whitespace-only text counts as absent (3.2).
 2. **Edges.** An edge must name existing node keys: `The edge from "A" to "B" refers to "B", but there is no node with that id.`, with `line` when known. A duplicate edge is merged silently, keeping the first edge's evidence and note (dagitty does the same).
 3. **Graph.** Nodes and edges get fresh internal ids, in file order. A node's `pos` is `centre − NODE_DIAMETER_PX / 2` (the top-left of its square, 3.2; `nodeDiameter(name)` until phase 57). If any node lacks `centre`, `autoLayout` runs on the whole graph and adds the YAML warning `Some nodes had no position, so the graph was laid out automatically.`
 4. **Checks.** `validateGraph` (4.4) supplies the errors: empty and duplicate names, `levels` or `unit` on the wrong type, self-edges and cycles. If there are any, the result is `{ ok: false, errors }` with every problem from steps 1–4, and nothing is loaded. Otherwise the warnings are the parser's own, then `validateGraph`'s.
@@ -914,7 +936,7 @@ graph [
     label "Maternal_smoking"
     name "Maternal smoking"
     role "exposure"
-    var_type "categorical"
+    type "nominal"
     levels "never"
     levels "former"
     levels "current"
@@ -928,7 +950,7 @@ graph [
     id 2
     label "SES"
     name "SES"
-    var_type "ordinal"
+    type "ordinal"
     levels "low"
     levels "mid"
     levels "high"
@@ -950,7 +972,7 @@ graph [
 - **Writing.**
   - `directed 1` comes first, then `name` when the graph has one.
   - One `node [ … ]` per node, in graph order. `id` is the 0-based index. `label` is the safe id: networkx's `parse_gml`, which DoWhy uses, names nodes by `label`. `name` is the full name and is always written.
-  - Then `role` (not written when `other`), `var_type`, one `levels` line per level, `description` and `unit`, each only when set.
+  - Then `role` (not written when `other`), `type`, `subtype`, one `levels` line per level, `description` and `unit`, each only when set.
   - Then `graphics [ x y ]` with the circle's centre in canvas pixels, y down (as yEd and Gephi read it).
   - One `edge [ … ]` per edge with `source` and `target` (node ids), one `evidence` line per item, and `note`.
   - Two-space indentation.
@@ -961,7 +983,7 @@ graph [
   - `directed` must be `1`. Otherwise: `This GML graph is not directed. GraphCreator reads directed graphs (directed 1) only.`
   - `multigraph 1` gives `GML multigraphs are not supported.`
   - The graph's `name`, or else its `label`, becomes the graph name.
-  - Nodes: `id` is required and its text is the node key. The name is `name`, else `label`, else the id. The other keys are as written above, and repeated keys form a list. The centre comes from `graphics`' `x` and `y`. Other keys inside `graphics` are ignored silently.
+  - Nodes: `id` is required and its text is the node key. The name is `name`, else `label`, else the id. The other keys are as written above, and repeated keys form a list. The old key `var_type` of files exported before wave 42 is read too (`buildGraph` step 1). The centre comes from `graphics`' `x` and `y`. Other keys inside `graphics` are ignored silently.
   - Edges: `source`, `target`, `evidence`, `note`. `id`, `label` and `graphics` are ignored silently.
   - Character references (`&#34;`, `&#x22;`, `&quot;`, `&amp;`, `&lt;`, `&gt;`, `&apos;`) are decoded.
   - Any other key gives `ignoredAttribute('GML', key, line)`, once per key.
@@ -987,9 +1009,9 @@ export function parseDot(text: string): Result<Graph>
 digraph "Smoking and birth weight" {
   node [shape=circle, style=filled, fontname="Helvetica"]
   edge [color="#64748b"]
-  Maternal_smoking [label="Maternal smoking", gc_role="exposure", gc_var_type="categorical", gc_levels="never;former;current", gc_description="Self-reported during pregnancy", pos="36,-36!", fillcolor="#e3f1e8", color="#4a946a", fontcolor="#24563a"]
-  Birth_weight [label="Birth weight", gc_role="outcome", gc_var_type="continuous", gc_unit="g", pos="261,-36!", fillcolor="#e2eaf8", color="#5b83cf", fontcolor="#23407a"]
-  SES [gc_var_type="ordinal", gc_levels="low;mid;high", pos="148.5,54!", fillcolor="#ffffff", color="#7d8a9c", fontcolor="#0f172a"]
+  Maternal_smoking [label="Maternal smoking", gc_role="exposure", gc_type="nominal", gc_levels="never;former;current", gc_description="Self-reported during pregnancy", pos="36,-36!", fillcolor="#e3f1e8", color="#4a946a", fontcolor="#24563a"]
+  Birth_weight [label="Birth weight", gc_role="outcome", gc_type="quantitative", gc_subtype="continuous", gc_unit="g", pos="261,-36!", fillcolor="#e2eaf8", color="#5b83cf", fontcolor="#23407a"]
+  SES [gc_type="ordinal", gc_levels="low;mid;high", pos="148.5,54!", fillcolor="#ffffff", color="#7d8a9c", fontcolor="#0f172a"]
   Genetic_factors [label="Genetic factors", gc_role="latent", pos="148.5,-126!", fillcolor="#f3f4f6", color="#80868f", fontcolor="#374151"]
   SES -> Maternal_smoking [gc_evidence="PMID:123;doi:10.1000/xyz", gc_note="Well established"]
   Maternal_smoking -> Birth_weight
@@ -1001,7 +1023,7 @@ digraph "Smoking and birth weight" {
 - **Writing.**
   - The header is `digraph "<name>" {`, or `digraph {` without a name.
   - Then the `node` and `edge` default lines shown above. The edge colour is `EXPORT_PALETTES.light.edge`.
-  - One node line per node, in graph order: the safe id, then in this order `label` (only when the name differs from the id), `gc_role` (not written when `other`), `gc_var_type`, `gc_levels` (`encodeList`), `gc_description`, `gc_unit`, `pos`, and the role's `fillcolor`, `color` and `fontcolor` from `EXPORT_PALETTES.light`.
+  - One node line per node, in graph order: the safe id, then in this order `label` (only when the name differs from the id), `gc_role` (not written when `other`), `gc_type`, `gc_subtype`, `gc_levels` (`encodeList`), `gc_description`, `gc_unit`, `pos`, and the role's `fillcolor`, `color` and `fontcolor` from `EXPORT_PALETTES.light`.
   - `pos` is the circle's centre in points with y up, as Graphviz uses it: `x × 0.75, −y × 0.75`, with `!` so `neato -n` keeps it.
   - One edge line per edge, with `[gc_evidence=…, gc_note=…]` only when set.
   - The attribute names use `_` rather than dagitty's `.`, because a DOT name with a dot would need quotes.
@@ -1015,7 +1037,7 @@ digraph "Smoking and birth weight" {
   - Comments: `//`, `/* */`, and lines starting with `#`.
   - HTML strings (`<…>`) and ports (`a:n`) are errors: `Line N: HTML labels (<…>) are not supported.` and `Line N: ports (a:n) are not supported.`
   - A node is created when its id first appears. The name is `label`, else the id; a `label` of `\N` means the id.
-  - The `gc_*` keys are read as metadata, with `gc_levels` and `gc_evidence` passed through `decodeList`.
+  - The `gc_*` keys are read as metadata, with `gc_levels` and `gc_evidence` passed through `decodeList`. The old key `gc_var_type` of files exported before wave 42 is read too (`buildGraph` step 1).
   - `pos="x,y"` or `"x,y!"` gives the centre `(x / 0.75, −y / 0.75)`.
   - These styling keys are ignored silently: `shape`, `style`, `color`, `fillcolor`, `fontcolor`, `fontname`, `fontsize`, `width`, `height`, `fixedsize`, `penwidth`, `arrowhead`, `arrowsize`, `xlabel`, and `pos` on edges.
   - Any other key gives `ignoredAttribute('DOT', key, line)`.
@@ -1047,7 +1069,7 @@ export function parseNetworkx(text: string): Result<Graph>
       "id": "Maternal_smoking",
       "name": "Maternal smoking",
       "role": "exposure",
-      "var_type": "categorical",
+      "type": "nominal",
       "levels": ["never", "former", "current"],
       "description": "Self-reported during pregnancy",
       "pos": [48, 48]
@@ -1067,7 +1089,7 @@ export function parseNetworkx(text: string): Result<Graph>
 - **Writing.**
   - The node-link format of networkx's `node_link_data`.
   - `edges` is used as the key, which is networkx 3.7's default. Python reads it with `nx.node_link_graph(data, edges="edges")`, which works from networkx 3.4.
-  - Node keys, in this order: `id` (the safe id), `name` (always), `role` (not written when `other`), `var_type`, `levels`, `description`, `unit`, `pos`. `pos` is the circle's centre in canvas pixels, y down. Edge keys: `source`, `target`, `evidence` (only when not empty), `note`.
+  - Node keys, in this order: `id` (the safe id), `name` (always), `role` (not written when `other`), `type`, `subtype`, `levels`, `description`, `unit`, `pos`. `pos` is the circle's centre in canvas pixels, y down. Edge keys: `source`, `target`, `evidence` (only when not empty), `note`.
   - `graph` is `{}` without a name.
   - Written with `JSON.stringify(data, null, 2)` and a newline. Short arrays of strings and numbers (`levels`, `evidence`, `pos`) are put back on one line, as above. This is a post-processing step that joins an array whose items are all strings or numbers.
 - **Reading.**
@@ -1076,7 +1098,7 @@ export function parseNetworkx(text: string): Result<Graph>
   - `"multigraph": true` gives `networkx multigraphs are not supported.`
   - Edges are read from `edges`, or else `links` (the key before networkx 3.4). Neither present means no edges.
   - `graph.name` becomes the graph name.
-  - Nodes: `id` (a string or number, used as text) is required. The name is `name`, else `label`, else the id. The metadata keys are as written above. `pos` must be two numbers.
+  - Nodes: `id` (a string or number, used as text) is required. The name is `name`, else `label`, else the id. The metadata keys are as written above; the old key `var_type` of files exported before wave 42 is read too (`buildGraph` step 1). `pos` must be two numbers.
   - Other keys on nodes, on edges or in `graph` give `ignoredAttribute('networkx', key)`, once per key.
 - **Round trip:** as for GML.
 
@@ -1173,7 +1195,7 @@ Optional facts that let a simulator generate synthetic data from a GraphCreator 
 
 GraphCreator defines this representation, and simulators read the `.dag.yaml` file directly. A synthetic-data project that turns DAGs into tabular data sets is the first reader. [FORMAT.md](FORMAT.md) (phase 55) describes the format for such readers.
 
-Every field is optional. A graph without them behaves as before, and its file is byte-identical to before. `schema` stays `graphcreator/0.1`, and the fields are added to it. Proper versioning waits until this first version is final (section 10). Only the YAML file carries the fields; share links and autosave get them for free, because both use `toYaml`. The exchange formats (4.2 details, 4.15) leave them out, and their notes say so (5.9 "Dialog notes").
+Every field is optional. A graph without them behaves as before, and its file is byte-identical to before. `schema` stayed `graphcreator/0.1`, and the fields were added to it; the version moved to `graphcreator/0.2` only with the node types of [CODES_SPEC.md](CODES_SPEC.md) 3.8. Only the YAML file carries the fields; share links and autosave get them for free, because both use `toYaml`. The exchange formats (4.2 details, 4.15) leave them out, and their notes say so (5.9 "Dialog notes").
 
 #### Constants and types (`src/model/schema.ts`, `src/model/graph.ts`)
 
@@ -1197,12 +1219,12 @@ strength?: Strength
 
 **Levels in signs.** The two ends of an edge use different thresholds, because they ask different questions:
 
-- A node is *nominal* when its `varType` is `categorical` and it has three or more levels. An ordinal node is never nominal: its levels are ordered, so one sign has a meaning. The **effect** side and the `none` rule use this. An effect's levels are alternatives whose chances add up to 1, so a binary effect needs only one sign: if "yes" becomes more likely, "no" becomes less likely.
-- A node *has levels for signs* when its `varType` is `categorical` and it has two or more levels (`hasClasses`). The **cause** side uses this. A cause's levels are not alternatives in one sum, so every level, the first included, has its own answer to "does being in this level raise or lower the effect?" — a two-level cause as much as a three-level one.
+- A node is *nominal with more than two levels* (`isNominal`) when its `type` is `nominal` and it has three or more levels. An ordinal node never is: its levels are ordered, so one sign has a meaning. The **effect** side and the `none` rule use this; below, "nominal" in the sign shapes means this. An effect's levels are alternatives whose chances add up to 1, so a binary effect needs only one sign: if "yes" becomes more likely, "no" becomes less likely.
+- A node *has levels for signs* when its `type` is `nominal` and it has two or more levels (`hasClasses`). The **cause** side uses this. A cause's levels are not alternatives in one sum, so every level, the first included, has its own answer to "does being in this level raise or lower the effect?" — a two-level cause as much as a three-level one.
 
 #### Meaning
 
-- **Shares** are the proportions of a categorical or ordinal variable's levels in the population, in level order: `levels: [no, yes]` with `shares: [0.88, 0.12]` means 12 % "yes". On a node with causes, they are the overall proportions the simulator should aim for (by choosing intercepts or thresholds), for example "SSI occurs in 8 %". Shares should add up to 1. When they do not, GraphCreator warns, and readers treat them as weights and normalise.
+- **Shares** are the proportions of an ordinal or nominal variable's levels in the population, in level order: `levels: [no, yes]` with `shares: [0.88, 0.12]` means 12 % "yes". On a node with causes, they are the overall proportions the simulator should aim for (by choosing intercepts or thresholds), for example "SSI occurs in 8 %". Shares should add up to 1. When they do not, GraphCreator warns, and readers treat them as weights and normalise.
 - **Form** says how a node's causes combine:
   - `linear`: effects add up in straight lines.
   - `smooth`: effects curve. They can grow, level off or bend. A neural-network mechanism fits here.
@@ -1221,8 +1243,8 @@ strength?: Strength
 
 ```ts
 export type SignShape = 'single' | 'child-levels' | 'parent-levels' | 'none'
-export function isNominal(node: GNode): boolean                      // categorical with three or more levels
-export function hasClasses(node: GNode): boolean                     // categorical with two or more levels
+export function isNominal(node: GNode): boolean                      // type nominal with three or more levels
+export function hasClasses(node: GNode): boolean                     // type nominal with two or more levels
 export function signShape(graph: Graph, edge: GEdge): SignShape     // missing endpoints count as neither
 /** The node whose levels key a sign map: the child for 'child-levels', the parent for 'parent-levels', else undefined. */
 export function signLevelsNode(graph: Graph, edge: GEdge): GNode | undefined
@@ -1233,7 +1255,7 @@ export function signBadge(sign: EdgeSign | undefined): 'positive' | 'negative' |
 export function equalShares(n: number): number[]                     // n >= 1; each 1/n rounded to 4 decimals, the last takes the remainder
 export function sharesTotal(shares: number[]): number
 export function setLevels(graph: Graph, nodeId: string, levels: string[], origin: (number | null)[]): Graph
-export function hasSimulationDetails(item: GNode | GEdge): boolean   // shares, form, sign or strength set
+export function hasSimulationDetails(item: GNode | GEdge): boolean   // subtype (wave 42), shares, form, sign or strength set
 ```
 
 - `signBadge`: a word gives itself. A map whose values are all the same gives that value, and a map with both values gives `'mixed'`. `undefined` and an empty map give `undefined`. A `parent-levels` map usually holds both values, so such an edge usually badges as `±`.
@@ -1251,23 +1273,23 @@ export function hasSimulationDetails(item: GNode | GEdge): boolean   // shares, 
 #### File (4.1 additions, phase 50)
 
 ```yaml
-schema: graphcreator/0.1
+schema: graphcreator/0.2
 name: Surgical site infection
 nodes:
   - name: Diabetes
-    var_type: categorical
+    type: nominal
     levels: ["no", "yes"]
     shares: [0.88, 0.12]
     pos: [0, 0]
   - name: Wound class
-    var_type: categorical
+    type: nominal
     levels: [clean, clean-contaminated, contaminated]
     shares: [0.6, 0.3, 0.1]
     form: threshold
     pos: [0, 160]
   - name: SSI
     role: outcome
-    var_type: categorical
+    type: nominal
     levels: ["no", "yes"]
     shares: [0.92, 0.08]
     form: linear
@@ -1294,7 +1316,7 @@ edges:
 | `edges[].sign` | `positive` or `negative`, or a map from level names to `positive`/`negative` | no | A map is written in flow style, with its keys in the level order of `signLevelsNode` and any other keys after them in their original order. An empty map `{}` is read as absent. A word on a `parent-levels` edge is only written when it was read that way; the editors write maps. |
 | `edges[].strength` | enum `STRENGTHS` | no | |
 
-- **Key order** when writing: node `name, role, var_type, levels, shares, description, unit, form, pos`; edge `from, to, sign, strength, evidence, note`.
+- **Key order** when writing: node `name, role, type, subtype, levels, shares, description, codes, unit, unit_label, form, pos` (`codes` and `unit_label`: [CODES_SPEC.md](CODES_SPEC.md) 3.1); edge `from, to, sign, strength, evidence, note`.
 - **Numbers** in `shares` are written as JavaScript writes them (`0.12`, `1`), never as `-0`.
 - **Zod** (`GraphFileSchema`): `shares: z.array(z.number())`, `form: z.enum(FORMS)`, `sign: z.union([z.enum(SIGNS), z.record(z.string(), z.enum(SIGNS))])`, `strength: z.enum(STRENGTHS)`, all optional. Messages follow 4.1:
   - `Node "SES": shares must be a list of numbers.`
@@ -1308,16 +1330,16 @@ edges:
 `validateGraph` adds these issues. `parseYaml` reports the errors as it reports other semantic errors (step 4) and the warnings with the others (step 7).
 
 Errors, after the unit error and in node order. The editors never produce them, so they come only from files:
-- `Node "SES" has shares, but only categorical and ordinal variables with levels can have shares.`
+- `Node "SES" has shares, but only ordinal and nominal variables with levels can have shares.`
 - `Node "SES" has 2 shares for 3 levels.`
 - `Node "SES" has a negative share.` (also for a share that is not a finite number).
 
 Warnings, after the existing ones: node warnings in node order, then edge warnings in edge order. Node warnings carry `nodeId` and edge warnings carry `edgeId` (3.3 addition below).
 - Shares that do not add up to 1 within 0.001: `The shares of "SES" add up to 90%, not 100%.` The percentage is rounded to one decimal, without trailing zeros (`99.5%`, `90%`).
 - `Node "SES" has a functional form but no causes.`
-- A sign on a `none` edge (a word or a map): `The edge from "A" to "B" has a sign, but "A" and "B" are both categorical with more than two levels, so a sign has no clear meaning.`
-- A word where `signLevelMap` gives `undefined`, that is on a `child-levels` edge or on a `parent-levels` edge whose parent has three or more levels: `The edge from "A" to "B" has one sign, but "B" is categorical with more than two levels. Give a sign per level instead.` (the name is that of the node whose levels key the map). A word on a `parent-levels` edge whose parent has exactly two levels is the shorthand above and gives no warning.
-- A map on a `single` edge: `The edge from "A" to "B" has a sign per level, but neither "A" nor "B" is categorical with more than two levels. Give one sign instead.`
+- A sign on a `none` edge (a word or a map): `The edge from "A" to "B" has a sign, but "A" and "B" are both nominal with more than two levels, so a sign has no clear meaning.`
+- A word where `signLevelMap` gives `undefined`, that is on a `child-levels` edge or on a `parent-levels` edge whose parent has three or more levels: `The edge from "A" to "B" has one sign, but "B" is nominal with more than two levels. Give a sign per level instead.` (the name is that of the node whose levels key the map). A word on a `parent-levels` edge whose parent has exactly two levels is the shorthand above and gives no warning.
+- A map on a `single` edge: `The edge from "A" to "B" has a sign per level, but neither "A" nor "B" is nominal with more than two levels. Give one sign instead.`
 - A map key that is not a level of the nominal end: `The edge from "A" to "B" has a sign for level "X", but "B" has no such level.` (one warning per key).
 - A `child-levels` map that covers every child level with the same sign: `The edge from "A" to "B" makes every level of "B" more likely, but their chances add up to 100%, so at least one must become less likely.` For `negative`, the warning reads `less likely` … `more likely`. There is deliberately **no** matching warning for a `parent-levels` map whose levels all share a sign: a cause's levels are not one sum, and the graph may describe a sample that is not representative.
 
@@ -1373,7 +1395,7 @@ The contract is in 5.7.6.
 - `GraphFileSchema` gains the optional top-level key `locked: boolean`.
 - `parseYaml` reads `locked: true` as `Graph.locked = true`, and `locked: false` as absent.
 - `toYaml` writes `locked: true` after `name` when the graph is locked, and nothing otherwise. A graph that is not locked therefore saves byte-identically to before, and every existing fixture still round-trips.
-- The schema stays `graphcreator/0.1`, as for the simulation fields.
+- The schema version does not change for the lock, as for the simulation fields (it was `graphcreator/0.1` then; it is `graphcreator/0.2` since [CODES_SPEC.md](CODES_SPEC.md) 3.8).
 - The lock lives only in the GraphCreator file. Autosave and share links carry it, because they use `toYaml` and `parseYaml`. The exchange formats (dagitty, GML, DOT, networkx JSON, bnlearn, Tetrad, Mermaid) neither write nor read it, so a graph opened from one of them starts unlocked.
 - FORMAT.md documents the key as an editor setting that readers can ignore.
 
@@ -1428,7 +1450,7 @@ What each option shows (on the canvas and in images):
 | Sign colors | Every edge's line and arrowhead in its **tone**: green for a positive sign, red for a negative one, the foreground colour (black in light, near-white in dark) for a mixed sign or none. With Signs on as well, the badge's border and glyph take the tone too. |
 | Strength | The line width by strength: small 1.5 px (the default width), medium 3 px, large 4.5 px; an edge without strength stays 1.5 px. The arrowhead grows with the width (`arrowSizePx`). |
 | Forms | A 20 px **mark** on the circle's rim at the top right (45°) for a node with a `form`: a circle with a glyph, a diagonal line for linear, an S-curve for smooth, a step for threshold. |
-| Variable types | A 20 px mark on the rim at the top left for a node with a `varType`, with the letter C (categorical), O (ordinal), N (continuous) or D (discrete). |
+| Variable types | A 20 px mark on the rim at the top left for a node with a `type`, with the letter Q (quantitative), O (ordinal) or N (nominal). |
 | Dashed latent | The outline of every latent node dashed (`5 3`). |
 
 Red and green alone are hard to tell apart for colour-blind readers; Signs adds the `+`/`−` glyphs, so the two can be switched on together. The 5.7.2 rule "red appears only for errors" has this one exception, chosen by the user.
@@ -1449,7 +1471,7 @@ export const STRENGTH_WIDTHS_PX: Record<Strength, number>    // small 1.5, mediu
 export function edgeWidthPx(strength: Strength | undefined): number   // STRENGTH_WIDTHS_PX[strength], else EDGE_WIDTH_PX
 export function arrowSizePx(width: number): number          // 6 + 2 × width: 9 at 1.5 px (today's head), 12 at 3, 15 at 4.5; length and width of the closed head
 
-export const TYPE_LETTERS: Record<VarType, string>        // categorical 'C', ordinal 'O', continuous 'N', discrete 'D'
+export const TYPE_LETTERS: Record<NodeType, string>       // quantitative 'Q', ordinal 'O', nominal 'N'
 
 export type GlyphSegment =
   | ['M', number, number] | ['L', number, number]
@@ -1493,7 +1515,7 @@ export function writeDisplay(storage: Pick<Storage, 'setItem'> | null, display: 
 
 ```ts
 CircleNodeData.form?: Form              // Forms on and the node has a form
-CircleNodeData.typeLetter?: string      // Variable types on and the node has a varType: TYPE_LETTERS[varType]
+CircleNodeData.typeLetter?: string      // Variable types on and the node has a type: TYPE_LETTERS[type]
 CircleNodeData.dashed?: boolean         // Dashed latent on and the node is latent
 FloatingEdgeData.tone?: Tone            // Sign colors on: signTone(edge.sign)
 FloatingEdgeData.widthPx?: number         // Strength on: edgeWidthPx(edge.strength)
@@ -1521,7 +1543,7 @@ Scene.marks: SceneMark[]                // drawn after the circles and names, be
   - **Signs and Sign colors** (one group): a row per sign value in use among the drawn edges: positive, negative, mixed, and (only with Sign colors) no sign. Labels: `Positive effect`, `Negative effect`, `Mixed effects`, `No sign`. The swatch is a 24 px horizontal line sample with a small arrowhead, in the tone's colour with Sign colors on, else `edge`; with Signs on, the value's badge sits on the line's middle (no badge for no sign). Without Sign colors only signed edges have a row.
   - **Strength:** a row per width in use (edges without strength count as 1.5 px), the line sample at that width in `edge`. Labels: `Small effect`, `Medium effect`, `Large effect`, `No strength`. Only when at least one edge has a strength.
   - **Forms:** a row per form in use, the swatch the form mark at 16 px. Labels: `FORM_LABELS`.
-  - **Variable types:** a row per type in use, the swatch the type mark at 16 px. Labels: `VAR_TYPE_LABELS`.
+  - **Variable types:** a row per type in use, the swatch the type mark at 16 px. Labels: `TYPE_LABELS`.
   - **Dashed latent:** no row; the Latent role's swatch is dashed (`2 1.5`).
   - Rows whose swatches would look the same are merged into one row, their labels joined with ` or ` in the order above (for example `Small effect or No strength`, or with Sign colors but not Signs, `Mixed effects or No sign`).
   - With any such row the swatch column is 24 px wide instead of `LEGEND_PX.swatch`, and every swatch (role circles included) is centred in it. The box is `max(LEGEND_PX.width, padding + column + gap + label width + padding)` wide, the label width estimated as `0.6 × LEGEND_PX.font` per character. Without such rows the legend is unchanged. The placement rules of 4.11 apply to the bigger box.
@@ -1550,7 +1572,7 @@ Scene.marks: SceneMark[]                // drawn after the circles and names, be
 | `DISPLAY_TIPS.signColors` | "Sign colors: edges with a positive sign turn green, negative ones red, and mixed or unsigned ones black." |
 | `DISPLAY_TIPS.strength` | "Strength: edges with a medium or large effect are drawn thicker." |
 | `DISPLAY_TIPS.forms` | "Forms: a small badge on each variable with a functional form: a line for linear, a curve for smooth, a step for threshold." |
-| `DISPLAY_TIPS.types` | "Variable types: a small letter on each typed variable: C categorical, O ordinal, N continuous, D discrete." |
+| `DISPLAY_TIPS.types` | "Variable types: a small letter on each typed variable: Q quantitative, O ordinal, N nominal." |
 | `DISPLAY_TIPS.dashedLatent` | "Dashed latent: latent variables get a dashed outline, a common way to mark unmeasured variables." |
 | `LEGEND_LABELS` | the legend labels of 4.18 "Images": `Positive effect`, `Negative effect`, `Mixed effects`, `No sign`, `Small effect`, `Medium effect`, `Large effect`, `No strength` |
 | `EXPORT_DESCRIPTION` | "The image shows the graph as on the canvas, with the Display options of the Edit panel, and an optional legend." |
@@ -1634,8 +1656,8 @@ The layout of phases 1–72, for reference:
 
 ### 5.3 Editors
 
-- **NodeEditor:** Name (commit on Enter or blur; on error show the message under the field and keep the field red until fixed; Escape reverts), Role (`RolePicker`: a select whose trigger shows the role's colour swatch and label, and whose options show swatch, label and the role's one-line description from 5.7.8), Type (select: `—` untyped plus `VAR_TYPES`, shown with labels such as "Categorical"), Levels (ListEditor, only for categorical/ordinal; ordinal shows the hint "Order matters: lowest first."), Unit (text, only for continuous/discrete), Description (textarea). A Delete node button.
-- **Labels:** options show labels ("Exposure", "Categorical") and the store keeps the keys (`exposure`, `categorical`). Labels come from `ROLE_LABELS` and `VAR_TYPE_LABELS` in `src/lib/copy.ts`.
+- **NodeEditor:** Name (commit on Enter or blur; on error show the message under the field and keep the field red until fixed; Escape reverts), Role (`RolePicker`: a select whose trigger shows the role's colour swatch and label, and whose options show swatch, label and the role's one-line description from 5.7.8), Type (select: `—` untyped plus `NODE_TYPES`, shown with labels such as "Quantitative"), Levels (ListEditor, only for ordinal/nominal; ordinal shows the hint "Order matters: lowest first."), Unit (only for quantitative; `UnitField`, [CODES_SPEC.md](CODES_SPEC.md) 4.6), Description (textarea). A quantitative node's Subtype is a select in the Simulation section (5.9). A Codes block sits between Role and Type ([CODES_SPEC.md](CODES_SPEC.md) 4.3). A Delete node button.
+- **Labels:** options show labels ("Exposure", "Nominal") and the store keeps the keys (`exposure`, `nominal`). Labels come from `ROLE_LABELS`, `TYPE_LABELS` and `SUBTYPE_LABELS` in `src/lib/copy.ts`.
 - **Info tooltips (`InfoTip.tsx`):** Role, Variable type, Levels, Unit, Evidence and Note have a teal info icon after their label: a button with `aria-label="About <field, lower case>"`. It opens a tooltip with the text from 5.7.8 on hover or keyboard focus.
 - **EdgeEditor:** heading `From → To` (names), Evidence (ListEditor of strings), Note (textarea), Delete edge button.
 - **ListEditor:** one text input per item, with add, remove, move up and move down buttons; Enter in the last input adds a new item. Empty items are dropped on commit.
@@ -1867,7 +1889,7 @@ GraphCreator speaks like a careful colleague reviewing your DAG: precise, neutra
 - The v1 messages in 4.1–4.4 and 5.4 already follow these rules and stay unchanged; their e2e tests rely on them.
 - **Tooltips** start with the term, then define it in epidemiology terms, in one or two sentences of at most 30 words.
 
-`src/lib/copy.ts` exports these texts (`ROLE_LABELS`, `ROLE_DESCRIPTIONS`, `VAR_TYPE_LABELS`, `FIELD_TIPS`, `PANEL_HELP`), exactly:
+`src/lib/copy.ts` exports these texts (`ROLE_LABELS`, `ROLE_DESCRIPTIONS`, `TYPE_LABELS`, `SUBTYPE_LABELS`, `FIELD_TIPS`, `PANEL_HELP`), exactly:
 
 | Key | Text |
 |---|---|
@@ -1878,11 +1900,13 @@ GraphCreator speaks like a careful colleague reviewing your DAG: precise, neutra
 | `ROLE_DESCRIPTIONS.adjusted` | "A variable you control for in the analysis, by stratifying or adding it to the model." |
 | `ROLE_DESCRIPTIONS.selected` | "A variable the study population was selected on, such as hospital admission." |
 | `ROLE_DESCRIPTIONS.other` | "Any other variable in the model." |
-| `VAR_TYPE_LABELS` | categorical "Categorical", ordinal "Ordinal", continuous "Continuous", discrete "Discrete" |
+| `TYPE_LABELS` | quantitative "Quantitative", ordinal "Ordinal", nominal "Nominal" |
+| `SUBTYPE_LABELS` | continuous "Continuous", discrete "Discrete" |
 | `FIELD_TIPS.role` | "Role: the part this variable plays in your causal question. The circle's color shows the role on the canvas." |
-| `FIELD_TIPS.varType` | "Variable type: how the variable is measured. Categorical and ordinal variables have levels; continuous and discrete variables can have a unit." |
-| `FIELD_TIPS.levels` | "Levels: the values a categorical or ordinal variable can take. For ordinal variables, list them from lowest to highest." |
-| `FIELD_TIPS.unit` | "Unit: the unit a continuous or discrete variable is measured in, such as g or years." |
+| `FIELD_TIPS.type` | "Type: how the variable is measured, as LOINC describes it. Ordinal and nominal variables have levels; quantitative variables can have a unit." |
+| `FIELD_TIPS.subtype` | "Subtype: whether a quantitative variable takes any value (continuous) or whole numbers, such as a count (discrete). Optional." |
+| `FIELD_TIPS.levels` | "Levels: the values an ordinal or nominal variable can take. For ordinal variables, list them from lowest to highest." |
+| `FIELD_TIPS.unit` | "Unit: the unit a quantitative variable is measured in, written the standard way (UCUM), such as g, a for years or mg/dL. The label is your own wording." |
 | `FIELD_TIPS.evidence` | "Evidence: references that support this edge, such as PMID:123 or doi:10.1000/xyz. One reference per line." |
 | `FIELD_TIPS.note` | "Note: why you drew this edge, or what is uncertain about it." |
 | `PANEL_HELP` | typed `{ title: string; rows: readonly { action: string; how: string }[] }`: the title "Nothing selected." (kept from v1; `e2e/smoke.spec.ts` and `e2e/canvas.spec.ts` check it) followed by four rows: "Add a node" / "Double-click the canvas or press N"; "Connect" / "Drag from the rim of a circle, or press C"; "Delete" / "Select, then press Delete"; "Select several" / "Shift-click"; from phase 21 a fifth row "Undo" / "Press Ctrl+Z" |
@@ -2051,7 +2075,8 @@ The fields of 4.16 are edited in a **Simulation** section at the bottom of both 
 - When the section is closed and `marked` is true (the editor passes `hasSimulationDetails(item)`), the trigger shows the muted text `set` in JetBrains Mono 13 px after the title, so hidden details are not forgotten.
 
 **Node editor (phase 52).** The section holds these fields, in this order:
-- **Shares**, shown for a categorical or ordinal node with at least two levels.
+- **Subtype** ([CODES_SPEC.md](CODES_SPEC.md) 4.10, phase 96), shown for a quantitative node: a select with Not set, Continuous and Discrete (`SUBTYPE_LABELS`), with the info tip `FIELD_TIPS.subtype`.
+- **Shares**, shown for an ordinal or nominal node with at least two levels.
   - **Without shares:** the muted line `No shares yet.` and an outline button **Add shares**, which sets `equalShares(levels.length)`.
   - **With shares** (`SharesEditor.tsx`): one row per level, with the level name (truncated, full name in `title`) and a number input of 64 px. The input's `aria-label` is `Share of <level>`, it has a `%` suffix, `min 0`, `max 100` and `step 0.1`, and it shows `share × 100` rounded to two decimals.
   - **Committing a share** (blur or Enter; Escape reverts) clamps the value to 0–100 and stores `round(value / 100, 4 decimals)`. Empty or non-numeric text reverts.
@@ -2059,14 +2084,14 @@ The fields of 4.16 are edited in a **Simulation** section at the bottom of both 
   - A ghost button **Remove shares** removes them.
   - Shares follow their levels when levels are added, removed, renamed or moved, because NodeEditor's Levels list commits through `setLevels` (`ListEditor` addition below).
 - **Form**, shown when the node has at least one incoming edge or already has a form. It is a select (`aria-label="Functional form"`) with `—` (none), Linear, Smooth and Threshold. Each option shows its label and `FORM_DESCRIPTIONS` line, as in `RolePicker`.
-- When neither field applies (an untyped, continuous or discrete root node), the section body is the muted line `Add causes or levels to describe how to simulate this variable.`
+- When no field applies (an untyped root node), the section body is the muted line `Add causes or levels to describe how to simulate this variable.`
 
 **Edge editor (phase 53).** The section holds these fields, in this order:
 - **Sign** (`SignEditor.tsx`). Its control is a segmented group (`role="radiogroup"`) of three toggle buttons, `—`, `Positive` (with a `+` glyph) and `Negative` (with a `−` glyph), labelled by its row. What it shows depends on `signShape`:
   - **`single`:** one control, labelled "Sign".
   - **`child-levels`:** the intro line `Effect on each level of <child>:`, then one row per child level with that control, labelled `Sign for <level>`.
   - **`parent-levels`:** the intro line `Each level of <parent> compared with the average:`, then one row per parent level, the first included. A stored word (the two-level shorthand of 4.16) shows as the second level's row; the first edit writes a map, so the shown signs are kept.
-  - **`none`:** the muted line `A sign is not available, because both variables are categorical with more than two levels.`
+  - **`none`:** the muted line `A sign is not available, because both variables are nominal with more than two levels.`
   - **Stored sign that does not fit the shape** (`signFits` is false: a map on `single` or `none`, or a word on a level shape that is not the two-level shorthand): the muted line `This sign does not fit the variable types any more.` and a ghost button **Clear sign**, in place of the controls.
   - **Committing:** a click on a map row updates that key of `signLevelMap` (`—` removes it); a map left empty is stored as no sign.
 - **Strength:** a select (`aria-label="Strength"`) with `—`, Small, Medium and Large, each with its `STRENGTH_DESCRIPTIONS` line.
@@ -2105,7 +2130,7 @@ The fields of 4.16 are edited in a **Simulation** section at the bottom of both 
 | `FIELD_TIPS.simulation` | "Simulation: optional details for generating synthetic data from this DAG. Other tools read them from the GraphCreator file." |
 | `FIELD_TIPS.shares` | "Shares: how common each level is in the population, such as 12% with diabetes. For a variable with causes, the overall shares you expect." |
 | `FIELD_TIPS.form` | "Functional form: how this variable's causes combine. Linear effects add up, smooth effects curve, threshold effects switch at cut-offs." |
-| `FIELD_TIPS.sign` | "Sign: whether the cause raises (positive) or lowers (negative) the effect. A categorical cause gets one sign per level, compared with the average over its levels." |
+| `FIELD_TIPS.sign` | "Sign: whether the cause raises (positive) or lowers (negative) the effect. A nominal cause gets one sign per level, compared with the average over its levels." |
 | `FIELD_TIPS.strength` | "Strength: how large the effect is, from small to large. A simulator turns these bands into effect sizes." |
 
 Shares, Form, Sign and Strength carry info tips (`About shares`, `About functional form`, `About sign`, `About strength`) as in 5.3.
@@ -2190,13 +2215,13 @@ The display options of 4.18 are switched in the side panel, so the canvas shows 
 | Licence | MIT, own algorithms | GPL with DAGitty's jslib; decide later | Permissive reuse, JOSS-compatible. |
 | Backend | None | Accounts and cloud saving (e.g. Supabase) | Free static hosting, no GDPR exposure, unpublished study designs stay local. |
 | Hosting | GitHub Pages, at `https://bartvanderwoude.github.io/GraphCreator/` | Cloudflare; EU host | User's choice as a start; free static hosting deployed from CI. May move later. |
-| Variable types | categorical / ordinal / continuous / discrete | cat/ord/numerical; explicit binary | User's choice: numerical split, the count type is called "discrete". Binary is categorical with two levels. |
+| Variable types | categorical / ordinal / continuous / discrete | cat/ord/numerical; explicit binary | User's choice: numerical split, the count type is called "discrete". Binary is categorical with two levels. (changed by CODES_SPEC.md 3.8) |
 | Edge kinds | Directed only | Directed + bidirected | User's choice: it is a DAG creator; bidirected/undirected go to IDEAS.md. |
 | Roles | One role per node | Combinable flags | Simple UI, no contradictions like latent + adjusted. |
 | v1 metadata | Node description + unit; edge evidence + note | Estimand field; omitted-arc justifications | User's choice; the other two go to IDEAS.md. |
 | Unsupported dagitty input | Reject with a clear error | Convert `<->` to a latent node; drop with warning | Nothing is silently changed. |
 | Type required? | Optional, warn if missing | Required with a default | dagitty imports have no types; no silent wrong defaults. |
-| Type fields | Levels for categorical/ordinal only | Also min/max; distribution hint | User's choice: minimal until simulation needs more. |
+| Type fields | Levels for categorical/ordinal only | Also min/max; distribution hint | User's choice: minimal until simulation needs more. (changed by CODES_SPEC.md 3.8) |
 | Node naming | Single name, any text | id + display label | User's choice. |
 | Names in dagitty | Converted to safe ids (spaces → `_`) with the original kept as `label="..."` | Quote names on export; safe id without label | User's choice: dagitty-friendly ids, and re-import restores the original names. |
 | dagitty metadata | Plain dagitty only | Embed as attributes; toggle | YAML is GraphCreator's own format and the source of truth. |
@@ -2205,7 +2230,7 @@ The display options of 4.18 are switched in the side panel, so the canvas shows 
 | Image export | None in v1; SVG, PNG and TikZ from wave 12 (4.11) | SVG only; SVG and PNG | User's choice (2026-11-08): TikZ added for LaTeX papers. |
 | Stack | React Flow, Zustand, Zod, `yaml`, dagre, shadcn/ui + Tailwind v4 | Same with plain CSS | Most documentation and examples. |
 | Tests / CI | Vitest + Playwright in GitHub Actions | Vitest only | Logic and UI regressions both caught. |
-| YAML identity | `schema: graphcreator/0.1`, `.dag.yaml` | Plain `.yaml`, optional version | The format can evolve safely. |
+| YAML identity | `schema: graphcreator/0.1`, `.dag.yaml` | Plain `.yaml`, optional version | The format can evolve safely. (changed by CODES_SPEC.md 3.8) |
 | Screen layout | Toolbar + canvas + side panel | Canvas + floating popovers | Room for levels lists and descriptions. |
 | Invalid edges | Blocked while dragging + toast naming the reason | Blocked silently | Users understand why. |
 | Role visuals (v1; replaced by "Role cue on the canvas" below) | Colour + text badge, latent dashed | DAGitty-like colours only | Not colour-only; accessible. |
@@ -2311,7 +2336,7 @@ The display options of 4.18 are switched in the side panel, so the canvas shows 
 | Legend placement | Best free corner (top right, top left, bottom right, bottom left), else beside the graph | Top right, growing when it would overlap (recommended); bottom right | User's choice. |
 | Legend and theme controls | A Legend checkbox (off) and a Theme select (Light) in the Export dialog, kept while the page is open | The theme follows the app | Recommended option. |
 | TikZ options | The legend, but no dark theme | Both; neither | Recommended option. LaTeX documents are printed on white. |
-| dagitty details names | `gc.` prefix (`gc.var_type`, `gc.levels`, …) | The YAML key names without a prefix | Recommended option. It cannot clash with dagitty's own attributes, and dagitty-R keeps such attributes (checked). |
+| dagitty details names | `gc.` prefix (`gc.var_type`, `gc.levels`, …) | The YAML key names without a prefix | Recommended option. It cannot clash with dagitty's own attributes, and dagitty-R keeps such attributes (checked). (changed by CODES_SPEC.md 3.8) |
 | dagitty details lists | `;`-separated, with `\;` and `\\` escapes | JSON array text | Recommended option; readable in dagitty.net. |
 | dagitty details checkbox | Off by default, remembered across visits | On by default; remembered only per page | Recommended option. Plain dagitty stays the default. |
 | Exchange-format oracle | A dev-time script (`scripts/check-formats.py` with networkx, pydot and causal-learn, plus bnlearn and dagitty in R) that reads committed sample exports and records what each tool saw | Unit tests only | Recommended option. It proves the files work in the real tools; it does not run in CI. |
@@ -2340,11 +2365,11 @@ The display options of 4.18 are switched in the side panel, so the canvas shows 
 | Sign words | `positive` / `negative` | Quoted `"+"` / `"-"` | Recommended option. A bare `-` starts a YAML list. |
 | Functional form values | `linear` / `smooth` / `threshold` | `linear` / `nonlinear`; the other project's `linear` / `mlp` / `tree` | Recommended option. Clinician-friendly, and it maps one-to-one onto common mechanism families. |
 | Signs on nominal variables | A sign per level: per child level ("raises or lowers the chance of this level"), or per parent level (phases 49–56: compared with the first level; phases 63–66: compared with the average) | A warning; disabling the sign | User's choice: a cause can raise one level and lower another. |
-| Signs on a categorical cause (2026-11-17) | One sign per level, each compared with the average over the cause's levels | The first level as a reference, the others compared with it (phases 49–56); each level against all the others combined; an explicit, chosen reference level | User's choice. A reference level hides one level's answer and makes the others depend on it, while the question being recorded ("does this level raise or lower the effect?") is asked of every level on its own. |
-| Signs on a two-level cause | A sign per level, like any categorical cause | One sign, per-level from three levels on | User's choice: one way of editing every categorical cause. The redundancy (the second level is usually the opposite of the first) is accepted, and a word in an older file is read as a sign on the second level so those files keep working. |
+| Signs on a categorical cause (2026-11-17) | One sign per level, each compared with the average over the cause's levels | The first level as a reference, the others compared with it (phases 49–56); each level against all the others combined; an explicit, chosen reference level | User's choice. A reference level hides one level's answer and makes the others depend on it, while the question being recorded ("does this level raise or lower the effect?") is asked of every level on its own. (changed by CODES_SPEC.md 3.8) |
+| Signs on a two-level cause | A sign per level, like any categorical cause | One sign, per-level from three levels on | User's choice: one way of editing every categorical cause. The redundancy (the second level is usually the opposite of the first) is accepted, and a word in an older file is read as a sign on the second level so those files keep working. (changed by CODES_SPEC.md 3.8) |
 | All levels of a cause with the same sign | Allowed, no warning | A warning, as for a nominal effect | User's choice: the graph may describe a sample that is not a representative population sample, so people keep the freedom to sign every level alike. |
 | Both ends nominal | No sign (warning); strength allowed | A nested level × level map | Recommended option; too detailed to edit. |
-| Schema version | Stays `graphcreator/0.1`; the new fields are added to it | `0.2` only when needed; always `0.2` | User's choice. Versioning is decided after the first version is final. |
+| Schema version | Stays `graphcreator/0.1`; the new fields are added to it | `0.2` only when needed; always `0.2` | User's choice. Versioning is decided after the first version is final. (changed by CODES_SPEC.md 3.8) |
 | Simulation details in other formats | YAML only; the notes of the other formats say so | Also networkx JSON; all rich formats | Recommended option. |
 | Reader documentation | `docs/FORMAT.md` | Also a JSON Schema; also a Python reference test | Recommended option (user's selection). |
 | Form on root nodes | Editable only with causes; a leftover form gives a warning | Always editable | Recommended option. |
@@ -2603,7 +2628,7 @@ Phases: 4, 5, 6, 7, 8. Parallel: yes (five sub agents; no shared files). Integra
 - **Goal:** the `SidePanel` component edits the selected node or edge per 5.3.
 - **Depends on:** phase 3.
 - **Owns files:** `src/components/SidePanel.tsx`, `NodeEditor.tsx`, `EdgeEditor.tsx`, `ListEditor.tsx`.
-- **Contracts used:** the store API (4.6), `renameNode` errors (4.3), `ROLES`, `VAR_TYPES`, `isLeveledType`, `isNumericType` (3.1), the component contracts above.
+- **Contracts used:** the store API (4.6), `renameNode` errors (4.3), `ROLES`, `NODE_TYPES`, `isLeveledType`, `isQuantitative` (3.1), the component contracts above.
 - **Work:** implement 5.3 and the side-panel part of 5.1 (help text when nothing is selected). NodeEditor focuses and selects its name field when the store's `focusNameOf` equals the node's id, then calls `clearFocusName()`. Rename errors from `renameNode` are shown under the field.
 - **Tests:** none of its own; covered by `e2e/editing.spec.ts` in phase 9.
 - **Done when:** all checks pass; `SidePanel` follows the component contracts.
@@ -2717,7 +2742,7 @@ Phases: 11, 12, 13, 14, 15. Parallel: yes (five sub agents; no shared files). In
   - `InfoTip({ label, text })` renders the info button and tooltip. It must work without an app-level `TooltipProvider`.
   - Keep every existing accessible name ("Name", "Level N", "Move level N up", "Add level", "Delete node", …) and the text "Nothing selected.", which e2e files this phase does not own check.
   - Give each role and type option an accessible name equal to its label alone, with the description `aria-describedby`, so that `getByRole('option', { name: 'Exposure', exact: true })` matches.
-  - Update `e2e/editing.spec.ts` for the new option labels ("Exposure", "Ordinal", "Continuous") and the help text. Leave its checks on the v1 node badges alone: `DagNode` is still live until phase 16.
+  - Update `e2e/editing.spec.ts` for the new option labels ("Exposure", "Ordinal", "Quantitative") and the help text. Leave its checks on the v1 node badges alone: `DagNode` is still live until phase 16.
 - **Tests:** the updated `e2e/editing.spec.ts`.
 - **Done when:** all checks pass, including the whole e2e suite.
 - **Out of scope:** canvas, top bar, other e2e files.
@@ -3426,7 +3451,7 @@ Check after the wave: all checks, then in the browser:
 - **Out of scope:** the edge editor, the canvas.
 - **Details fixed in phase 52:**
   - `ListEditor` origins count from the list as last committed, not the list at mount. After each commit every kept row's origin becomes its new index, and rows dropped as empty become `null`, so origins always index the current `items`, as `setLevels` expects. A commit whose values match the last one but whose origins are out of order (two equal levels swapped) still calls `onCommit`.
-  - Shares show for a categorical or ordinal node with at least two levels, or with one level when the node already has shares, so shares kept after removing levels down to one stay visible and removable.
+  - Shares show for an ordinal or nominal node with at least two levels, or with one level when the node already has shares, so shares kept after removing levels down to one stay visible and removable.
   - A share input shows the stored value except while being typed in, so it follows level moves without a remount. Native number spinners are hidden so 64 px fits two decimals; a `%` in `--muted-foreground` follows the input. Each row shows the level name truncated (`flex-1`) with the input at the right.
   - The total line sits under the full-width bar (the 320 px panel has no room beside it). It is `--muted-foreground` when fine and `--warning-fg` when off by more than 0.001, with `aria-live="polite"`.
   - Bar segments for shares of 0 are left out, so there are no doubled gaps; with a total of 0 the bar is an empty `--muted` track. Segment colours are `bg-primary/35`, `/55`, `/75` and `/95`, with `rounded-sm` corners.
@@ -3444,7 +3469,7 @@ Check after the wave: all checks, then in the browser:
   - the Issues part of 5.9 (`IssueList`, `IssuesDialog`, and in `TopBar.tsx` only the wiring of `onSelectEdge`).
 - **Tests:** none at unit level; check in the browser:
   - a single sign;
-  - per child level and per parent level, on a graph with a three-level categorical node;
+  - per child level and per parent level, on a graph with a three-level nominal node;
   - the `none` case, and Clear sign after changing a type;
   - strength;
   - undo.
@@ -3508,7 +3533,7 @@ Check after the wave: all checks, then in the browser:
     - a sign that does not fit the edge's shape (any sign between two nominal nodes included) counts as missing;
     - a key for the reference level is ignored;
     - shares whose sum is 0 count as missing, and shares are read with `float()`;
-    - `discrete` means whole numbers, such as a count.
+    - `discrete` (now a subtype) means whole numbers, such as a count.
   - FORMAT.md's example is the file as GraphCreator writes it, so `levels: ["no", "yes"]` is quoted (YAML 1.1 safety); the 4.16 example was corrected to match. `docs/` is in `.prettierignore`, which keeps the example's flow maps byte-identical to `simulation.dag.yaml`.
 
 ### Wave 24: Simulation integration [x]
@@ -3668,7 +3693,7 @@ Phases: 64, 65. Parallel: both, one sub agent each; their files are disjoint. La
 
 #### Phase 64: Sign editor per level [x] (7114841)
 
-- **Goal:** the edge editor asks for a sign on every level of a categorical cause (5.9 "Edge editor").
+- **Goal:** the edge editor asks for a sign on every level of a nominal cause (5.9 "Edge editor").
 - **Depends on:** phase 63.
 - **Owns files:** see the task graph row.
 - **Contracts used:** `signShape`, `signLevelsNode`, `signLevelMap`, `signFits` (4.16), the editor rules of 5.9 and the lock (5.10).
@@ -3864,7 +3889,7 @@ Phases: 73, 74, 75, 76, 77, 78, 79. Parallel: no, each follows the one before. C
 - `src/store/autosave.test.ts` (with a fake storage): changes are written as `toYaml` text at most every 500 ms; a stored graph is restored on start; corrupt text falls back to an empty graph; a storage that throws only disables autosave.
 - `e2e/smoke.spec.ts`: the app loads with title `GraphCreator` and no console errors.
 - `e2e/canvas.spec.ts`: double-click adds "Node 1"; connecting two nodes adds an edge; closing a cycle shows the cycle toast; Delete removes a node and its edges; reload restores the graph.
-- `e2e/editing.spec.ts`: rename refuses a duplicate name; setting type to ordinal shows the levels editor and the hint; switching to continuous hides levels and shows unit; the warning badge count drops when a node gets a type; edge evidence can be added.
+- `e2e/editing.spec.ts`: rename refuses a duplicate name; setting type to ordinal shows the levels editor and the hint; switching to quantitative hides levels and shows unit; the warning badge count drops when a node gets a type; edge evidence can be added.
 - `e2e/files.spec.ts`: Save (from phase 20: Save, then Download in its dialog) downloads a `.dag.yaml` whose text parses back to the same graph; Open of `cycle.dag.yaml` shows the error dialog and leaves the graph unchanged; dagitty import of `confounding.dagitty.txt` creates its nodes and edges; importing `bidirected.dagitty.txt` shows the error; dagitty export text matches `toDagitty`.
 
 Redesign (phases 10–16):
@@ -3922,7 +3947,7 @@ Import and export (phases 31–40):
   - gives the missing-node edge error;
   - converts centres to top-left positions with `NODE_DIAMETER_PX` (`nodeDiameter` until phase 57);
   - lays out and warns when a centre is missing;
-  - passes cycles, self-edges and `levels` on a continuous node through `validateGraph`;
+  - passes cycles, self-edges and `levels` on a quantitative node through `validateGraph`;
   - keeps the parser's warnings first.
 - `src/model/palette.test.ts` (phase 31): both palettes equal the `:root` and `.dark` tokens in `index.css`, and the light background is `#ffffff`.
 - `src/model/fileFormat.test.ts` (phase 31 additions):
@@ -3941,8 +3966,8 @@ Import and export (phases 31–40):
   - items with `;`, `\` and `"` survive a round trip;
   - an edge chain with `[gc.note="x"]` gives the note to both edges;
   - an unknown `gc.foo` warns;
-  - a bad `gc.var_type` gives its line-numbered error;
-  - `gc.levels` on a continuous node gives `validateGraph`'s error;
+  - a bad `gc.type` gives its line-numbered error;
+  - `gc.levels` on a quantitative node gives `validateGraph`'s error;
   - the full round trip with details equals `toYaml(g)` without the graph name.
 - `src/model/gml.test.ts` (phase 33):
   - the 4.15 example;
@@ -4000,14 +4025,14 @@ Import and export (phases 31–40):
 - `src/model/formats.reference.test.ts` (phase 40):
   - every sample file equals its writer's current output;
   - for every sample and tool in `reference.json`, the nodes are the safe ids and the edges are the graph's edges;
-  - networkx sees the same `name`, `role`, `var_type`, `levels`, `description`, `unit` and `evidence`;
+  - networkx sees the same `name`, `role`, `type`, `subtype`, `levels`, `description`, `unit` and `evidence`;
   - pydot sees the `gc_*` attributes;
   - causal-learn sees the directed edges;
   - bnlearn sees the arcs;
   - dagitty-R keeps the `gc.*` attributes.
 - `e2e/formats.spec.ts` (phase 40):
   - each Save as… item opens its dialog with `exportText`'s text, and Download gives its file name;
-  - the dagitty checkbox adds `gc.var_type` and survives a reload;
+  - the dagitty checkbox adds `gc.type` and survives a reload;
   - pasting the smoking graph's GML, DOT and JSON exports into Open recreates it (4 nodes, 4 edges, SES with type ordinal);
   - a pasted `digraph { A -> B }` opens;
   - a `graph [ directed 0 ]` paste shows the error and keeps the graph.
@@ -4058,7 +4083,7 @@ Import and export (phases 31–40):
   - every lesson can be started from the dialog and closed again, leaving the user's graph unchanged.
 
 - `src/model/simulation.test.ts` (phase 49):
-  - `isNominal` and `signShape` for every combination of categorical (2 and 3 levels), ordinal (3 levels), continuous and untyped ends, and a missing endpoint;
+  - `isNominal` and `signShape` for every combination of nominal (2 and 3 levels), ordinal (3 levels), quantitative and untyped ends, and a missing endpoint;
   - `signLevelsNode` per shape;
   - `signBadge` for a word, a uniform map, a mixed map, an empty map and `undefined`;
   - `equalShares(1..4)` (sums to 1 exactly after rounding) and `sharesTotal`;
@@ -4082,7 +4107,7 @@ Import and export (phases 31–40):
   - Add shares gives equal shares; editing one updates the total and its warning; the saved file has the shares;
   - adding, moving and removing a level keeps the other shares on their levels;
   - Form shows only for a node with causes;
-  - a single sign shows a `+` badge on the canvas; per-level signs on an edge into a three-level categorical node show `±`; the `none` case shows its line;
+  - a single sign shows a `+` badge on the canvas; per-level signs on an edge into a three-level nominal node show `±`; the `none` case shows its line;
   - changing the child to ordinal shows Clear sign, and the sign warning in the Issues dialog selects the edge;
   - opening `simulation.dag.yaml` and saving it gives the same text;
   - a share link keeps the simulation details;
@@ -4108,10 +4133,10 @@ Import and export (phases 31–40):
   The editors' disabled fields, the Analysis tab's disabled "Use this set", the lesson round trip and the Save → Open round trip were checked in the browser (phase 62's "Done when") and by `e2e/files.spec.ts` below.
 - `e2e/canvas.spec.ts` (phase 62 additions): typing in the Name field changes the circle's text and font size before Enter while the autosaved file keeps the old name; Escape restores it; after Enter, one undo restores the old name; a refused rename leaves the circle on its stored name with the error in the field. The equal size of a short and a long name's circles is checked in the rename test above.
 - `e2e/files.spec.ts` (phase 62 addition): opening `locked.dag.yaml` locks the graph and disables Add node, saving writes the file back unchanged, and saving after unlocking drops the key.
-- `src/model/simulation.test.ts` (phase 63 additions): `hasClasses` for a categorical node with one, two and three levels, and for ordinal, continuous and untyped nodes; `signShape` for a two-level categorical cause (now `parent-levels`), and the unchanged `none`, `child-levels` (a two-level cause into a nominal child included) and `single` cases; `signLevelMap` for a stored map, the two-level word shorthand, a word on a three-level cause, a word on a `child-levels` edge, an empty map and `undefined`; `signFits` per shape.
+- `src/model/simulation.test.ts` (phase 63 additions): `hasClasses` for a nominal node with one, two and three levels, and for ordinal, quantitative and untyped nodes; `signShape` for a two-level nominal cause (now `parent-levels`), and the unchanged `none`, `child-levels` (a two-level cause into a nominal child included) and `single` cases; `signLevelMap` for a stored map, the two-level word shorthand, a word on a three-level cause, a word on a `child-levels` edge, an empty map and `undefined`; `signFits` per shape.
 - `src/model/validate.test.ts` (phase 63 additions): a sign on the parent's first level gives no warning; a word on a two-level cause gives none; a word on a three-level cause still gives the "Give a sign per level instead" warning; a `parent-levels` map whose levels all share a sign gives no warning, while the `child-levels` one still does.
 - `src/model/yaml.test.ts` (phase 63 addition): the amended `simulation.dag.yaml` round-trips canonically, with the parent's first level written first in the map.
-- `e2e/simulation.spec.ts` (phase 66): every level of a three-level cause can be signed, the first included, and the saved file holds all three keys; the same signs on every level raise no issue; a two-level cause shows one row per level, not a single control; opening `simulation.dag.yaml` shows `yes` signed on the `Diabetes → SSI` edge with a `+` badge and saves the file back unchanged. The earlier sign tests are adjusted to the new shapes: the `Clear sign` case needs an end that gives a real mismatch, such as a continuous cause.
+- `e2e/simulation.spec.ts` (phase 66): every level of a three-level cause can be signed, the first included, and the saved file holds all three keys; the same signs on every level raise no issue; a two-level cause shows one row per level, not a single control; opening `simulation.dag.yaml` shows `yes` signed on the `Diabetes → SSI` edge with a `+` badge and saves the file back unchanged. The earlier sign tests are adjusted to the new shapes: the `Clear sign` case needs an end that gives a real mismatch, such as a quantitative cause.
 
 - `src/lib/display.test.ts` (phase 67): `signTone` for each sign, a mixed map, an all-negative map and `undefined`; `edgeWidthPx` for each strength and none; `arrowSizePx(1.5)` is 9; `TYPE_LETTERS` and `FORM_GLYPHS` cover every type and form, and every glyph point lies in the 12 × 12 box; `placeGlyph` maps the box onto the square; `glyphPathData` rounds to two decimals; `markCentre` for both corners.
 - `src/store/uiStore.test.ts` (phase 67 additions): `display` starts as `DISPLAY_DEFAULTS`; `setDisplay` changes one key and writes all six; `readDisplay` takes stored booleans, ignores other values and falls back on null storage, a throwing storage and bad JSON.
@@ -4144,10 +4169,10 @@ Import and export (phases 31–40):
 - **Formats without positions or roles:** Mermaid lays the graph out itself, and bnlearn and Tetrad keep only the structure, Tetrad dropping the latent role as well. The dialog notes say so.
 - **Real-tool reference:** `src/model/__fixtures__/formats/reference.json` was made with the tool versions recorded in it. If a later networkx, pydot, causal-learn, bnlearn or dagitty reads the samples differently, decide case by case before regenerating.
 - **Simulation details (4.16):**
-  - the schema version: decide how to version the format (for example `graphcreator/0.2`) once the first version is final;
+  - the schema version: the format became `graphcreator/0.2` with the node types of [CODES_SPEC.md](CODES_SPEC.md) 3.8, and 0.1 files are upgraded on open (4.1); the change below was not versioned;
   - using signs in the analysis, such as the expected direction of bias;
   - simulation details in the exchange formats (networkx JSON first);
-  - per-level signs on a categorical cause (phases 63–66) changed what a sign map on such an edge means: it is now read against the average over the cause's levels, not against its first level. A file written before them is reinterpreted, not migrated: its keys stay as they are and its first level simply counts as unspecified, and a single word on a two-level cause keeps its meaning. If the format is versioned later, this is the change that version marks;
+  - per-level signs on a nominal cause (phases 63–66) changed what a sign map on such an edge means: it is now read against the average over the cause's levels, not against its first level. A file written before them is reinterpreted, not migrated: its keys stay as they are and its first level simply counts as unspecified, and a single word on a two-level cause keeps its meaning. If the format is versioned later, this is the change that version marks;
   - a JSON Schema for readers;
   - a lesson on simulation details;
   - simulation code generation and "Sample N datasets" stay in IDEAS.md.

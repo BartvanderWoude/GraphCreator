@@ -5,17 +5,69 @@ import {
   LOINC_SEARCH_URL,
   LOOKUP_TIMEOUT_MS,
   lookupLoinc,
+  lookupLoincTypes,
+  lookupScale,
   searchLoinc,
   searchUcum,
+  TX_LOOKUP_URL,
   UCUM_SEARCH_URL,
   UCUM_VALID_URL,
 } from './terminology'
 
 const HBA1C =
-  '[1,["4548-4"],{"datatype":["REAL"],"units":[[{"unit":"%"}]]},[["4548-4","Hemoglobin A1c/Hemoglobin.total in Blood"]]]'
+  '[1,["4548-4"],{"RELATEDNAMES2":["A1c; Chemistry; Glycated hemoglobin; HbA1c; Point in time; QNT; Quan; Quant; Quantitative; Random"],"units":[[{"unit":"%"}]]},[["4548-4","Hemoglobin A1c/Hemoglobin.total in Blood"]]]'
+const HBA1C_SEARCH =
+  '[1,["4548-4"],{"units":[[{"unit":"%"}]]},[["4548-4","Hemoglobin A1c/Hemoglobin.total in Blood"]]]'
 const SMOKING =
-  '[1,["72166-2"],{"datatype":["CNE"],"units":[null]},[["72166-2","Tobacco smoking status"]]]'
+  '[1,["72166-2"],{"RELATEDNAMES2":["Finding; Findings; H+P; H+P.HX; Nominal; P prime; Point in time; Random; Tobac smoke stat"],"units":[null]},[["72166-2","Tobacco smoking status"]]]'
 const NOTHING = '[0,[],null,[]]'
+const TYPES = JSON.stringify([
+  3,
+  ['2756-5', '8480-6', '72166-2'],
+  {
+    RELATEDNAMES2: [
+      'Chemistry; Kidney; Log molar concentration; Point in time; Random; Renal; SmQn; UA; UR; Urn',
+      'Art sys; Blood pressure; BP; BP sys; Cardio; Point in time; Pressure; QNT; Quan; Quant; Quantitative; Random; SBP; Sys BP',
+      'Finding; Findings; H+P; H+P.HX; Nominal; P prime; Point in time; Random; Tobac smoke stat',
+    ],
+  },
+  [['2756-5'], ['8480-6'], ['72166-2']],
+])
+const NO_TYPES = '[0,[],{},[]]'
+const NOT_FOUND = JSON.stringify({
+  resourceType: 'OperationOutcome',
+  issue: [{ severity: 'error', code: 'not-found' }],
+})
+
+function scaleAnswer(scale: string | null) {
+  const scaleParts: object[] = [{ name: 'code', valueCode: 'SCALE_TYP' }]
+  if (scale !== null) {
+    scaleParts.push(
+      { name: 'value', valueCode: 'LP436123-6' },
+      { name: 'description', valueString: scale },
+    )
+  }
+  return JSON.stringify({
+    resourceType: 'Parameters',
+    parameter: [
+      { name: 'name', valueString: 'LOINC' },
+      { name: 'display', valueString: 'pH of Urine' },
+      {
+        name: 'property',
+        part: [
+          { name: 'code', valueCode: 'COMPONENT' },
+          { name: 'description', valueString: 'Qn' },
+        ],
+      },
+      { name: 'property', part: scaleParts },
+    ],
+  })
+}
+
+const NO_SCALE = JSON.stringify({
+  resourceType: 'Parameters',
+  parameter: [{ name: 'display', valueString: 'Some panel' }],
+})
 const KG_M2 =
   '[2,["kg/m2","kg/(s.m2)"],null,[["kg/m2","kilogram per square meter"],["kg/(s.m2)","kilogram per second per square meter"]]]'
 
@@ -53,7 +105,7 @@ describe('request URLs', () => {
     const fetchFn = answering(NOTHING)
     await searchLoinc('HbA1c', { fetchFn })
     expect(urlOf(fetchFn)).toBe(
-      `${LOINC_SEARCH_URL}?terms=HbA1c&type=question&maxList=7&df=LOINC_NUM%2CLONG_COMMON_NAME&ef=datatype%2Cunits`,
+      `${LOINC_SEARCH_URL}?terms=HbA1c&type=question&maxList=7&df=LOINC_NUM%2CLONG_COMMON_NAME&ef=units`,
     )
   })
 
@@ -62,7 +114,7 @@ describe('request URLs', () => {
     await searchLoinc('glucose', { fetchFn, max: 9000 })
     expect(LOINC_SEARCH_MAX).toBe(500)
     expect(urlOf(fetchFn)).toBe(
-      `${LOINC_SEARCH_URL}?terms=glucose&type=question&maxList=500&df=LOINC_NUM%2CLONG_COMMON_NAME&ef=datatype%2Cunits`,
+      `${LOINC_SEARCH_URL}?terms=glucose&type=question&maxList=500&df=LOINC_NUM%2CLONG_COMMON_NAME&ef=units`,
     )
   })
 
@@ -70,7 +122,7 @@ describe('request URLs', () => {
     const fetchFn = answering(NOTHING)
     await searchLoinc('blood pressure & pulse', { fetchFn, max: 3 })
     expect(urlOf(fetchFn)).toBe(
-      `${LOINC_SEARCH_URL}?terms=blood+pressure+%26+pulse&type=question&maxList=3&df=LOINC_NUM%2CLONG_COMMON_NAME&ef=datatype%2Cunits`,
+      `${LOINC_SEARCH_URL}?terms=blood+pressure+%26+pulse&type=question&maxList=3&df=LOINC_NUM%2CLONG_COMMON_NAME&ef=units`,
     )
   })
 
@@ -79,15 +131,60 @@ describe('request URLs', () => {
     await lookupLoinc('4548-4', { fetchFn })
     const url = urlOf(fetchFn)
     expect(url).toBe(
-      `${LOINC_SEARCH_URL}?terms=4548-4&sf=LOINC_NUM&maxList=5&df=LOINC_NUM%2CLONG_COMMON_NAME&ef=datatype%2Cunits`,
+      `${LOINC_SEARCH_URL}?terms=4548-4&sf=LOINC_NUM&maxList=5&df=LOINC_NUM%2CLONG_COMMON_NAME&ef=RELATEDNAMES2%2Cunits`,
     )
     expect(Object.fromEntries(new URL(url).searchParams)).toEqual({
       terms: '4548-4',
       sf: 'LOINC_NUM',
       maxList: '5',
       df: 'LOINC_NUM,LONG_COMMON_NAME',
-      ef: 'datatype,units',
+      ef: 'RELATEDNAMES2,units',
     })
+  })
+
+  it('lookupLoincTypes asks for the synonyms of every code at once', async () => {
+    const fetchFn = answering(TYPES)
+    await lookupLoincTypes(['2756-5', '8480-6', '72166-2'], { fetchFn })
+    const url = urlOf(fetchFn)
+    expect(url).toBe(
+      `${LOINC_SEARCH_URL}?terms=&q=LOINC_NUM%3A%282756-5+OR+8480-6+OR+72166-2%29&maxList=3&df=LOINC_NUM&ef=RELATEDNAMES2`,
+    )
+    expect(Object.fromEntries(new URL(url).searchParams)).toEqual({
+      terms: '',
+      q: 'LOINC_NUM:(2756-5 OR 8480-6 OR 72166-2)',
+      maxList: '3',
+      df: 'LOINC_NUM',
+      ef: 'RELATEDNAMES2',
+    })
+  })
+
+  it('lookupLoincTypes sends nothing for an empty list', async () => {
+    const fetchFn = answering(TYPES)
+    expect(await lookupLoincTypes([], { fetchFn })).toEqual({
+      ok: true,
+      value: {},
+    })
+    expect(fetchFn).not.toHaveBeenCalled()
+  })
+
+  it('lookupScale asks tx.fhir.org for the scale with the FHIR header', async () => {
+    const fetchFn = answering(scaleAnswer('SemiQn'))
+    await lookupScale('2756-5', { fetchFn })
+    const url = urlOf(fetchFn)
+    expect(TX_LOOKUP_URL).toBe('https://tx.fhir.org/r4/CodeSystem/$lookup')
+    expect(url).toBe(
+      'https://tx.fhir.org/r4/CodeSystem/$lookup?system=http%3A%2F%2Floinc.org&code=2756-5&property=SCALE_TYP',
+    )
+    expect(Object.fromEntries(new URL(url).searchParams)).toEqual({
+      system: 'http://loinc.org',
+      code: '2756-5',
+      property: 'SCALE_TYP',
+    })
+    const init = fetchFn.mock.calls[0]![1]
+    expect(new Headers(init?.headers).get('Accept')).toBe(
+      'application/fhir+json',
+    )
+    expect(init?.signal).toBeInstanceOf(AbortSignal)
   })
 
   it('isValidUcum puts the encoded unit in the path', async () => {
@@ -131,17 +228,36 @@ describe('request URLs', () => {
 })
 
 describe('recorded answers', () => {
-  it('searchLoinc reads a numeric code with its unit', async () => {
-    expect(await searchLoinc('4548-4', { fetchFn: answering(HBA1C) })).toEqual({
+  it('searchLoinc reads a code with its unit and no type', async () => {
+    expect(
+      await searchLoinc('4548-4', { fetchFn: answering(HBA1C_SEARCH) }),
+    ).toEqual({
       ok: true,
       value: [
         {
           code: '4548-4',
           display: 'Hemoglobin A1c/Hemoglobin.total in Blood',
-          type: 'quantitative',
+          type: null,
           units: ['%'],
         },
       ],
+    })
+  })
+
+  it('searchLoinc ignores synonyms if NLM sends them anyway', async () => {
+    const result = await searchLoinc('4548-4', { fetchFn: answering(HBA1C) })
+    expect(result.ok && result.value[0].type).toBe(null)
+  })
+
+  it('lookupLoinc reads the type from the synonyms', async () => {
+    expect(await lookupLoinc('4548-4', { fetchFn: answering(HBA1C) })).toEqual({
+      ok: true,
+      value: {
+        code: '4548-4',
+        display: 'Hemoglobin A1c/Hemoglobin.total in Blood',
+        type: 'quantitative',
+        units: ['%'],
+      },
     })
   })
 
@@ -183,7 +299,7 @@ describe('recorded answers', () => {
     const body = JSON.stringify([
       2,
       ['1-8', '2-6'],
-      { datatype: ['REAL'], units: [[{ unit: 'mg/dL' }, { unit: 'g/L' }]] },
+      { units: [[{ unit: 'mg/dL' }, { unit: 'g/L' }]] },
       [
         ['1-8', 'First'],
         ['2-6', 'Second'],
@@ -195,33 +311,77 @@ describe('recorded answers', () => {
         {
           code: '1-8',
           display: 'First',
-          type: 'quantitative',
+          type: null,
           units: ['mg/dL', 'g/L'],
         },
-        { code: '2-6', display: 'Second', type: 'other', units: [] },
+        { code: '2-6', display: 'Second', type: null, units: [] },
       ],
     })
   })
 
-  it('reads the code type from the data type for now', async () => {
+  it('lookupLoinc gives a null type when the synonyms name no scale', async () => {
     const body = JSON.stringify([
-      4,
-      ['1-8', '2-6', '3-4', '4-2'],
-      { datatype: ['REAL', 'CWE', 'ST', 'CNE'], units: [null, null] },
-      [
-        ['1-8', 'First'],
-        ['2-6', 'Second'],
-        ['3-4', 'Third'],
-        ['4-2', 'Fourth'],
-      ],
+      1,
+      ['2756-5'],
+      { RELATEDNAMES2: ['Chemistry; SmQn; UA'], units: [[{ unit: '[pH]' }]] },
+      [['2756-5', 'pH of Urine']],
     ])
-    const result = await searchLoinc('x', { fetchFn: answering(body) })
-    expect(result.ok && result.value.map((item) => item.type)).toEqual([
-      'quantitative',
-      'nominal',
-      'other',
-      'nominal',
-    ])
+    const result = await lookupLoinc('2756-5', { fetchFn: answering(body) })
+    expect(result.ok && result.value?.type).toBe(null)
+    const bare = '[1,["2756-5"],null,[["2756-5","pH of Urine"]]]'
+    const missing = await lookupLoinc('2756-5', { fetchFn: answering(bare) })
+    expect(missing.ok && missing.value?.type).toBe(null)
+  })
+
+  it('lookupLoincTypes maps each code to the type of its synonyms', async () => {
+    expect(
+      await lookupLoincTypes(['2756-5', '8480-6', '72166-2', '99999-9'], {
+        fetchFn: answering(TYPES),
+      }),
+    ).toEqual({
+      ok: true,
+      value: { '2756-5': null, '8480-6': 'quantitative', '72166-2': 'nominal' },
+    })
+  })
+
+  it('lookupLoincTypes gives an empty map when NLM knows no code', async () => {
+    expect(
+      await lookupLoincTypes(['99999-9'], { fetchFn: answering(NO_TYPES) }),
+    ).toEqual({ ok: true, value: {} })
+  })
+
+  it.each([
+    ['Qn', 'quantitative'],
+    ['SemiQn', 'quantitative'],
+    ['Ord', 'ordinal'],
+    ['OrdQn', 'ordinal'],
+    ['Nom', 'nominal'],
+    ['Nar', 'other'],
+    ['Doc', 'other'],
+    ['-', null],
+  ])('lookupScale reads the scale %s as %s', async (scale, type) => {
+    expect(
+      await lookupScale('2756-5', { fetchFn: answering(scaleAnswer(scale)) }),
+    ).toEqual({ ok: true, value: type })
+  })
+
+  it('lookupScale gives null for a 404', async () => {
+    expect(
+      await lookupScale('99999-9', { fetchFn: answering(NOT_FOUND, 404) }),
+    ).toEqual({ ok: true, value: null })
+    expect(
+      await lookupScale('99999-9', { fetchFn: answering('', 404) }),
+    ).toEqual({ ok: true, value: null })
+  })
+
+  it('lookupScale gives null when the scale property is missing', async () => {
+    expect(await lookupScale('1-8', { fetchFn: answering(NO_SCALE) })).toEqual({
+      ok: true,
+      value: null,
+    })
+    expect(
+      await lookupScale('1-8', { fetchFn: answering(scaleAnswer(null)) }),
+    ).toEqual({ ok: true, value: null })
   })
 
   it('searchUcum reads codes and names', async () => {
@@ -251,6 +411,11 @@ describe('failures', () => {
     ['lookupLoinc', (fetchFn: typeof fetch) => lookupLoinc('1-8', { fetchFn })],
     ['isValidUcum', (fetchFn: typeof fetch) => isValidUcum('g', { fetchFn })],
     ['searchUcum', (fetchFn: typeof fetch) => searchUcum('g', { fetchFn })],
+    [
+      'lookupLoincTypes',
+      (fetchFn: typeof fetch) => lookupLoincTypes(['1-8'], { fetchFn }),
+    ],
+    ['lookupScale', (fetchFn: typeof fetch) => lookupScale('1-8', { fetchFn })],
   ] as const
 
   it.each(calls)('%s gives ok false on a network error', async (_n, call) => {
@@ -286,6 +451,27 @@ describe('failures', () => {
       ok: false,
     })
   })
+
+  it.each([
+    '[1]',
+    '["1",["1-8"],null]',
+    '[1,"1-8",null]',
+    '[1,[18],null]',
+    '[1,["1-8"],"extra"]',
+  ])('a type answer of the wrong shape gives ok false: %s', async (body) => {
+    expect(
+      await lookupLoincTypes(['1-8'], { fetchFn: answering(body) }),
+    ).toEqual({ ok: false })
+  })
+
+  it.each(['[]', '{"resourceType":"Parameters"}', '{"parameter":"x"}'])(
+    'a scale answer of the wrong shape gives ok false: %s',
+    async (body) => {
+      expect(await lookupScale('1-8', { fetchFn: answering(body) })).toEqual({
+        ok: false,
+      })
+    },
+  )
 
   it.each(calls)('%s gives ok false after the timeout', async (_n, call) => {
     const timeout = vi
@@ -326,6 +512,10 @@ describe('the caller’s signal', () => {
         isValidUcum('g', opts),
       (opts: { fetchFn: typeof fetch; signal: AbortSignal }) =>
         searchUcum('g', opts),
+      (opts: { fetchFn: typeof fetch; signal: AbortSignal }) =>
+        lookupLoincTypes(['1-8'], opts),
+      (opts: { fetchFn: typeof fetch; signal: AbortSignal }) =>
+        lookupScale('1-8', opts),
     ]
     for (const call of calls) {
       const controller = new AbortController()

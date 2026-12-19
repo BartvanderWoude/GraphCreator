@@ -4,7 +4,6 @@ import {
   EXTENDED_EXAMPLE_YAML,
   extendedExample,
 } from './adjustment'
-import { practiceGraph } from './helpers'
 import {
   adjusted,
   adjustmentOf,
@@ -39,9 +38,7 @@ describe('adjustment lesson', () => {
 
   it('loads the practice graph of LESSONS.md, exported for lessons 12 and 14', () => {
     expectPracticeGraphAsInDoc(lesson)
-    expect(practiceGraph(EXTENDED_EXAMPLE_YAML)).toEqual(
-      practiceGraph(practiceYaml('adjustment') ?? ''),
-    )
+    expect(EXTENDED_EXAMPLE_YAML).toBe(practiceYaml('adjustment'))
     expect(extendedExample()).toEqual(sample)
     expect(extendedExample()).not.toBe(sample)
     expect(sample.nodes.map((n) => [n.name, n.role])).toEqual([
