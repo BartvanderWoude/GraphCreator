@@ -308,3 +308,91 @@ test('nothing is sent to the code service during a lesson', async ({
   await page.waitForTimeout(800)
   expect(requests).toEqual([])
 })
+
+const suggestedCodes = (page: Page, name: string) =>
+  codes(page)
+    .getByRole('list', { name: `Suggested for "${name}"` })
+    .getByRole('listitem')
+
+test('the usual code comes first although the code service lists it last', async ({
+  page,
+}) => {
+  await open(page, {
+    loinc: [
+      {
+        code: '55454-3',
+        display: 'Deprecated Hemoglobin A1c in Blood',
+        datatype: 'REAL',
+        also: 'HbA1c',
+      },
+      {
+        code: '41960-6',
+        display: 'Type of HbA1c measurement device',
+        datatype: 'ST',
+      },
+      {
+        code: '86910-7',
+        display: 'Hemoglobin A1c/Hemoglobin.total goal Blood',
+        datatype: 'REAL',
+        units: ['%'],
+        also: 'HbA1c',
+      },
+      { ...HBA1C_HPLC, also: 'HbA1c' },
+      { ...HBA1C, also: 'HbA1c' },
+    ],
+  })
+  await addNamedNode(page, 'HbA1c')
+
+  const rows = suggestedCodes(page, 'HbA1c')
+  await expect(rows).toHaveCount(2)
+  await expect(rows.nth(0)).toHaveAccessibleName('LOINC 4548-4')
+  await expect(rows.nth(0)).toContainText('%')
+  await expect(rows.nth(1)).toHaveAccessibleName('LOINC 17856-6')
+
+  await codes(page).getByRole('button', { name: 'More…' }).click()
+  const results = page
+    .getByRole('dialog', { name: 'Find a code for "HbA1c"' })
+    .getByRole('list', { name: 'Measurements' })
+    .getByRole('listitem')
+  await expect(results).toHaveCount(5)
+  await expect(results.nth(0)).toContainText('LOINC 4548-4')
+  await expect(results.nth(4)).toContainText(/Deprecated|device|goal/)
+})
+
+test('both unit versions are suggested, and the unit of the node decides which is first', async ({
+  page,
+}) => {
+  await open(page, { ...NLM, validUnits: ['mg/dL', 'umol/L'] })
+  await addNamedNode(page, 'creatinine')
+
+  const rows = suggestedCodes(page, 'creatinine')
+  await expect(rows).toHaveCount(4)
+  await expect(rows.nth(0)).toHaveAccessibleName('LOINC 14682-9')
+  await expect(rows.nth(0)).toContainText('umol/L')
+  await expect(rows.nth(1)).toHaveAccessibleName('LOINC 2160-0')
+  await expect(rows.nth(1)).toContainText('mg/dL')
+
+  await choose(page, 'Type', 'Continuous')
+  const unit = panel(page).getByRole('textbox', { name: 'Unit' })
+  await unit.fill('mg/dL')
+  await unit.press('Enter')
+  await expect(rows.nth(0)).toHaveAccessibleName('LOINC 2160-0')
+  await expect(rows.nth(1)).toHaveAccessibleName('LOINC 14682-9')
+})
+
+test('common measurements are still suggested when the code service is down', async ({
+  page,
+}) => {
+  await open(page, { down: true })
+  await addNamedNode(page, 'creatinine')
+
+  const rows = suggestedCodes(page, 'creatinine')
+  await expect(rows.nth(0)).toHaveAccessibleName('LOINC 14682-9')
+  await rows.nth(0).getByRole('button', { name: 'Add 14682-9' }).click()
+  await expect(
+    codes(page).getByRole('listitem', { name: 'LOINC 14682-9' }),
+  ).toBeVisible()
+  await expect(panel(page).getByRole('textbox', { name: 'Unit' })).toHaveValue(
+    'umol/L',
+  )
+})

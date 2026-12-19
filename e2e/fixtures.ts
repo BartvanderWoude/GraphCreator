@@ -10,6 +10,7 @@ export interface NlmLoinc {
   display: string
   datatype?: string
   units?: string[]
+  also?: string
 }
 
 export interface NlmAnswers {
@@ -40,8 +41,12 @@ export async function mockNlm(page: Page, answers: NlmAnswers = {}) {
       const hits = loinc.filter((item) =>
         exact
           ? item.code.toLowerCase() === terms
-          : `${item.code} ${item.display}`.toLowerCase().includes(terms),
+          : `${item.code} ${item.display} ${item.also ?? ''}`
+              .toLowerCase()
+              .includes(terms),
       )
+      const max = Number(url.searchParams.get('maxList') ?? '7')
+      hits.splice(max)
       return route.fulfill({
         json: [
           hits.length,

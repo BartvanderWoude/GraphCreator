@@ -27,6 +27,7 @@ import {
 } from '@/components/ui/tooltip'
 import { CODES, FIELD_TIPS } from '@/lib/copy'
 import { checkCodeFormat, codeKey, systemLabel } from '@/model/codes'
+import { orderForUnit, SHOWN_SUGGESTIONS } from '@/model/commonCodes'
 import type { GNode, NodeCode } from '@/model/graph'
 import { useGraphStore } from '@/store/graphStore'
 import { useLessonStore } from '@/store/lessonStore'
@@ -37,7 +38,6 @@ import {
   type CodeStatus,
 } from '@/store/lookupStore'
 
-const MAX_SUGGESTIONS = 3
 const HINT = 'text-[13px] leading-[1.4] text-muted-foreground'
 
 export function CodesSection({ node }: { node: GNode }) {
@@ -82,7 +82,7 @@ export function CodesSection({ node }: { node: GNode }) {
 
   const pending = suggestion?.status === 'pending'
   const items = suggesting && !pending ? (suggestion?.items ?? []) : []
-  const suggested = items.slice(0, MAX_SUGGESTIONS)
+  const suggested = orderForUnit(items, node.unit).slice(0, SHOWN_SUGGESTIONS)
 
   return (
     <div
@@ -125,19 +125,22 @@ export function CodesSection({ node }: { node: GNode }) {
           </p>
           <ul
             aria-labelledby={`${id}-suggested`}
-            className="flex flex-col gap-1"
+            className="flex flex-col gap-2"
           >
             {suggested.map((item) => (
               <li
                 key={item.code}
                 aria-label={`${systemLabel('loinc')} ${item.code}`}
-                className="flex items-center gap-2"
+                className="flex items-start gap-2"
               >
-                <span title={item.display} className="min-w-0 flex-1 truncate">
-                  {item.display}
-                </span>
-                <span className="shrink-0 font-mono text-xs text-muted-foreground">
-                  {item.code}
+                <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                  <span title={item.display} className="line-clamp-2">
+                    {item.display}
+                  </span>
+                  <span className="flex flex-wrap gap-x-2 font-mono text-xs text-muted-foreground">
+                    <span>{item.code}</span>
+                    {item.units.length > 0 && <span>{item.units[0]}</span>}
+                  </span>
                 </span>
                 <Button
                   type="button"

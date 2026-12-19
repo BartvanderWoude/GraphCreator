@@ -30,11 +30,11 @@ import {
 import type { GNode, NodeCode } from '@/model/graph'
 import { CODE_SYSTEMS } from '@/model/schema'
 import { useGraphStore } from '@/store/graphStore'
-import { terminologyClient } from '@/store/lookupStore'
+import { rankedSearch } from '@/store/lookupStore'
 
 const OTHER_SYSTEM = 'other'
 const SEARCH_DELAY_MS = 300
-const SEARCH_MAX = 7
+const SHOWN_RESULTS = 25
 const HINT = 'text-[13px] leading-[1.4] text-muted-foreground'
 
 function kindLine(item: LoincItem): string {
@@ -80,18 +80,22 @@ export function FindCodeDialog({
     if (!open || terms === '') return
     const controller = new AbortController()
     const timer = setTimeout(() => {
-      terminologyClient()
-        .searchLoinc(terms, { max: SEARCH_MAX, signal: controller.signal })
-        .then(
-          (answer) => {
-            if (controller.signal.aborted) return
-            setResult({ terms, items: answer.ok ? answer.value : null })
-          },
-          () => {
-            if (controller.signal.aborted) return
-            setResult({ terms, items: null })
-          },
-        )
+      rankedSearch(terms, {
+        signal: controller.signal,
+        keepNoise: true,
+      }).then(
+        (answer) => {
+          if (controller.signal.aborted) return
+          setResult({
+            terms,
+            items: answer.ok ? answer.value.slice(0, SHOWN_RESULTS) : null,
+          })
+        },
+        () => {
+          if (controller.signal.aborted) return
+          setResult({ terms, items: null })
+        },
+      )
     }, query.delay)
     return () => {
       clearTimeout(timer)

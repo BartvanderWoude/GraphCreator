@@ -1,6 +1,8 @@
 import { create } from 'zustand'
+import { loadCommonCodes } from '@/lib/commonLoinc'
 import {
   isValidUcum,
+  LOINC_SEARCH_MAX,
   lookupLoinc,
   searchLoinc,
   searchUcum,
@@ -14,6 +16,7 @@ import {
   loincKind,
   suggestUcum,
 } from '@/model/codes'
+import { rankCandidates, SUGGESTION_POOL } from '@/model/commonCodes'
 import type { GNode, Graph, NodeCode } from '@/model/graph'
 import type { Issue } from '@/model/result'
 
@@ -50,7 +53,28 @@ export function terminologyClient(): TerminologyClient {
 }
 
 const LOINC_SYSTEM = 'loinc'
-const SUGGESTION_COUNT = 3
+
+export async function rankedSearch(
+  terms: string,
+  opts?: { signal?: AbortSignal; keepNoise?: boolean },
+): Promise<Lookup<LoincItem[]>> {
+  const common = await loadCommonCodes()
+  let answer: Lookup<LoincItem[]>
+  try {
+    answer = await client.searchLoinc(terms, {
+      max: LOINC_SEARCH_MAX,
+      signal: opts?.signal,
+    })
+  } catch (error) {
+    if (opts?.signal?.aborted) throw error
+    answer = { ok: false }
+  }
+  const ranked = rankCandidates(terms, answer.ok ? answer.value : [], common, {
+    keepNoise: opts?.keepNoise,
+  })
+  if (!answer.ok && ranked.length === 0) return { ok: false }
+  return { ok: true, value: ranked }
+}
 
 const waiting: (() => Promise<void>)[] = []
 let running = 0
@@ -159,10 +183,10 @@ export const useLookupStore = create<LookupState>()((set, get) => ({
       },
     }))
     ask(
-      () => client.searchLoinc(key, { max: SUGGESTION_COUNT }),
+      () => rankedSearch(key),
       (answer) => {
         const entry: LookupState['suggestions'][string] = answer.ok
-          ? { status: 'ok', items: answer.value.slice(0, SUGGESTION_COUNT) }
+          ? { status: 'ok', items: answer.value.slice(0, SUGGESTION_POOL) }
           : { status: 'unchecked', items: [] }
         set((s) => ({ suggestions: { ...s.suggestions, [key]: entry } }))
       },

@@ -1,6 +1,6 @@
 # Medical codes design
 
-**Status:** design agreed 2026-12-19; waves 36–38 (phases 80–88) are implemented: the contracts, the parts, and the wiring into the editor with end-to-end tests. Better code suggestions (sections 3.7 and 4.9, agreed 2026-12-19) are being built: waves 39–40 (phases 89–92: the common list, its loader, the ranking, the wider search) are done; wave 41 (phase 93, wiring into the editor) is not, so the editor still shows NLM's order. This document is the brief for the implementation sessions. It extends [SPEC.md](SPEC.md), whose sections 3–7 stay binding; where this document changes a rule of SPEC.md, it says so. Phases and waves are numbered on from SPEC.md (phase 80, wave 36). Find status with `grep -n "^### Wave\|^#### Phase" docs/CODES_SPEC.md`.
+**Status:** design agreed 2026-12-19; waves 36–38 (phases 80–88) are implemented: the contracts, the parts, and the wiring into the editor with end-to-end tests. Better code suggestions (sections 3.7 and 4.9, agreed 2026-12-19) are implemented too (waves 39–41, phases 89–93). This document is the brief for the implementation sessions. It extends [SPEC.md](SPEC.md), whose sections 3–7 stay binding; where this document changes a rule of SPEC.md, it says so. Phases and waves are numbered on from SPEC.md (phase 80, wave 36). Find status with `grep -n "^### Wave\|^#### Phase" docs/CODES_SPEC.md`.
 
 ## 1. Purpose
 
@@ -225,6 +225,7 @@ export interface ClientOpts { fetchFn?: typeof fetch; signal?: AbortSignal }
 export interface TerminologyClient { searchLoinc; lookupLoinc; isValidUcum; searchUcum }
 
 export const LOINC_SEARCH_URL = 'https://clinicaltables.nlm.nih.gov/api/loinc_items/v3/search'
+export const LOINC_SEARCH_MAX = 500
 export const UCUM_SEARCH_URL = 'https://clinicaltables.nlm.nih.gov/api/ucum/v3/search'
 export const UCUM_VALID_URL = 'https://ucum.nlm.nih.gov/ucum-service/v1/isValidUCUM/'
 export const LOOKUP_TIMEOUT_MS = 8000
@@ -236,7 +237,7 @@ export const LOOKUP_TIMEOUT_MS = 8000
 
 | Function | Request | Answer |
 |---|---|---|
-| `searchLoinc` | `GET https://clinicaltables.nlm.nih.gov/api/loinc_items/v3/search?terms=<terms>&maxList=<max, default 7>&df=LOINC_NUM,LONG_COMMON_NAME&ef=datatype,units` | `[total, [codes], {datatype: [...], units: [[{unit}]...]}, [[code, name]...]]` |
+| `searchLoinc` | `GET https://clinicaltables.nlm.nih.gov/api/loinc_items/v3/search?terms=<terms>&type=question&maxList=<max, default 7, at most 500>&df=LOINC_NUM,LONG_COMMON_NAME&ef=datatype,units` | `[total, [codes], {datatype: [...], units: [[{unit}]...]}, [[code, name]...]]` |
 | `lookupLoinc` | the same with `sf=LOINC_NUM&maxList=5`; the item whose code equals the asked code exactly, or `null` | as above |
 | `isValidUcum` | `GET https://ucum.nlm.nih.gov/ucum-service/v1/isValidUCUM/<encodeURIComponent(unit)>` | the text `true` or `false` |
 | `searchUcum` | `GET https://clinicaltables.nlm.nih.gov/api/ucum/v3/search?terms=<terms>&maxList=<max, default 7>&df=cs_code,name` | `[total, [codes], null, [[code, name]...]]` |
@@ -274,7 +275,7 @@ export const MAX_LOOKUPS_AT_ONCE = 4
 - Keys: `loinc` by code, `ucum` by unit, `suggestions` by the trimmed node name.
 - `ok`: NLM answered and knows the code or unit. `unknown`: NLM answered and does not. `unchecked`: NLM could not be asked. `pending`: a request is out.
 - `checkGraph` starts a lookup for every LOINC code (system `loinc`) that passes `checkCodeFormat` and every `unit` that has no entry yet. An `unchecked` entry is not asked again on every edit, only after `retryUnchecked`. At most 4 requests run at once, suggestions included; the rest wait in a queue.
-- `suggestFor(name)` runs `searchLoinc(name, { max: 3 })` once per name.
+- `suggestFor(name)` runs `rankedSearch(name)` (4.9) once per name and keeps the first 12 ranked results.
 - `retryUnchecked` removes `unchecked` entries (codes, units and suggestions) so the next `checkGraph` asks again. It is called on the browser's `online` event.
 - `setTerminologyClient` replaces the four client functions, for unit tests; `terminologyClient()` returns the current ones. The store always calls NLM through it.
 - `lookupWarnings` and `codeStatus` are pure; 4.2 gives the rules.
@@ -422,7 +423,7 @@ Medicine to find codes. Do not enter patient data.
 ```
 
 - **List:** one row per code: status mark, system label, code, display (cut off with the full text in a tooltip), a remove button. The first row is the primary code; a row can be moved to the top with a "Make primary" entry in its tooltip menu. Marks: `✓` ok, `!` warning (the warning text in the tooltip), `…` pending, `?` not checked (tooltip: `Could not reach the code service, so this code is not checked.`), `·` format-only (tooltip: `Checked for its form only; this code system cannot be looked up.`).
-- **Suggestions:** shown when the node has no LOINC code, the graph is not locked and no lesson is active. `suggestFor(node.name)` is called when the editor shows the node and after a rename is committed (the existing `renameNode` call), not while typing. Up to four results, ranked and shown as in 4.9 (three before wave 41); while pending nothing is shown; with no results or NLM unreachable only the button `Find a code` is shown.
+- **Suggestions:** shown when the node has no LOINC code, the graph is not locked and no lesson is active. `suggestFor(node.name)` is called when the editor shows the node and after a rename is committed (the existing `renameNode` call), not while typing. Up to four results, ranked and shown as in 4.9; while pending nothing is shown; with no results or NLM unreachable only the button `Find a code` is shown.
 - **Add:** appends `{ system: 'loinc', code, display }` and applies the autofill of 4.5 in the same patch.
 - **More… / Find a code:** opens the dialog of 4.4.
 - **Locked graph:** the list is read-only, with no suggestions and no buttons, like the other fields.
@@ -526,8 +527,9 @@ Rule 3 is what finds measurements that are not lab tests, without any list: LOIN
 
 **Where it runs.**
 
-- `suggestFor(name)` in the lookup store loads the common list, searches NLM, ranks, and keeps the first `SUGGESTION_POOL` (12) entries under the name. When NLM cannot be reached and `matchCommon` finds entries, those are stored with status `ok`; with none the status is `unchecked` as before.
-- `CodesSection` applies `orderForUnit` with the node's unit and shows the first four entries. Each row shows the entry's first unit, in muted text before the code, when it has one.
+- `rankedSearch(terms, opts?)` in the lookup store loads the common list, searches NLM with `max: LOINC_SEARCH_MAX`, and ranks; `opts` are `signal` and `keepNoise`. It answers `{ ok: false }` only when NLM cannot be reached and the common list has no match.
+- `suggestFor(name)` calls `rankedSearch` and keeps the first `SUGGESTION_POOL` (12) entries under the name. When NLM cannot be reached and `matchCommon` finds entries, those are stored with status `ok`; with none the status is `unchecked` as before.
+- `CodesSection` applies `orderForUnit` with the node's unit and shows the first four entries. A row has two lines: the name (cut off after two lines, the full text in a tooltip), and below it the code and the entry's first unit in muted text.
 - `FindCodeDialog` ranks its results with `keepNoise: true` and shows the first 25. A row whose NLM search failed shows the `matchCommon` entries when there are any, and the "could not reach" line otherwise.
 
 **Acceptance.** The rule is judged by this table, run in `commonCodes.test.ts` against NLM answers recorded in phase 89. "First" means position 1 after `rankCandidates`; a pair is given as molar, then mass.
@@ -632,6 +634,7 @@ The notices appear at the foot of the Find a code dialog, in README.md and in FO
 | Reading the US PDF | Rows are found by the LOINC code at the start of a line, the rank by its place under the `Rank` heading | Only rows that start with the sheet's row number | Found while building phase 89: half of the rows have their row number on another line. The two editions agree on the first ranks (creatinine, hemoglobin, potassium), which also confirms that the SI list is in rank order. |
 | A plain name among the first four | The closest plain-named code takes the third place when the first four are all lab tests | Leave "Alcohol use" below the ethanol tests; a rule for the word "alcohol" | Found while building phase 90: the acceptance row for alcohol failed. The rule is general and serves the wish that lifestyle variables are found. |
 | The hemoglobin row of the acceptance table | The molar code `59260-0`, then `718-7` | `718-7` first, as first written | The row was written before the molar-first rule was applied to it; hemoglobin has both unit versions. |
+| Layout of a suggestion | Two lines: the name, then code and unit | One line with the name cut off | Found while trying phase 93 in the browser: with the unit added, one line left room for about ten letters of the name. |
 | A mark for common codes | None; the order is the signal | A "common" badge | Keeps the rows quiet. |
 | The unit tip in `e2e/editing.spec.ts` | Phase 80 also updates the test's own copy of the tip | Leave it to phase 88 | Deviation found while building: the test hard-codes the text, so the suite failed without it. The tip was also shortened to fit the 30-word limit that `copy.test.ts` checks. |
 
@@ -797,7 +800,7 @@ Phases: 89. Parallel: single phase. Integration check after the wave: all checks
 - **Done when:** all checks pass; the data file has between 2,000 and 2,600 entries; every expected code of the table in 4.9 that is a lab test is in the data file (report any that is not); the app behaves as before.
 - **Out of scope:** any ranking, any change to the client, the store or the components.
 
-### Wave 40: Ranking parts [x]
+### Wave 40: Ranking parts [x] (616a5b8)
 
 Phases: 90, 91, 92. Parallel: yes. Integration check after the wave: all checks.
 
@@ -833,11 +836,11 @@ Phases: 90, 91, 92. Parallel: yes. Integration check after the wave: all checks.
 - **Done when:** `npx prettier --check README.md` passes and the links work.
 - **Out of scope:** the licence wording (GitHub issue #14).
 
-### Wave 41: Ranked suggestions [ ]
+### Wave 41: Ranked suggestions [x]
 
 Phases: 93. Parallel: single phase. Integration check after the wave: all checks.
 
-#### Phase 93: Ranked suggestions in the editor [ ]
+#### Phase 93: Ranked suggestions in the editor [x]
 
 - **Goal:** the editor and the dialog show ranked codes with their units.
 - **Depends on:** 90–92.
@@ -877,7 +880,7 @@ Phases: 93. Parallel: single phase. Integration check after the wave: all checks
 - **`suggestUcum` details:** `ms` is offered `m` (the trailing-s rule), which only shows if NLM ever calls `ms` unknown; only the micro sign `µ` is matched, not the Greek letter `μ`.
 - **A LOINC code written with the URI system** (`http://loinc.org` instead of `loinc`) is not looked up.
 - **FORMAT.md:** its example carries a SNOMED CT label (see GitHub issue #16), and its older bullet "Compared with a clean wound (the first level)…" reads against the no-reference-level rule; both are left for a later pass.
-- **Search ranking:** designed in 3.7 and 4.9; waves 39–40 are built, wave 41 is not (GitHub issue #17). Until then the editor shows NLM's first three results in NLM's order.
+- **Search ranking:** built (3.7, 4.9; GitHub issue #17). Tried against the live service on 2026-12-19: "HbA1c" gives `4548-4` first, "creatinine" the molar and the mass code, "Systolic blood pressure" `8480-6`, "Alcohol" the two ethanol tests and then "Alcohol use", "Smoking" the smoking status codes. Until then the editor shows NLM's first three results in NLM's order.
 - **Age of the common lists:** LOINC says the ranks of the SI edition are frozen until it has new frequency data, and the US guide is from 2017. They are still the best public signal. The SI list is read from the Swiss lab-order guide's copy; if that copy goes away, LOINC's own download (free login) is the source.
 - **The common list ships LOINC names:** allowed with LOINC's notice; the exact wording is GitHub issue #14.
 - **Vague node names:** tested live, "BMI" and "temperature" put the usual code second or third (for "BMI" the first is "Estimated BMI greater than 40"), and "pregnant" finds survey questions; "Body temperature" and "Pregnancy status" find the right code. The acceptance table of 4.9 measures this.

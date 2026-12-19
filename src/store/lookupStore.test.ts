@@ -1,10 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { setCommonCodes } from '@/lib/commonLoinc'
 import type { LoincItem, Lookup, TerminologyClient } from '@/lib/terminology'
+import type { CommonCode } from '@/model/commonCodes'
 import type { GNode, Graph, NodeCode } from '@/model/graph'
 import {
   codeStatus,
   lookupWarnings,
   MAX_LOOKUPS_AT_ONCE,
+  rankedSearch,
   setTerminologyClient,
   terminologyClient,
   useLookupStore,
@@ -91,12 +94,14 @@ function messages(
 
 beforeEach(() => {
   useLookupStore.setState(initial, true)
+  setCommonCodes([])
   codesMock.checkCodeFormat.mockReset().mockReturnValue(null)
   codesMock.suggestUcum.mockReset().mockReturnValue(null)
 })
 
 afterEach(() => {
   setTerminologyClient(realClient)
+  setCommonCodes(null)
 })
 
 describe('lookupStore client', () => {
@@ -352,7 +357,7 @@ describe('checkGraph', () => {
 })
 
 describe('suggestFor', () => {
-  it('searches LOINC once per trimmed name with at most 3 results', async () => {
+  it('searches LOINC once per trimmed name and keeps the ranked results', async () => {
     const client = fakeClient({
       searchLoinc: vi.fn(async () => ({
         ok: true as const,
@@ -370,9 +375,12 @@ describe('suggestFor', () => {
     await settle()
 
     expect(client.searchLoinc).toHaveBeenCalledTimes(1)
-    expect(client.searchLoinc).toHaveBeenCalledWith('HbA1c', { max: 3 })
+    expect(client.searchLoinc).toHaveBeenCalledWith('HbA1c', {
+      max: 500,
+      signal: undefined,
+    })
     expect(store().suggestions).toEqual({
-      HbA1c: { status: 'ok', items: [HBA1C, SMOKING] },
+      HbA1c: { status: 'ok', items: [SMOKING, HBA1C] },
     })
   })
 
@@ -404,6 +412,95 @@ describe('suggestFor', () => {
     store().suggestFor('HbA1c')
     await settle()
     expect(client.searchLoinc).toHaveBeenCalledTimes(2)
+  })
+})
+
+describe('ranked suggestions', () => {
+  const MOLAR: CommonCode = {
+    code: '14682-9',
+    display: 'Creatinine [Moles/volume] in Serum or Plasma',
+    datatype: 'REAL',
+    unit: 'umol/L',
+    si: 1,
+  }
+  const MASS: CommonCode = {
+    code: '2160-0',
+    display: 'Creatinine [Mass/volume] in Serum or Plasma',
+    datatype: 'REAL',
+    unit: 'mg/dL',
+    us: 1,
+  }
+  const other = (index: number): LoincItem => ({
+    code: `${1000 + index}-0`,
+    display: `Creatinine in Fluid ${index}`,
+    datatype: 'REAL',
+    units: [],
+  })
+
+  it('puts common codes first and keeps a pool of 12', async () => {
+    setCommonCodes([MOLAR, MASS])
+    fakeClient({
+      searchLoinc: vi.fn(async () => ({
+        ok: true as const,
+        value: [
+          ...Array.from({ length: 20 }, (_, i) => other(i)),
+          {
+            code: '2160-0',
+            display: MASS.display,
+            datatype: 'REAL',
+            units: [],
+          },
+        ],
+      })),
+    })
+
+    store().suggestFor('creatinine')
+    await settle()
+    const items = store().suggestions.creatinine.items
+    expect(items).toHaveLength(12)
+    expect(items.slice(0, 2).map((item) => item.code)).toEqual([
+      '14682-9',
+      '2160-0',
+    ])
+    expect(items[1].units).toEqual(['mg/dL'])
+  })
+
+  it('suggests from the common list when NLM cannot be asked', async () => {
+    setCommonCodes([MOLAR, MASS])
+    fakeClient({ searchLoinc: vi.fn(async () => ({ ok: false as const })) })
+
+    store().suggestFor('creatinine')
+    await settle()
+    expect(store().suggestions.creatinine.status).toBe('ok')
+    expect(
+      store().suggestions.creatinine.items.map((item) => item.code),
+    ).toEqual(['14682-9', '2160-0'])
+  })
+
+  it('rankedSearch drops noise unless asked to keep it', async () => {
+    const gone: LoincItem = {
+      code: '55454-3',
+      display: 'Deprecated Hemoglobin A1c in Blood',
+      datatype: 'REAL',
+      units: [],
+    }
+    fakeClient({
+      searchLoinc: vi.fn(async () => ({
+        ok: true as const,
+        value: [gone, HBA1C],
+      })),
+    })
+
+    expect(await rankedSearch('HbA1c')).toEqual({ ok: true, value: [HBA1C] })
+    expect(await rankedSearch('HbA1c', { keepNoise: true })).toEqual({
+      ok: true,
+      value: [HBA1C, gone],
+    })
+  })
+
+  it('rankedSearch fails when NLM fails and the list has nothing', async () => {
+    fakeClient({ searchLoinc: vi.fn(async () => ({ ok: false as const })) })
+    expect(await rankedSearch('zzz')).toEqual({ ok: false })
   })
 })
 
