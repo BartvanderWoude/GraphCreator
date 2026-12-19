@@ -1,0 +1,647 @@
+# Medical codes design
+
+**Status:** design agreed 2026-12-19; wave 36 (phase 80, the contracts) is done, waves 37–38 (phases 81–88) are not built yet. This document is the brief for the implementation sessions. It extends [SPEC.md](SPEC.md), whose sections 3–7 stay binding; where this document changes a rule of SPEC.md, it says so. Phases and waves are numbered on from SPEC.md (phase 80, wave 36). Find status with `grep -n "^### Wave\|^#### Phase" docs/CODES_SPEC.md`.
+
+## 1. Purpose
+
+A GraphCreator DAG documents its variables: a name, a type, levels, a unit, a description. All of that is free text. When a colleague at another hospital opens the file, they have to guess which column of their own data a node called "HbA1c" or "Diabetes" stands for, and whether "years" and "a" are the same unit.
+
+Medicine has standard code books for exactly this:
+
+| Code book | What it names | Example |
+|---|---|---|
+| LOINC | Measurements, scores and questionnaire items | `4548-4` Hemoglobin A1c/Hemoglobin.total in Blood |
+| SNOMED CT | Findings, diagnoses, procedures | `44054006` Diabetes mellitus type 2 |
+| ICD-10-GM, ICD-10 | Diagnoses, as used for billing and statistics | `E11` |
+| ATC | Drugs and drug classes | `A10BA02` Metformin |
+| UCUM | Units of measure | `mg/dL`, `a` (year) |
+
+This design lets a node carry codes from these books and a unit in UCUM, stores them in the YAML file, and makes the editor find codes and check them while the user works. The aim is that a DAG drawn in one organisation can be applied to another organisation's data by code, not by guesswork.
+
+The target user is a doctor who may never have heard of LOINC. The editor therefore suggests codes from the node's name; nobody has to know which code book to look in.
+
+Background and the wider list of standards are in the research report summarised in [IDEAS.md](IDEAS.md) under "Medical codes".
+
+## 2. Overview
+
+- **Stored:** each node may have a list `codes` (code book, code, official label, optional version). A numeric node's `unit` is a UCUM code, with an optional human wording in `unit_label`. Both are in the GraphCreator YAML file and therefore in share links. The other export formats do not carry them.
+- **Checked offline:** the shape of every code (check digits, patterns). Pure functions in `src/model/codes.ts`, reported through `validateGraph` like every other warning.
+- **Checked online:** LOINC codes and units are looked up at the US National Library of Medicine (NLM) automatically. The answers are cached for the session in `src/store/lookupStore.ts` and shown as further warnings.
+- **Found:** the node editor shows up to three LOINC codes that match the node's name, and a "Find a code" dialog with one search box. SNOMED CT, ICD and ATC codes are typed by hand, because no free search service exists for them.
+- **Sent to NLM:** codes, units, typed search words and the names of nodes opened in the editor. Nothing else. There is still no backend; the browser calls NLM directly.
+
+```
+NodeEditor ── CodesSection ── FindCodeDialog
+     │             │                │
+     │             └──── lookupStore (session cache, statuses)
+     │                         │
+  UnitField ───────────────────┤
+                               └── src/lib/terminology.ts ── fetch ── NLM
+graphStore ── validateGraph ── src/model/codes.ts (offline format checks)
+```
+
+## 3. Formats and interfaces
+
+### 3.1 YAML file
+
+```yaml
+schema: graphcreator/0.1
+name: Metformin and HbA1c
+nodes:
+  - name: Age
+    var_type: continuous
+    unit: a
+    unit_label: years
+    pos: [0, 0]
+  - name: Type 2 diabetes
+    var_type: categorical
+    levels: ["no", "yes"]
+    codes:
+      - {system: snomed, code: "44054006", display: Diabetes mellitus type 2}
+      - {system: icd-10-gm, code: E11}
+    pos: [0, 160]
+  - name: Metformin use
+    role: exposure
+    var_type: categorical
+    levels: ["no", "yes"]
+    codes:
+      - {system: atc, code: A10BA02, display: Metformin}
+    pos: [300, 0]
+  - name: HbA1c
+    role: outcome
+    var_type: continuous
+    codes:
+      - {system: loinc, code: 4548-4, display: Hemoglobin A1c/Hemoglobin.total in Blood}
+    unit: "%"
+    pos: [300, 160]
+edges:
+  - from: Type 2 diabetes
+    to: Metformin use
+  - from: Metformin use
+    to: HbA1c
+  - from: Age
+    to: HbA1c
+```
+
+The schema stays `graphcreator/0.1`. The new keys are optional, so every older file is still valid and nothing is migrated.
+
+Node keys, in writing order (new ones in bold):
+
+`name`, `role`, `var_type`, `levels`, `shares`, `description`, **`codes`**, `unit`, **`unit_label`**, `form`, `pos`
+
+| Key | Type | Required | Meaning |
+|---|---|---|---|
+| `codes` | list of codes | no | The standard concepts the variable stands for. The first entry is the primary one. Missing means none; an empty list is not written. |
+| `unit` | text | no | The unit of a continuous or discrete variable as a UCUM code, such as `g`, `a` or `mg/dL`. Only with those two types. (Changed meaning: it was free text.) |
+| `unit_label` | text | no | The unit in everyday words, such as `years`. Only together with `unit`. |
+
+One code is a map with these keys, in this order, written in flow style on one line:
+
+| Key | Type | Required | Meaning |
+|---|---|---|---|
+| `system` | text | yes | The code book: a short name from 3.2, or a full URI starting with `http://` or `https://`. |
+| `code` | text | yes | The code, exactly as the code book writes it. Always text: `"44054006"` is quoted by the YAML 1.1 rule of [FORMAT.md](FORMAT.md). |
+| `display` | text | no | The code book's official label for the code. Stored so the file can be read without looking the code up. |
+| `version` | text | no | The release of the code book the label was taken from, such as `"2.83"`. |
+
+### 3.2 Systems
+
+| Short name | Label in the app | FHIR system URI | Search | Format check |
+|---|---|---|---|---|
+| `loinc` | LOINC | `http://loinc.org` | yes (NLM) | `^[0-9]{1,7}-[0-9]$` and the Mod 10 (Luhn) check digit |
+| `snomed` | SNOMED CT | `http://snomed.info/sct` | no | 6 to 18 digits, no leading zero, Verhoeff check digit |
+| `icd-10-gm` | ICD-10-GM | `http://fhir.de/CodeSystem/bfarm/icd-10-gm` | no | `^[A-Z][0-9]{2}(\.[0-9]{1,2})?[!*+]?$` |
+| `icd-10` | ICD-10 | `http://hl7.org/fhir/sid/icd-10` | no | same pattern as `icd-10-gm` |
+| `atc` | ATC | `http://www.whocc.no/atc` | no | `^[A-Z]([0-9]{2}([A-Z]([A-Z]([0-9]{2})?)?)?)?$` |
+
+A `system` that is a URI is kept as written and gets no format check. A reader converts a short name to its URI with this table; the result is a FHIR `Coding` (`system`, `code`, `display`, `version`). The URIs are to be checked against the HL7 terminology pages in phase 87 before FORMAT.md is published.
+
+UCUM is not a system in this table: a unit is not a code on the node, it has its own key (`unit`, FHIR system `http://unitsofmeasure.org`).
+
+### 3.3 In-memory graph (`src/model/graph.ts`, `src/model/schema.ts`)
+
+```ts
+export const CODE_SYSTEMS = ['loinc', 'snomed', 'icd-10-gm', 'icd-10', 'atc'] as const
+export type CodeSystem = (typeof CODE_SYSTEMS)[number]
+
+export interface NodeCode {
+  system: string
+  code: string
+  display?: string
+  version?: string
+}
+```
+
+`GNode` gains `codes?: NodeCode[]` and `unitLabel?: string`.
+
+`FileNodeSchema` gains:
+
+```ts
+codes: z.array(z.strictObject({
+  system: z.string(),
+  code: z.string(),
+  display: z.string().optional(),
+  version: z.string().optional(),
+})).optional(),
+unit_label: z.string().optional(),
+```
+
+`updateNode(graph, nodeId, patch)` keeps its signature and gains these clean-up rules, after the existing ones:
+
+- `unitLabel` goes through `optionalText` like `unit`.
+- If the type is not numeric, `unit` and `unitLabel` are both removed.
+- If `unit` is missing after the patch, `unitLabel` is removed.
+- Each code's `system` and `code` are trimmed; `display` and `version` go through `optionalText`. An empty `codes` list is removed.
+- `codes` and `unitLabel` join the list of keys deleted when `undefined`.
+
+Because `updateNode` takes one patch, a patch such as `{ codes, varType, unit }` is one undo step.
+
+### 3.4 Codes module (`src/model/codes.ts`, pure)
+
+```ts
+export const SYSTEM_URIS: Record<CodeSystem, string>
+export const SYSTEM_LABELS: Record<CodeSystem, string>
+
+export function isKnownSystem(system: string): system is CodeSystem
+export function isSystemUri(system: string): boolean
+export function systemLabel(system: string): string
+export function codeKey(code: Pick<NodeCode, 'system' | 'code'>): string
+
+export function checkCodeFormat(code: NodeCode): string | null
+export function loincCheckDigitOk(code: string): boolean
+export function snomedCheckDigitOk(code: string): boolean
+
+export function suggestUcum(text: string): string | null
+
+export type LoincKind = 'numeric' | 'coded' | 'other'
+export function loincKind(datatype: string | null): LoincKind
+export function kindFitsType(kind: LoincKind, varType: VarType | undefined): boolean
+export function typeForKind(kind: LoincKind): VarType | undefined
+```
+
+- `isSystemUri`: true when the text starts with `http://` or `https://` and has at least one character after it.
+- `systemLabel`: the label of 3.2 for a known system, the text itself for a URI.
+- `codeKey`: `` `${system}\u0000${code}` ``, used for duplicates and as the cache key.
+- `checkCodeFormat`: `null` when the code fits its system's format or the system is a URI, otherwise the reason as a sentence fragment, one of: `has a wrong check digit`, `does not look like a LOINC code (digits, a dash and one digit, such as 4548-4)`, `does not look like a SNOMED CT code (6 to 18 digits)`, `does not look like an ICD-10 code (such as E11 or E11.9)`, `does not look like an ATC code (such as A10BA02)`.
+- `suggestUcum(text)`: the UCUM code for a common everyday wording, or `null`. Matching trims, ignores case and a trailing `s`. The table:
+
+| Wording | UCUM | | Wording | UCUM |
+|---|---|---|---|---|
+| year, yr | `a` | | percent | `%` |
+| month | `mo` | | kg/m², kg/m^2 | `kg/m2` |
+| week | `wk` | | mmHg | `mm[Hg]` |
+| day | `d` | | bpm, beats/min | `/min` |
+| hour, hr | `h` | | µg, mcg | `ug` |
+| minute | `min` | | µmol/L | `umol/L` |
+| second, sec | `s` | | °C, celsius | `Cel` |
+| gram | `g` | | litre, liter | `L` |
+| kilogram | `kg` | | cm, mm, m | themselves |
+
+- `loincKind`: `REAL` gives `numeric`; `CNE` and `CWE` give `coded`; anything else, `null` included, gives `other`.
+- `kindFitsType`: false only for `numeric` with a categorical or ordinal type, and for `coded` with a continuous or discrete type. An untyped node and kind `other` always fit.
+- `typeForKind`: `numeric` gives `continuous`, `coded` gives `categorical`, `other` gives `undefined`.
+
+### 3.5 NLM client (`src/lib/terminology.ts`)
+
+No React, no store. Every function takes an optional `fetchFn` (default `globalThis.fetch`) and an optional `AbortSignal`, so tests pass a fake.
+
+```ts
+export interface LoincItem {
+  code: string
+  display: string
+  datatype: string | null
+  units: string[]
+}
+export interface UcumItem { code: string; name: string }
+
+export type Lookup<T> = { ok: true; value: T } | { ok: false }
+
+export function searchLoinc(terms: string, opts?: ClientOpts & { max?: number }): Promise<Lookup<LoincItem[]>>
+export function lookupLoinc(code: string, opts?: ClientOpts): Promise<Lookup<LoincItem | null>>
+export function isValidUcum(unit: string, opts?: ClientOpts): Promise<Lookup<boolean>>
+export function searchUcum(terms: string, opts?: ClientOpts & { max?: number }): Promise<Lookup<UcumItem[]>>
+
+export interface ClientOpts { fetchFn?: typeof fetch; signal?: AbortSignal }
+export interface TerminologyClient { searchLoinc; lookupLoinc; isValidUcum; searchUcum }
+
+export const LOINC_SEARCH_URL = 'https://clinicaltables.nlm.nih.gov/api/loinc_items/v3/search'
+export const UCUM_SEARCH_URL = 'https://clinicaltables.nlm.nih.gov/api/ucum/v3/search'
+export const UCUM_VALID_URL = 'https://ucum.nlm.nih.gov/ucum-service/v1/isValidUCUM/'
+export const LOOKUP_TIMEOUT_MS = 8000
+```
+
+`TerminologyClient` has the four functions below with the same signatures.
+
+`{ ok: false }` means NLM could not be asked (network error, a status other than 200, a body that is not the expected shape, or a timeout of 8 seconds). It never throws, except for an aborted signal, which rejects as `fetch` does.
+
+| Function | Request | Answer |
+|---|---|---|
+| `searchLoinc` | `GET https://clinicaltables.nlm.nih.gov/api/loinc_items/v3/search?terms=<terms>&maxList=<max, default 7>&df=LOINC_NUM,LONG_COMMON_NAME&ef=datatype,units` | `[total, [codes], {datatype: [...], units: [[{unit}]...]}, [[code, name]...]]` |
+| `lookupLoinc` | the same with `sf=LOINC_NUM&maxList=5`; the item whose code equals the asked code exactly, or `null` | as above |
+| `isValidUcum` | `GET https://ucum.nlm.nih.gov/ucum-service/v1/isValidUCUM/<encodeURIComponent(unit)>` | the text `true` or `false` |
+| `searchUcum` | `GET https://clinicaltables.nlm.nih.gov/api/ucum/v3/search?terms=<terms>&maxList=<max, default 7>&df=cs_code,name` | `[total, [codes], null, [[code, name]...]]` |
+
+`units` in the LOINC answer is `null` or a list of `{unit: "%"}`; the client flattens it to `string[]`. Verified on 2026-12-19: both hosts answer with `Access-Control-Allow-Origin: *`; `4548-4` returns datatype `REAL` and unit `%`; `72166-2` (Tobacco smoking status) returns `CNE`; an unknown code returns `[0, [], null, []]`; `isValidUCUM` returns `true` for `mg/dL` and `kg/m2` and `false` for `years` and `mmHg`.
+
+NLM's conditions that the client and the app respect: no key or registration; an advised maximum of 25 requests per second (the store sends at most 4 at a time); no availability promise; NLM logs the caller's IP address and the request; no patient data in requests.
+
+### 3.6 Lookup store (`src/store/lookupStore.ts`)
+
+A Zustand store without persistence: the cache lasts for the browser session.
+
+```ts
+export type LookupStatus = 'pending' | 'ok' | 'unknown' | 'unchecked'
+
+export interface LookupState {
+  loinc: Record<string, { status: LookupStatus; item?: LoincItem }>
+  ucum: Record<string, { status: LookupStatus }>
+  suggestions: Record<string, { status: LookupStatus; items: LoincItem[] }>
+
+  checkGraph(graph: Graph): void
+  suggestFor(name: string): void
+  retryUnchecked(): void
+}
+
+export function lookupWarnings(graph: Graph, state: Pick<LookupState, 'loinc' | 'ucum'>): Issue[]
+export function codeStatus(node: GNode, code: NodeCode, state: Pick<LookupState, 'loinc'>): CodeStatus
+export type CodeStatus = 'ok' | 'warning' | 'pending' | 'unchecked' | 'format-only'
+
+export function setTerminologyClient(client: TerminologyClient): void
+export function terminologyClient(): TerminologyClient
+export const MAX_LOOKUPS_AT_ONCE = 4
+```
+
+- Keys: `loinc` by code, `ucum` by unit, `suggestions` by the trimmed node name.
+- `ok`: NLM answered and knows the code or unit. `unknown`: NLM answered and does not. `unchecked`: NLM could not be asked. `pending`: a request is out.
+- `checkGraph` starts a lookup for every LOINC code that passes `checkCodeFormat` and every `unit` that has no entry yet or is `unchecked`. At most 4 requests run at once; the rest wait in a queue.
+- `suggestFor(name)` runs `searchLoinc(name, { max: 3 })` once per name.
+- `retryUnchecked` resets `unchecked` entries so the next `checkGraph` asks again. It is called on the browser's `online` event.
+- `setTerminologyClient` replaces the four client functions, for unit tests; `terminologyClient()` returns the current ones. The store always calls NLM through it.
+- `lookupWarnings` and `codeStatus` are pure; 4.2 gives the rules.
+
+## 4. Behaviour
+
+### 4.1 Validation (`validateGraph`, offline)
+
+Errors (the file does not open and is never saved in this state), in the wording style of the existing ones:
+
+| Condition | Message |
+|---|---|
+| `system` is neither a known short name nor a URI | `Node "N" has a code with system "X", which is not a known code system or a URI.` |
+| `code` is empty after trimming | `Node "N" has a code without a code.` |
+| the same system and code twice on one node | `Node "N" has the code X C more than once.` (X is the system label) |
+| `unit_label` without `unit` | `Node "N" has a unit label but no unit.` |
+| `unit_label` on a node that is not continuous or discrete | covered by the existing unit error, which now reads `Node "N" has a unit, but only continuous and discrete variables can have a unit.` for either key |
+
+Warnings (`nodeId` set, shown in the issues list and as the node's warning dot):
+
+| Condition | Message |
+|---|---|
+| `checkCodeFormat` gives a reason | `The X code "C" of "N" <reason>.` |
+
+The editor cannot produce the errors: the Codes block refuses an empty code and a duplicate, and offers only known systems plus a URI field that checks `isSystemUri`.
+
+### 4.2 Lookup checks (online)
+
+`lookupWarnings(graph, state)` returns, for every node:
+
+| Condition | Message |
+|---|---|
+| LOINC code with status `unknown` | `LOINC does not know the code "C" of "N".` |
+| LOINC code `ok`, the official name starts with `Deprecated` | `The LOINC code "C" of "N" is deprecated.` |
+| LOINC code `ok`, `display` present and different from the official name | `The label of LOINC code "C" on "N" differs from the official one ("<official>").` |
+| LOINC code `ok`, `kindFitsType` false, kind `numeric` | `LOINC code "C" is a number, but "N" is <categorical/ordinal>.` |
+| LOINC code `ok`, `kindFitsType` false, kind `coded` | `LOINC code "C" is a choice from a list, but "N" is <continuous/discrete>.` |
+| `unit` with status `unknown` | `The unit "U" of "N" is not a UCUM unit.` followed by ` Did you mean "<suggestUcum(U)>"?` when there is a suggestion |
+| LOINC code `ok` with example units, the node's `unit` is `ok` but not among them | `The unit "U" of "N" is not one LOINC lists for code "C" (<units, comma separated>).` |
+
+A label is compared after trimming, exactly. `pending` and `unchecked` entries give no warning.
+
+`codeStatus` is the mark the Codes block shows next to a code: `format-only` for every system except LOINC when the format is fine; `warning` when the code has a format or lookup warning; otherwise the LOINC entry's status (`ok`, `pending`, `unchecked`).
+
+Lifecycle:
+
+- `checkGraph(graph)` runs whenever the graph in `graphStore` changes (a subscription set up once in the app), so it covers opening a file, a share link, the autosaved graph after a reload, undo and every edit. It only asks for what the cache does not have.
+- Nothing is looked up while a lesson is active (`useLessonStore.getState().active !== null`).
+- A locked graph is still checked, because checking changes nothing; only suggestions are off (4.3).
+- The issues list is `validateGraph(graph).warnings` followed by `lookupWarnings(graph, lookupState)`. The warning count in the graph header counts both.
+- Saving never waits for a lookup and never fails because of one.
+
+### 4.3 Codes block (`CodesSection.tsx`, in the node editor)
+
+Placed below Description, for every node whatever its type or role.
+
+```
+CODES                                              (i)
+✓ LOINC      4548-4    Hemoglobin A1c/Hemoglobin.total in Blood   ✕
+· ICD-10-GM  E11                                                  ✕
+
+Suggested for "HbA1c"
+  Hemoglobin A1c/Hemoglobin.total in Blood          4548-4   Add
+  Hemoglobin A1c/Hemoglobin.total in Blood by HPLC  17856-6  Add
+  More…
+
+Names and search words are sent to the US National Library of
+Medicine to find codes. Do not enter patient data.
+```
+
+- **List:** one row per code: status mark, system label, code, display (cut off with the full text in a tooltip), a remove button. The first row is the primary code; a row can be moved to the top with a "Make primary" entry in its tooltip menu. Marks: `✓` ok, `!` warning (the warning text in the tooltip), `…` pending, `?` not checked (tooltip: `Could not reach the code service, so this code is not checked.`), `·` format-only (tooltip: `Checked for its form only; this code system cannot be looked up.`).
+- **Suggestions:** shown when the node has no LOINC code, the graph is not locked and no lesson is active. `suggestFor(node.name)` is called when the editor shows the node and after a rename is committed (the existing `renameNode` call), not while typing. Up to three results; while pending nothing is shown; with no results or NLM unreachable only the button `Find a code` is shown.
+- **Add:** appends `{ system: 'loinc', code, display }` and applies the autofill of 4.5 in the same patch.
+- **More… / Find a code:** opens the dialog of 4.4.
+- **Locked graph:** the list is read-only, with no suggestions and no buttons, like the other fields.
+
+### 4.4 Find a code dialog (`FindCodeDialog.tsx`)
+
+```
+Find a code for "HbA1c"
+
+A code says which standard measurement this variable is,
+so others can match it to their own data.
+
+┌──────────────────────────────────────────────────────┐
+│ HbA1c                                                │
+└──────────────────────────────────────────────────────┘
+MEASUREMENTS
+  Hemoglobin A1c/Hemoglobin.total in Blood
+      number · %                              LOINC 4548-4
+  Hemoglobin A1c/Hemoglobin.total in Blood by HPLC
+      number · %                              LOINC 17856-6
+
+Know the code already?  Enter a code by hand
+
+Search words are sent to the US National Library of Medicine.
+Do not enter patient data.
+<LOINC and UCUM notices>
+```
+
+- One search box, filled with the node's name, searched at once on opening and 300 ms after the last keystroke (`searchLoinc`, `max: 7`). An earlier request is aborted when a new one starts.
+- Each result shows the official name, a plain-words line from `loincKind` (`number`, `choice from a list`, nothing for `other`) and the first example unit, and the tag `LOINC <code>`.
+- Choosing a result adds the code as in 4.3 and closes the dialog.
+- No results: `No measurements found for "<terms>". Try other words, or enter a code by hand.` NLM unreachable: `Could not reach the code service. Check your connection and try again.`
+- **Enter a code by hand** swaps the result list for three fields: System (a select with the five labels of 3.2 and `Other (URI)`, which shows a URI field), Code, Label (optional). `Add code` is disabled while the code is empty, the URI is not a URI, or the node already has that code. A format problem is shown under the Code field as `This <reason>.` and does not block adding.
+- Diagnoses, drugs and procedures have no search in this version; the by-hand form is how they are added.
+
+### 4.5 Autofill when a LOINC code is added
+
+When a code is added from a suggestion or a search result, with `item` the chosen `LoincItem`:
+
+1. If the node has no variable type and `typeForKind(loincKind(item.datatype))` gives one, set it.
+2. If the node is then continuous or discrete, has no unit and `item.units` is not empty, set `unit` to `item.units[0]`.
+3. Codes, type and unit go into one `updateNode` patch, so one undo removes all three.
+4. A type or unit the node already has is never overwritten. A disagreement shows through the warnings of 4.2.
+5. A toast names what was filled in: `Added LOINC 4548-4. Set the type to Continuous and the unit to %.` or `Added LOINC 4548-4.`
+
+Adding a code by hand fills nothing in; the automatic lookup then checks it.
+
+### 4.6 Unit field (`UnitField.tsx`)
+
+The unit field moves out of `NodeEditor.tsx` into its own component and becomes two fields, shown for continuous and discrete nodes:
+
+```
+UNIT                                               (i)
+┌───────────────────────┐  ┌───────────────────────┐
+│ a                   ✓ │  │ years                 │
+└───────────────────────┘  └───────────────────────┘
+  UCUM code                  Label (optional)
+```
+
+- **Unit** commits on blur and Enter as today. 300 ms after the last keystroke `searchUcum(draft)` fills a list under the field (`mg/dL  milligram per deciliter`); choosing an entry commits its code. Placeholder: `e.g. g, a, mg/dL`.
+- **Mark** in the field from the `ucum` entry: `✓` ok, `!` unknown, `…` pending, `?` not checked.
+- **Fix:** when the unit is `unknown` and `suggestUcum(unit)` gives a code, a button under the field reads `Use "a" and keep "years" as the label`. One click commits `{ unit: 'a', unitLabel: 'years' }` in one patch; an existing label is kept. Without a suggestion the line reads `Not a UCUM unit. Type a name, such as milligram, to find one.`
+- **Label** is free text, commits on blur and Enter, and is disabled while the unit is empty.
+- `FIELD_TIPS.unit` becomes: `Unit: the unit a continuous or discrete variable is measured in, written the standard way (UCUM), such as g, a for years or mg/dL. The label is your own wording.`
+
+The unit is not drawn on the canvas or in images today, so the label appears in the editor and the file only.
+
+### 4.7 Export formats
+
+`toYaml` writes `codes` and `unit_label`; share links carry the YAML and so carry them too. dagitty (with details), GML, DOT and networkx JSON keep writing `unit` exactly as now and do not write codes or the label; reading them is unchanged. The format notes in `CodeDialog.tsx` for those four gain the sentence `Codes and unit labels are not included.`
+
+### 4.8 The no-backend rule
+
+SPEC.md section 1 and CLAUDE.md say that nothing about a graph is ever sent to a server. The rule becomes:
+
+> **No backend.** The app is static files. Graphs live in the browser (localStorage) and in files the user downloads and opens. A graph's structure, descriptions, notes and evidence never leave the browser. To find and check codes, the browser asks the US National Library of Medicine directly: it sends codes, units, typed search words and the names of nodes opened in the editor, and nothing else ([CODES_SPEC.md](CODES_SPEC.md)).
+
+## 5. Changes to existing modules
+
+| File | Change |
+|---|---|
+| `src/model/schema.ts` | `CODE_SYSTEMS`, `CodeSystem`; `codes` and `unit_label` in `FileNodeSchema` (3.3). |
+| `src/model/graph.ts` | `NodeCode`; `codes` and `unitLabel` on `GNode`; `updateNode` clean-up (3.3). |
+| `src/model/codes.ts` | New (3.4). |
+| `src/model/yaml.ts` | `parseYaml` copies `codes` (trimmed, empty optional texts dropped) and `unit_label`; `toYaml` writes them in the key order of 3.1, each code as a flow map. Messages for a malformed `codes` entry follow the existing zod wording (`Node "N": codes.0.code is missing.`). |
+| `src/model/validate.ts` | The errors and the format warning of 4.1. |
+| `src/lib/terminology.ts` | New (3.5). |
+| `src/store/lookupStore.ts` | New (3.6). |
+| `src/lib/copy.ts` | `FIELD_TIPS.unit` reworded, `FIELD_TIPS.codes` added (`Codes: the standard medical codes this variable stands for, such as a LOINC code for a lab value. Others use them to match the variable to their own data.`), a `CODES` object with every text of 4.3–4.6 and the two notices. |
+| `src/components/CodesSection.tsx`, `FindCodeDialog.tsx`, `UnitField.tsx` | New (4.3, 4.4, 4.6). |
+| `src/components/NodeEditor.tsx` | Uses `UnitField` and `CodesSection`; its own `UnitField` function is removed. |
+| `src/components/FileActions.tsx` | `warnings` is `validateGraph(graph).warnings` plus `lookupWarnings`. |
+| `src/components/CodeDialog.tsx` | The sentence of 4.7 in four format notes. |
+| `src/App.tsx` | The `graphStore` subscription that calls `checkGraph`, and the `online` listener. |
+| `docs/FORMAT.md` | `codes`, `unit`, `unit_label`, the systems table, the guarantees and warnings, the notices; the example gains one coded node. |
+| `README.md` | One sentence on codes and the two notices. |
+| `docs/SPEC.md`, `CLAUDE.md` | The rule of 4.8. |
+
+No new npm dependency and no new shadcn/ui component: the dialog uses `dialog`, `input`, `select`, `button`, `label` and `tooltip`, which exist.
+
+## 6. Licences and notices
+
+- **LOINC** is free to use; an app that shows LOINC content must show LOINC's copyright notice. The exact wording is to be copied from <https://loinc.org/kb/license/> (the page could not be read while this design was written; GitHub issue #14). Until then the placeholder is: `This material contains content from LOINC (http://loinc.org). LOINC is copyright © Regenstrief Institute, Inc. and the LOINC Committee and is available at no cost under the license at http://loinc.org/license.`
+- **UCUM:** `UCUM codes: Copyright © Regenstrief Institute, Inc. All rights reserved. Licensed under the UCUM License (https://ucum.org/license).` The app does not ship or change the UCUM tables; it only talks to a service that has them, which the UCUM licence allows.
+- **NLM:** the service is free and needs no registration. The app does not use NLM's name to promote itself; it names NLM only to say where requests go.
+- **SNOMED CT, ICD-10-GM, ATC:** the app ships none of their content. A user who types a SNOMED CT label needs their own SNOMED CT licence (free in Germany through BfArM, per country elsewhere); see Open issues.
+
+The notices appear at the foot of the Find a code dialog, in README.md and in FORMAT.md.
+
+## 7. Decisions and alternatives considered
+
+| Topic | Chosen | Alternatives considered | Why |
+|---|---|---|---|
+| How lookup works | Live calls to NLM from the browser, always on | Opt-in switch (recommended); offline format checks only; code lists bundled in the app | User's choice. GraphCreator is a browser tool and online by default; a switch is one more thing to explain. |
+| Code books | LOINC searchable; SNOMED CT, ICD-10-GM, ICD-10 and ATC typed and format-checked | LOINC and UCUM only; also HPO, MONDO, Orphanet through EBI OLS4 | Covers the report's first set without a server or a SNOMED licence. The rest is in IDEAS.md. |
+| YAML shape | `codes` list with short system names | FHIR-literal `concept.coding` with URIs; compact list with URIs | Reads like the rest of the file; the systems table converts to FHIR mechanically. |
+| What carries codes | Nodes and units | Also levels; nodes only | Coded levels touch levels, shares and per-level signs; deferred. |
+| Unit | `unit` is the UCUM code, `unit_label` the everyday wording | Keep `unit` free and add `unit_code` (recommended); one field checked softly | User's choice: one unit that is the standard one, with an optional alias. |
+| Name of the alias | `unit_label` | `unit_alias`, `unit_text` | Says which of the two people read. |
+| Fields of a code | `system`, `code`, `display`, optional `version`; first entry is primary | No version; an explicit `primary` flag | The label keeps the file readable offline; list order needs no extra rule. |
+| Other systems | Known short name or a full URI | Known names only; any text | Open for OMOP, HPO or local lists without a format change, while typos such as `lonic` are caught. |
+| Format version | Stay on `graphcreator/0.1` | Write `0.2` when codes are used (recommended); always write `0.2` | User's choice: there is one hosted copy of the app, which always reads older files. |
+| Old units | Warning with a one-click fix | Convert on open; warning only | The app does not rewrite files on its own. |
+| How units are checked | NLM's UCUM service | Own offline checker (recommended); both | User's choice: always up to date, no unit table to ship. Offline the unit shows as not checked. |
+| When codes are checked | Format always; lookup automatic | Lookup on a button (recommended); format only | User's choice. NLM supports it: one small request per code, cached for the session. |
+| Type check | LOINC data type against the node type, at pick and in the automatic check; nothing stored | Store the scale in the file; no check | NLM gives `datatype`, not LOINC's scale, so only number against choice can be told. |
+| Privacy rule | Reworded (4.8), with a note in the app | Also an off switch; reword without a note | People should see what is sent where they type it. |
+| Where the search lives | Suggestions in the node editor without asking, a dialog behind "More…" | Dialog only (recommended); a search box in the editor | User's choice: a doctor who does not know LOINC still gets a code offered. It means node names go to NLM, which 4.8 states. |
+| What the search covers | LOINC measurements | With a "Show diagnoses" button on NLM's ICD-10-CM (recommended); both at once | User's choice. ICD-10-CM is the US edition; diagnosis search is in IDEAS.md. |
+| Autofill | Fill an empty type and unit, warn on conflict | Offer only; warn only | Saves a step and never overwrites. |
+| Export formats | YAML and share links only | Also networkx and GML; every format that carries `unit` | The native file is the one meant for sharing between hospitals. |
+| Where the design lives | `docs/CODES_SPEC.md` | New sections in SPEC.md | SPEC.md is over 4,000 lines; IDEAS.md allows a `docs/<TOPIC>_SPEC.md`. |
+| Lessons and locked graphs | No lookups or suggestions in a lesson; a locked graph is checked but gets no suggestions | Same behaviour everywhere | Keeps lessons free of network calls; a locked graph cannot take a new code anyway. Made while writing; open to change. |
+| When suggestions are asked | Once per committed node name | On every keystroke | Fewer requests, and half-typed names are not sent. Made while writing; open to change. |
+| `version` | Stored when given, not filled in automatically | Always filled | NLM's search does not report the LOINC release per answer. |
+| Licence notices and URIs | Placeholders now, tracked as GitHub issues #14–#16 | Settle them before building | User's choice: first make the feature work and be useful, then sort out the legal wording and credits. |
+| The unit tip in `e2e/editing.spec.ts` | Phase 80 also updates the test's own copy of the tip | Leave it to phase 88 | Deviation found while building: the test hard-codes the text, so the suite failed without it. The tip was also shortened to fit the 30-word limit that `copy.test.ts` checks. |
+
+## 8. Implementation phases
+
+Phases form a dependency graph and are grouped into waves. Every phase in a wave depends only on phases in earlier waves and owns a disjoint set of files, so a wave can run in parallel (one sub agent per phase, "run wave N") or phase by phase. Each phase is one commit and leaves the full test suite passing. Status: `[ ]` to do, `[x]` done (with the commit hash).
+
+The general rules of SPEC.md section 8 apply to every phase: read both documents first; change only the files the phase owns; no new shadcn/ui components and no new npm dependencies; "all checks" means `npm run typecheck`, `npm run lint`, `npm test` and `npm run test:e2e`. Code and YAML carry no comments (the lint fails on them). No unit or end-to-end test calls NLM: unit tests pass a fake `fetchFn` or use `setTerminologyClient`, and Playwright tests answer the two NLM hosts with `page.route`.
+
+### Task graph
+
+| Phase | Title | Depends on | Wave | Owns files |
+|---|---|---|---|---|
+| 80 | Code contracts | none | 36 | `src/model/schema.ts`, `src/model/graph.ts` (+ test), `src/model/codes.ts`, `src/lib/terminology.ts`, `src/store/lookupStore.ts`, `src/lib/copy.ts` (+ test), `e2e/editing.spec.ts` (its copy of the unit tip), `docs/SPEC.md`, `CLAUDE.md` |
+| 81 | YAML read and write | 80 | 37 | `src/model/yaml.ts`, `src/model/yaml.test.ts` |
+| 82 | Format checks and validation | 80 | 37 | `src/model/codes.ts`, `src/model/codes.test.ts`, `src/model/validate.ts`, `src/model/validate.test.ts` |
+| 83 | NLM client | 80 | 37 | `src/lib/terminology.ts`, `src/lib/terminology.test.ts` |
+| 84 | Lookup store | 80 | 37 | `src/store/lookupStore.ts`, `src/store/lookupStore.test.ts` |
+| 85 | Codes block and Find a code dialog | 80 | 37 | `src/components/CodesSection.tsx`, `src/components/FindCodeDialog.tsx` |
+| 86 | Unit field | 80 | 37 | `src/components/UnitField.tsx` |
+| 87 | Reader doc and notices | 80 | 37 | `docs/FORMAT.md`, `README.md`, `docs/IDEAS.md` |
+| 88 | Integration and end-to-end tests | 81–87 | 38 | `src/components/NodeEditor.tsx`, `src/components/FileActions.tsx`, `src/components/CodeDialog.tsx`, `src/App.tsx`, `e2e/codes.spec.ts`, `e2e/fixtures.ts`, this document's status lines, `docs/SPEC.md` (Status line) |
+
+### Wave 36: Code contracts [x]
+
+Phases: 80. Parallel: single phase. Integration check after the wave: all checks.
+
+#### Phase 80: Code contracts [x] (commit hash to add)
+
+- **Goal:** every type, signature and text the later phases code against exists and compiles; behaviour is stubbed.
+- **Depends on:** none.
+- **Owns files:** see the task graph.
+- **Contracts used:** `GNode`, `updateNode`, `FileNodeSchema`, `FIELD_TIPS`, `Issue` as they are.
+- **Work:**
+  - `schema.ts` and `graph.ts` as in 3.3, with the full `updateNode` clean-up.
+  - `codes.ts` with every export of 3.4: `SYSTEM_URIS`, `SYSTEM_LABELS`, `isKnownSystem`, `isSystemUri`, `systemLabel` and `codeKey` real; `checkCodeFormat` returning `null`, the two check-digit functions returning `true`, `suggestUcum` returning `null`, and `loincKind`, `kindFitsType`, `typeForKind` real.
+  - `terminology.ts` with the types of 3.5 and the four functions returning `{ ok: false }`.
+  - `lookupStore.ts` with the state shape, actions that do nothing, `lookupWarnings` returning `[]`, `codeStatus` returning `'unchecked'`, and `setTerminologyClient`.
+  - `copy.ts`: `FIELD_TIPS.unit`, `FIELD_TIPS.codes` and the `CODES` object with every text quoted in 4.3–4.6 and section 6. LOINC's notice is the placeholder of section 6 until GitHub issue #14 is done.
+  - `docs/SPEC.md` section 1 and `CLAUDE.md`: the rule of 4.8.
+- **Tests:** `graph.test.ts`: the `updateNode` clean-up rules of 3.3 (label dropped with the unit, both dropped on a type change, empty `codes` removed, texts trimmed). `copy.test.ts`: its existing checks pass for the new texts.
+- **Done when:** all checks pass and no behaviour of the app has changed, apart from the unit tooltip's text.
+- **Out of scope:** reading or writing the new keys, any check, any network call, any UI.
+
+### Wave 37: Code parts [ ]
+
+Phases: 81–87. Parallel: yes. Integration check after the wave: all checks.
+
+#### Phase 81: YAML read and write [ ]
+
+- **Goal:** the file carries `codes` and `unit_label`.
+- **Depends on:** 80.
+- **Owns files:** `src/model/yaml.ts`, `src/model/yaml.test.ts`.
+- **Contracts used:** 3.1, 3.3.
+- **Work:** `parseYaml` and `toYaml` as in section 5. Each code is written as a flow map with keys in the order `system`, `code`, `display`, `version`; the existing YAML 1.1 quoting visit then quotes all-digit codes.
+- **Tests:** round trip of the example in 3.1; key order; `"44054006"` stays text when read by a YAML 1.1 rule (quoted in the output); empty `display` dropped; a file without the new keys writes byte for byte as before; an unknown key inside a code is refused with a message naming the node.
+- **Done when:** `npm test` passes.
+- **Out of scope:** validation messages of 4.1.
+
+#### Phase 82: Format checks and validation [ ]
+
+- **Goal:** codes are checked offline.
+- **Depends on:** 80.
+- **Owns files:** `src/model/codes.ts`, `src/model/codes.test.ts`, `src/model/validate.ts`, `src/model/validate.test.ts`.
+- **Contracts used:** 3.2, 3.4, 4.1.
+- **Work:** real `checkCodeFormat`, `loincCheckDigitOk` (Luhn over the digits before the dash), `snomedCheckDigitOk` (Verhoeff), `suggestUcum` with the table of 3.4; the errors and the warning of 4.1 in `validateGraph`.
+- **Tests:** `codes.test.ts`: valid and invalid samples per system (`4548-4` valid, `4548-5` wrong check digit, `44054006` valid, `44054007` wrong check digit, `E11`, `E11.9`, `E1`, `A10BA02`, `A10B`, `A1`); a URI system is never checked; every row of the `suggestUcum` table, case and plural. `validate.test.ts`: each error and the warning with its exact message.
+- **Done when:** `npm test` passes.
+- **Out of scope:** anything online.
+
+#### Phase 83: NLM client [ ]
+
+- **Goal:** the four functions of 3.5 talk to NLM.
+- **Depends on:** 80.
+- **Owns files:** `src/lib/terminology.ts`, `src/lib/terminology.test.ts`.
+- **Contracts used:** 3.5.
+- **Work:** build the URLs with `URLSearchParams` and `encodeURIComponent`; parse the answers defensively; the 8-second timeout with `AbortSignal.timeout` combined with the caller's signal.
+- **Tests:** with a fake `fetchFn`: the exact request URL per function; the recorded answers of 3.5 parse to the documented values; `lookupLoinc` returns `null` when no item matches exactly; a network error, a 503 and a malformed body each give `{ ok: false }`; `isValidUcum('mm[Hg]')` encodes the brackets.
+- **Done when:** `npm test` passes.
+- **Out of scope:** caching, queueing.
+
+#### Phase 84: Lookup store [ ]
+
+- **Goal:** the session cache, the queue and the lookup warnings.
+- **Depends on:** 80.
+- **Owns files:** `src/store/lookupStore.ts`, `src/store/lookupStore.test.ts`.
+- **Contracts used:** 3.6, 4.2, the client signatures of 3.5 (through `setTerminologyClient`), `checkCodeFormat` (a stub in this wave: the tests must not rely on it rejecting anything).
+- **Work:** `checkGraph`, `suggestFor`, `retryUnchecked` with at most 4 requests at once; `lookupWarnings` and `codeStatus` as in 4.2.
+- **Tests:** with a fake client: a code is asked once however often `checkGraph` runs; `{ ok: false }` gives `unchecked` and is asked again after `retryUnchecked`; never more than 4 requests out; each row of the 4.2 table with its exact message; no warning for `pending` and `unchecked`; `codeStatus` for each mark.
+- **Done when:** `npm test` passes.
+- **Out of scope:** the subscription to `graphStore` (phase 88).
+
+#### Phase 85: Codes block and Find a code dialog [ ]
+
+- **Goal:** the two components of 4.3 and 4.4, not yet mounted.
+- **Depends on:** 80.
+- **Owns files:** `src/components/CodesSection.tsx`, `src/components/FindCodeDialog.tsx`.
+- **Contracts used:** `useLookupStore`, `codeStatus`, `searchLoinc`, the `CODES` texts, `updateNode` of `useGraphStore`, `useLessonStore` (`active`), `InfoTip`, 3.4.
+- **Work:** `CodesSection({ node }: { node: GNode })` and `FindCodeDialog({ node, open, onOpenChange })` as in 4.3–4.5, in the style of the other editor blocks (`FieldLabel` pattern of `NodeEditor.tsx`, `ListEditor.tsx` for row layout).
+- **Tests:** none in this phase (components are covered end to end in phase 88).
+- **Done when:** `npm run typecheck` and `npm run lint` pass.
+- **Out of scope:** mounting in `NodeEditor.tsx`.
+
+#### Phase 86: Unit field [ ]
+
+- **Goal:** the component of 4.6, not yet mounted.
+- **Depends on:** 80.
+- **Owns files:** `src/components/UnitField.tsx`.
+- **Contracts used:** `useLookupStore` (`ucum`), `searchUcum`, `suggestUcum`, the `CODES` texts, `FIELD_TIPS.unit`.
+- **Work:** `UnitField({ id, node, readOnly, onCommit })` with `onCommit(patch: { unit?: string; unitLabel?: string })`.
+- **Tests:** none in this phase.
+- **Done when:** `npm run typecheck` and `npm run lint` pass.
+- **Out of scope:** removing the old `UnitField` from `NodeEditor.tsx`.
+
+#### Phase 87: Reader doc and notices [ ]
+
+- **Goal:** readers of the file know the new keys.
+- **Depends on:** 80.
+- **Owns files:** `docs/FORMAT.md`, `README.md`, `docs/IDEAS.md`.
+- **Contracts used:** 3.1, 3.2, 4.1, section 6.
+- **Work:** FORMAT.md as in section 5, with a "Codes" part under Meaning and a reading rule ("convert a short system name with the table; treat an unknown URI as an opaque code system; `unit` is UCUM, and a file written before this change may hold free text"). Check the five URIs of 3.2 against the HL7 and fhir.de pages and correct this document if one differs. README sentence and notices. In IDEAS.md, move anything this design now delivers out of the "Medical codes" list.
+- **Tests:** none; `python scripts/check-formats.py` is unaffected.
+- **Done when:** the Python example in FORMAT.md still runs on the new example file.
+- **Out of scope:** a JSON Schema.
+
+### Wave 38: Codes integration [ ]
+
+Phases: 88. Parallel: single phase. Integration check after the wave: all checks.
+
+#### Phase 88: Integration and end-to-end tests [ ]
+
+- **Goal:** the feature works in the app.
+- **Depends on:** 81–87.
+- **Owns files:** see the task graph.
+- **Contracts used:** everything above.
+- **Work:** mount `UnitField` and `CodesSection` in `NodeEditor.tsx` and remove the old unit function; merge `lookupWarnings` into `FileActions.tsx`; the 4.7 sentence in `CodeDialog.tsx`; the subscription and the `online` listener in `App.tsx`; a `mockNlm(page, answers)` helper in `e2e/fixtures.ts` that routes both NLM hosts, and a default route in the shared fixture that answers every NLM request with an empty result so no existing test reaches the network.
+- **Tests:** `e2e/codes.spec.ts`: a node named HbA1c shows suggestions and Add fills type and unit, undone in one step; the dialog searches, adds by hand and refuses a duplicate; a wrong check digit shows a warning; an unknown LOINC code shows a warning after lookup; the unit `years` offers the fix and the fix sets `a` with the label; NLM unreachable shows "not checked" and saving still works; a saved file contains `codes` and `unit_label` and opens again; a locked graph shows codes read-only; no NLM request is made during a lesson.
+- **Done when:** all checks pass; the status lines here and in SPEC.md say the feature is implemented.
+- **Out of scope:** everything in Open issues.
+
+## 9. Tests
+
+| File | Checks |
+|---|---|
+| `src/model/graph.test.ts` | `updateNode` clean-up for `codes` and `unitLabel`. |
+| `src/model/yaml.test.ts` | Round trip, key order, quoting of digit codes, unchanged output for files without codes. |
+| `src/model/codes.test.ts` | Format checks per system, check digits, `suggestUcum`, `loincKind`, `kindFitsType`. |
+| `src/model/validate.test.ts` | The errors and the warning of 4.1. |
+| `src/lib/terminology.test.ts` | Request URLs, parsing, failure cases. |
+| `src/store/lookupStore.test.ts` | Cache, queue, retry, every lookup warning, status marks. |
+| `e2e/codes.spec.ts` | The flows listed in phase 88, with NLM mocked. |
+
+## 10. Open issues
+
+- **LOINC notice wording:** the app uses the placeholder of section 6 until the exact text is copied from loinc.org (GitHub issue #14).
+- **System URIs:** the five URIs of 3.2 are to be confirmed in phase 87, `atc` in particular (WHO `http://www.whocc.no/atc` against the German `http://fhir.de/CodeSystem/bfarm/atc`); GitHub issue #15.
+- **SNOMED CT licence:** the app stores labels a user types. Whether the hosted app needs a BfArM affiliate licence for that, and what to tell users outside Germany, is to be settled before SNOMED CT is promoted in the app (GitHub issue #16).
+- **NLM as a dependency:** there is no availability promise, and NLM asks to be contacted above 50,000 calls a day. If usage grows or the service proves unreliable, the options are an off switch, a bundled code list or an own UCUM checker (all in IDEAS.md).
+- **Node names leave the browser:** the suggestions send them. If that proves unwelcome in hospitals, make suggestions a click ("Find a code") instead of automatic.
+- **Ordinal against categorical:** NLM does not expose LOINC's scale, so the type check cannot tell them apart.
+- **ICD-10-GM pattern:** the format check accepts the common forms; special suffixes beyond `!`, `*` and `+` would show a false warning.
+- **Units in other formats:** dagitty, GML, DOT and networkx now export the UCUM code and lose the label.
+- **Deferred, in [IDEAS.md](IDEAS.md):** codes per level, search for diagnoses and ontologies, codes in the other export formats, a coded node list in a report, JSON-LD or FHIR export, OMOP and UMLS ids.

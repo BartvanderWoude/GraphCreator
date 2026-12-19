@@ -3,13 +3,14 @@
 ## Spec
 
 - [docs/SPEC.md](docs/SPEC.md) is the source of truth: data model, formats, behaviour and the implementation plan. Phases are grouped into waves (section 8, task graph): "run the next wave" builds every phase of the next `### Wave N: … [ ]` with parallel sub agents (one squashed commit per phase); "execute the next phase" builds a single `#### Phase N: … [ ]` whose dependencies are done. Find status with `grep -n "^### Wave\|^#### Phase" docs/SPEC.md`.
+- [docs/CODES_SPEC.md](docs/CODES_SPEC.md) is the design for medical codes on nodes (LOINC, SNOMED CT, ICD, ATC, UCUM units; waves 36–38, phases 80–88), in the same wave and phase format. Find status with `grep -n "^### Wave\|^#### Phase" docs/CODES_SPEC.md`.
 - [docs/IDEAS.md](docs/IDEAS.md) lists deferred features. Don't build them unless asked.
 - [docs/research.md](docs/research.md) is background research only.
 
 ## Rules
 
 - `src/model/` is pure TypeScript: no React, Zustand, `@xyflow/react` or DOM imports.
-- No backend. The app is static files; graphs are never sent to a server.
+- No backend. The app is static files. A graph's structure, descriptions, notes and evidence never leave the browser. Only code lookup talks to a server: the browser sends codes, units, search words and the names of nodes opened in the editor to the US National Library of Medicine ([docs/CODES_SPEC.md](docs/CODES_SPEC.md) 4.8).
 - MIT licence. No GPL code (in particular not DAGitty's `jslib`); write algorithms here.
 
 ## Commands

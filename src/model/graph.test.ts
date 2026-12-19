@@ -106,6 +106,75 @@ describe('renameNode', () => {
 })
 
 describe('updateNode', () => {
+  it('keeps a unit label only with a unit on a numeric node', () => {
+    const g = build(['A'])
+    const n = g.nodes[0].id
+    const aged = updateNode(g, n, {
+      varType: 'continuous',
+      unit: 'a',
+      unitLabel: ' years ',
+    })
+    expect(aged.nodes[0].unit).toBe('a')
+    expect(aged.nodes[0].unitLabel).toBe(' years ')
+    expect(
+      'unitLabel' in updateNode(aged, n, { unitLabel: '  ' }).nodes[0],
+    ).toBe(false)
+    expect('unitLabel' in updateNode(aged, n, { unit: '' }).nodes[0]).toBe(
+      false,
+    )
+    const leveled = updateNode(aged, n, { varType: 'categorical' }).nodes[0]
+    expect('unit' in leveled).toBe(false)
+    expect('unitLabel' in leveled).toBe(false)
+    const alone = updateNode(g, n, {
+      varType: 'continuous',
+      unitLabel: 'years',
+    })
+    expect('unitLabel' in alone.nodes[0]).toBe(false)
+  })
+
+  it('trims codes and drops empty parts and an empty list', () => {
+    const g = build(['A'])
+    const n = g.nodes[0].id
+    const coded = updateNode(g, n, {
+      codes: [
+        { system: ' loinc ', code: ' 4548-4 ', display: ' ', version: '' },
+        {
+          system: 'snomed',
+          code: '44054006',
+          display: 'Diabetes mellitus type 2',
+        },
+      ],
+    })
+    expect(coded.nodes[0].codes).toEqual([
+      { system: 'loinc', code: '4548-4' },
+      {
+        system: 'snomed',
+        code: '44054006',
+        display: 'Diabetes mellitus type 2',
+      },
+    ])
+    expect(
+      updateNode(coded, n, { varType: 'continuous' }).nodes[0].codes,
+    ).toEqual(coded.nodes[0].codes)
+    expect('codes' in updateNode(coded, n, { codes: [] }).nodes[0]).toBe(false)
+    expect('codes' in updateNode(coded, n, { codes: undefined }).nodes[0]).toBe(
+      false,
+    )
+  })
+
+  it('applies codes, type and unit in one patch', () => {
+    const g = build(['HbA1c'])
+    const n = g.nodes[0].id
+    const next = updateNode(g, n, {
+      codes: [{ system: 'loinc', code: '4548-4' }],
+      varType: 'continuous',
+      unit: '%',
+    }).nodes[0]
+    expect(next.codes).toEqual([{ system: 'loinc', code: '4548-4' }])
+    expect(next.varType).toBe('continuous')
+    expect(next.unit).toBe('%')
+  })
+
   const g = build(['SES'])
   const n = id(g, 'SES')
 

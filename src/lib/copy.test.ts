@@ -112,6 +112,7 @@ describe('simulation texts (phase 49)', () => {
     varType: 'Variable type',
     levels: 'Levels',
     unit: 'Unit',
+    codes: 'Codes',
     evidence: 'Evidence',
     note: 'Note',
     simulation: 'Simulation',

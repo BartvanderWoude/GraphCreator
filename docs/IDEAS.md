@@ -24,6 +24,26 @@ Adjustment sets, implied independencies, path highlighting, instrumental variabl
 - Omitted-arc justifications: node pairs deliberately left unconnected, each with a reason.
 - Edge decision history (ESC-DAGs style keep/reverse/delete log).
 
+## Medical codes
+
+Codes on nodes (LOINC searchable; SNOMED CT, ICD-10-GM, ICD-10 and ATC typed by hand), UCUM units with a label, and lookup and checks through the US National Library of Medicine are designed in [CODES_SPEC.md](CODES_SPEC.md). The design follows the FHIR pattern of several codings per concept, which the German Medical Informatics Initiative core data set and the European Health Data Space specifications also use. Deferred:
+
+- Codes per level of a categorical or ordinal node (LOINC answer lists and their answer codes, SNOMED CT values), so that categories match between data sets too.
+- Search for diagnoses: NLM's ICD-10-CM list behind a "Show diagnoses" button (US edition; codes match ICD-10-GM mostly at three characters).
+- Search in the free ontologies through EBI OLS4, which needs no key: HPO (phenotypes), MONDO (diseases), Orphanet (rare diseases). HPO has its own licence with a citation and version duty.
+- Search for SNOMED CT, ICD-10-GM, OPS and ATC. No free public search exists; it needs a self-hosted terminology server (Snowstorm Lite, the WHO ICD-API container) or static lists built from the BfArM files, and for SNOMED CT an affiliate licence.
+- More known systems by short name: OPS (German procedures), ICD-11, RxNorm, HPO, MONDO, Orphanet, MeSH; OMOP concept ids and UMLS CUIs as extra codings, never as the only one.
+- LOINC's scale (quantitative, ordinal, nominal) for an exact type check, from a source that exposes it (LOINC's own FHIR server needs a login).
+- The code book release filled in automatically as `version`.
+- A switch to turn lookups off, for locked-down hospital networks; an own offline UCUM checker; a bundled list of common LOINC codes for offline search.
+- An explicit primary flag on a code, instead of list order.
+- Codes and unit labels in the other export formats (networkx JSON and GML first, dagitty details, DOT).
+- Units and unit labels on the canvas and in exported images.
+- A coded node list in the reporting summary (Tennant et al. 2021), and per-edge evidence types in the style of ESC-DAGs.
+- Export as JSON-LD or RDF (`skos:exactMatch` to code IRIs) and as FHIR resources; there is no standard yet for coded causal DAGs, so the YAML format could aim to be one.
+- A policy text for users outside Germany on SNOMED CT, whose labels are licensed per country.
+- A lesson on codes and units.
+
 ## Editor
 
 - Keyboard-accessible list view of nodes and edges, for screen readers and bulk metadata editing.

@@ -32,6 +32,15 @@ export type Strength = (typeof STRENGTHS)[number]
 export type Form = (typeof FORMS)[number]
 export type EdgeSign = Sign | Record<string, Sign>
 
+export const CODE_SYSTEMS = [
+  'loinc',
+  'snomed',
+  'icd-10-gm',
+  'icd-10',
+  'atc',
+] as const
+export type CodeSystem = (typeof CODE_SYSTEMS)[number]
+
 export function isLeveledType(t: VarType | undefined): boolean {
   return t !== undefined && (LEVELED_TYPES as readonly string[]).includes(t)
 }
@@ -40,6 +49,13 @@ export function isNumericType(t: VarType | undefined): boolean {
   return t !== undefined && (NUMERIC_TYPES as readonly string[]).includes(t)
 }
 
+const FileCodeSchema = z.strictObject({
+  system: z.string(),
+  code: z.string(),
+  display: z.string().optional(),
+  version: z.string().optional(),
+})
+
 const FileNodeSchema = z.strictObject({
   name: z.string(),
   role: z.enum(ROLES).default('other'),
@@ -47,7 +63,9 @@ const FileNodeSchema = z.strictObject({
   levels: z.array(z.string()).optional(),
   shares: z.array(z.number()).optional(),
   description: z.string().optional(),
+  codes: z.array(FileCodeSchema).optional(),
   unit: z.string().optional(),
+  unit_label: z.string().optional(),
   form: z.enum(FORMS).optional(),
   pos: z.tuple([z.number(), z.number()]).optional(),
 })

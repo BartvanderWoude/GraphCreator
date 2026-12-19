@@ -38,7 +38,7 @@ const FIELD_TIPS = {
     'Variable type: how the variable is measured. Categorical and ordinal variables have levels; continuous and discrete variables can have a unit.',
   levels:
     'Levels: the values a categorical or ordinal variable can take. For ordinal variables, list them from lowest to highest.',
-  unit: 'Unit: the unit a continuous or discrete variable is measured in, such as g or years.',
+  unit: 'Unit: the unit a continuous or discrete variable is measured in, written the standard way (UCUM), such as g, a for years or mg/dL. The label is your own wording.',
   evidence:
     'Evidence: references that support this edge, such as PMID:123 or doi:10.1000/xyz. One reference per line.',
   note: 'Note: why you drew this edge, or what is uncertain about it.',

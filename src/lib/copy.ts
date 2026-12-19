@@ -36,7 +36,9 @@ export const FIELD_TIPS = {
     'Variable type: how the variable is measured. Categorical and ordinal variables have levels; continuous and discrete variables can have a unit.',
   levels:
     'Levels: the values a categorical or ordinal variable can take. For ordinal variables, list them from lowest to highest.',
-  unit: 'Unit: the unit a continuous or discrete variable is measured in, such as g or years.',
+  unit: 'Unit: the unit a continuous or discrete variable is measured in, written the standard way (UCUM), such as g, a for years or mg/dL. The label is your own wording.',
+  codes:
+    'Codes: the standard medical codes this variable stands for, such as a LOINC code for a lab value. Others use them to match the variable to their own data.',
   evidence:
     'Evidence: references that support this edge, such as PMID:123 or doi:10.1000/xyz. One reference per line.',
   note: 'Note: why you drew this edge, or what is uncertain about it.',
@@ -167,6 +169,67 @@ export const GRAPH_LOCK = {
   tip: 'Lock graph: nothing in the graph can be changed. Variables, edges and their positions stay as they are.',
   note: 'This graph is locked. Unlock it in the sidebar to make changes.',
   reason: 'Not available while the graph is locked.',
+} as const
+
+export const CODES = {
+  title: 'Codes',
+  suggestedFor: (name: string) => `Suggested for "${name}"`,
+  add: 'Add',
+  more: 'More…',
+  findCode: 'Find a code',
+  remove: 'Remove code',
+  makePrimary: 'Make primary',
+  sentNote:
+    'Names and search words are sent to the US National Library of Medicine to find codes. Do not enter patient data.',
+  statusUnchecked:
+    'Could not reach the code service, so this code is not checked.',
+  statusFormatOnly:
+    'Checked for its form only; this code system cannot be looked up.',
+
+  dialogTitle: (name: string) => `Find a code for "${name}"`,
+  dialogIntro:
+    'A code says which standard measurement this variable is, so others can match it to their own data.',
+  searchLabel: 'Search for a measurement',
+  resultsTitle: 'Measurements',
+  kindNumeric: 'number',
+  kindCoded: 'choice from a list',
+  noResults: (terms: string) =>
+    `No measurements found for "${terms}". Try other words, or enter a code by hand.`,
+  unreachable:
+    'Could not reach the code service. Check your connection and try again.',
+  knowTheCode: 'Know the code already?',
+  byHand: 'Enter a code by hand',
+  backToSearch: 'Back to search',
+  system: 'System',
+  otherSystem: 'Other (URI)',
+  systemUri: 'System URI',
+  code: 'Code',
+  label: 'Label (optional)',
+  addCode: 'Add code',
+  formatProblem: (reason: string) => `This ${reason}.`,
+  dialogSentNote:
+    'Search words are sent to the US National Library of Medicine. Do not enter patient data.',
+  added: (code: string) => `Added LOINC ${code}.`,
+  addedTypeAndUnit: (code: string, type: string, unit: string) =>
+    `Added LOINC ${code}. Set the type to ${type} and the unit to ${unit}.`,
+  addedType: (code: string, type: string) =>
+    `Added LOINC ${code}. Set the type to ${type}.`,
+  addedUnit: (code: string, unit: string) =>
+    `Added LOINC ${code}. Set the unit to ${unit}.`,
+
+  unitCode: 'UCUM code',
+  unitLabel: 'Label (optional)',
+  unitPlaceholder: 'e.g. g, a, mg/dL',
+  unitFix: (ucum: string, label: string) =>
+    `Use "${ucum}" and keep "${label}" as the label`,
+  unitNoFix: 'Not a UCUM unit. Type a name, such as milligram, to find one.',
+  unitUnchecked:
+    'Could not reach the unit service, so this unit is not checked.',
+
+  loincNotice:
+    'This material contains content from LOINC (http://loinc.org). LOINC is copyright © Regenstrief Institute, Inc. and the LOINC Committee and is available at no cost under the license at http://loinc.org/license.',
+  ucumNotice:
+    'UCUM codes: Copyright © Regenstrief Institute, Inc. All rights reserved. Licensed under the UCUM License (https://ucum.org/license).',
 } as const
 
 export const DISPLAY_TITLE = 'Display'

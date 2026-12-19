@@ -17,6 +17,13 @@ export interface Position {
   y: number
 }
 
+export interface NodeCode {
+  system: string
+  code: string
+  display?: string
+  version?: string
+}
+
 export interface GNode {
   id: string
   name: string
@@ -24,7 +31,9 @@ export interface GNode {
   varType?: VarType
   levels?: string[]
   description?: string
+  codes?: NodeCode[]
   unit?: string
+  unitLabel?: string
   shares?: number[]
   form?: Form
   pos: Position
@@ -82,6 +91,18 @@ function nodeName(graph: Graph, id: string): string {
 
 function optionalText(value: string | undefined): string | undefined {
   return value === undefined || value.trim() === '' ? undefined : value
+}
+
+function cleanCodes(codes: NodeCode[] | undefined): NodeCode[] | undefined {
+  if (codes === undefined || codes.length === 0) return undefined
+  return codes.map((c) => {
+    const code: NodeCode = { system: c.system.trim(), code: c.code.trim() }
+    const display = optionalText(c.display)
+    if (display !== undefined) code.display = display
+    const version = optionalText(c.version)
+    if (version !== undefined) code.version = version
+    return code
+  })
 }
 
 export function addNode(
@@ -143,12 +164,20 @@ export function updateNode(
         delete next.shares
       }
       if (next.levels === undefined) delete next.shares
-      if (!isNumericType(next.varType)) delete next.unit
+      if ('unitLabel' in patch) next.unitLabel = optionalText(patch.unitLabel)
+      if (!isNumericType(next.varType)) {
+        delete next.unit
+        delete next.unitLabel
+      }
+      if (next.unit === undefined) delete next.unitLabel
+      if ('codes' in patch) next.codes = cleanCodes(patch.codes)
       for (const key of [
         'varType',
         'levels',
         'description',
+        'codes',
         'unit',
+        'unitLabel',
         'shares',
         'form',
       ] as const) {
