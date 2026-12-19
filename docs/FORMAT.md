@@ -126,7 +126,8 @@ The short names GraphCreator knows, and the system URI each stands for in FHIR:
 | `snomed` | SNOMED CT | Findings, diagnoses and procedures | `http://snomed.info/sct` |
 | `icd-10-gm` | ICD-10-GM | Diagnoses, German edition | `http://fhir.de/CodeSystem/bfarm/icd-10-gm` |
 | `icd-10` | ICD-10 | Diagnoses, WHO edition | `http://hl7.org/fhir/sid/icd-10` |
-| `atc` | ATC | Drugs and drug classes | `http://www.whocc.no/atc` |
+| `atc` | ATC | Drugs and drug classes, WHO edition | `http://www.whocc.no/atc` |
+| `atc-de` | ATC-DE | Drugs and drug classes, German edition (BfArM) | `http://fhir.de/CodeSystem/bfarm/atc` |
 
 A `system` may also be a full URI, for a code book without a short name. GraphCreator keeps such a URI as written and does not check its codes.
 

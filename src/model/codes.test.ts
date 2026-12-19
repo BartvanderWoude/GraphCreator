@@ -69,6 +69,7 @@ describe('checkCodeFormat', () => {
     ['atc', 'A10B'],
     ['atc', 'A10BA'],
     ['atc', 'A10BA02'],
+    ['atc-de', 'A10BA02'],
   ])('accepts the %s code %s', (system, code) => {
     expect(check(system, code)).toBeNull()
   })
@@ -91,6 +92,7 @@ describe('checkCodeFormat', () => {
     ['icd-10', 'E1', NOT_ICD],
     ['icd-10', '4548-4', NOT_ICD],
     ['atc', 'A1', NOT_ATC],
+    ['atc-de', 'A1', NOT_ATC],
     ['atc', 'A10BA0', NOT_ATC],
     ['atc', 'A10BA021', NOT_ATC],
     ['atc', 'a10ba02', NOT_ATC],

@@ -776,6 +776,7 @@ describe('codeStatus', () => {
       'icd-10-gm',
       'icd-10',
       'atc',
+      'atc-de',
       'http://example.org/codes',
     ]) {
       expect(codeStatus(hba1c, { system, code: 'X' }, { loinc: {} })).toBe(

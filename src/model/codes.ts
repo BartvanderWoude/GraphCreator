@@ -7,6 +7,7 @@ export const SYSTEM_URIS: Record<CodeSystem, string> = {
   'icd-10-gm': 'http://fhir.de/CodeSystem/bfarm/icd-10-gm',
   'icd-10': 'http://hl7.org/fhir/sid/icd-10',
   atc: 'http://www.whocc.no/atc',
+  'atc-de': 'http://fhir.de/CodeSystem/bfarm/atc',
 }
 
 export const SYSTEM_LABELS: Record<CodeSystem, string> = {
@@ -15,6 +16,7 @@ export const SYSTEM_LABELS: Record<CodeSystem, string> = {
   'icd-10-gm': 'ICD-10-GM',
   'icd-10': 'ICD-10',
   atc: 'ATC',
+  'atc-de': 'ATC-DE',
 }
 
 export function isKnownSystem(system: string): system is CodeSystem {
@@ -40,6 +42,7 @@ const ATC_PATTERN = /^[A-Z]([0-9]{2}([A-Z]([A-Z]([0-9]{2})?)?)?)?$/
 
 const WRONG_CHECK_DIGIT = 'has a wrong check digit'
 const NOT_ICD = 'does not look like an ICD-10 code (such as E11 or E11.9)'
+const NOT_ATC = 'does not look like an ATC code (such as A10BA02)'
 
 const FORMAT_CHECKS: Record<CodeSystem, (code: string) => string | null> = {
   loinc: (code) => {
@@ -56,10 +59,8 @@ const FORMAT_CHECKS: Record<CodeSystem, (code: string) => string | null> = {
   },
   'icd-10-gm': (code) => (ICD_PATTERN.test(code) ? null : NOT_ICD),
   'icd-10': (code) => (ICD_PATTERN.test(code) ? null : NOT_ICD),
-  atc: (code) =>
-    ATC_PATTERN.test(code)
-      ? null
-      : 'does not look like an ATC code (such as A10BA02)',
+  atc: (code) => (ATC_PATTERN.test(code) ? null : NOT_ATC),
+  'atc-de': (code) => (ATC_PATTERN.test(code) ? null : NOT_ATC),
 }
 
 export function checkCodeFormat(code: NodeCode): string | null {

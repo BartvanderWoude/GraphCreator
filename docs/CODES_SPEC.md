@@ -113,15 +113,16 @@ One code is a map with these keys, in this order, written in flow style on one l
 | `icd-10-gm` | ICD-10-GM | `http://fhir.de/CodeSystem/bfarm/icd-10-gm` | no | `^[A-Z][0-9]{2}(\.[0-9]{1,2})?[!*+]?$` |
 | `icd-10` | ICD-10 | `http://hl7.org/fhir/sid/icd-10` | no | same pattern as `icd-10-gm` |
 | `atc` | ATC | `http://www.whocc.no/atc` | no | `^[A-Z]([0-9]{2}([A-Z]([A-Z]([0-9]{2})?)?)?)?$` |
+| `atc-de` | ATC-DE | `http://fhir.de/CodeSystem/bfarm/atc` | no | same pattern as `atc` |
 
-A `system` that is a URI is kept as written and gets no format check. A reader converts a short name to its URI with this table; the result is a FHIR `Coding` (`system`, `code`, `display`, `version`). The URIs are to be checked against the HL7 terminology pages in phase 87 before FORMAT.md is published.
+A `system` that is a URI is kept as written and gets no format check. A reader converts a short name to its URI with this table; the result is a FHIR `Coding` (`system`, `code`, `display`, `version`). The URIs were checked on 2026-12-19: LOINC, SNOMED CT and WHO ATC against the code system table of the FHIR specification (`hl7.org/fhir/R4/terminologies-systems.html`), WHO ICD-10 against its ICD page (`hl7.org/fhir/R4/icd.html`), and the two German editions against BfArM's terminology pages, where each URI is the "Identifizierende URL". `atc` is the WHO code book and the default; `atc-de` is the German edition with defined daily doses, which has its own yearly release.
 
 UCUM is not a system in this table: a unit is not a code on the node, it has its own key (`unit`, FHIR system `http://unitsofmeasure.org`).
 
 ### 3.3 In-memory graph (`src/model/graph.ts`, `src/model/schema.ts`)
 
 ```ts
-export const CODE_SYSTEMS = ['loinc', 'snomed', 'icd-10-gm', 'icd-10', 'atc'] as const
+export const CODE_SYSTEMS = ['loinc', 'snomed', 'icd-10-gm', 'icd-10', 'atc', 'atc-de'] as const
 export type CodeSystem = (typeof CODE_SYSTEMS)[number]
 
 export interface NodeCode {
@@ -636,6 +637,7 @@ The notices appear at the foot of the Find a code dialog, in README.md and in FO
 | The hemoglobin row of the acceptance table | The molar code `59260-0`, then `718-7` | `718-7` first, as first written | The row was written before the molar-first rule was applied to it; hemoglobin has both unit versions. |
 | Layout of a suggestion | Two lines: the name, then code and unit | One line with the name cut off | Found while trying phase 93 in the browser: with the unit added, one line left room for about ten letters of the name. |
 | A mark for common codes | None; the order is the signal | A "common" badge | Keeps the rows quiet. |
+| ATC editions | `atc` is the WHO code book; `atc-de` is the German edition | One short name for the German edition only; WHO only | User's choice on 2026-12-19: the tool is universal, so WHO is the standard, with the German edition as an extra, like `icd-10` and `icd-10-gm`. |
 | The unit tip in `e2e/editing.spec.ts` | Phase 80 also updates the test's own copy of the tip | Leave it to phase 88 | Deviation found while building: the test hard-codes the text, so the suite failed without it. The tip was also shortened to fit the 30-word limit that `copy.test.ts` checks. |
 
 ## 8. Implementation phases
@@ -836,7 +838,7 @@ Phases: 90, 91, 92. Parallel: yes. Integration check after the wave: all checks.
 - **Done when:** `npx prettier --check README.md` passes and the links work.
 - **Out of scope:** the licence wording (GitHub issue #14).
 
-### Wave 41: Ranked suggestions [x]
+### Wave 41: Ranked suggestions [x] (53bd834)
 
 Phases: 93. Parallel: single phase. Integration check after the wave: all checks.
 
@@ -873,7 +875,7 @@ Phases: 93. Parallel: single phase. Integration check after the wave: all checks
 ## 10. Open issues
 
 - **LOINC notice wording:** the app uses the placeholder of section 6 until the exact text is copied from loinc.org (GitHub issue #14).
-- **System URIs:** the five URIs of 3.2 are to be confirmed in phase 87, `atc` in particular (WHO `http://www.whocc.no/atc` against the German `http://fhir.de/CodeSystem/bfarm/atc`); GitHub issue #15.
+- **System URIs:** checked on 2026-12-19 (3.2); `atc-de` added for the German ATC edition. GitHub issue #15 closes with the next release.
 - **SNOMED CT licence:** the app stores labels a user types. Whether the hosted app needs a BfArM affiliate licence for that, and what to tell users outside Germany, is to be settled before SNOMED CT is promoted in the app (GitHub issue #16).
 - **NLM as a dependency:** there is no availability promise, and NLM asks to be contacted above 50,000 calls a day. If usage grows or the service proves unreliable, the options are an off switch, a bundled code list or an own UCUM checker (all in IDEAS.md).
 - **Node names leave the browser:** the suggestions send them. If that proves unwelcome in hospitals, make suggestions a click ("Find a code") instead of automatic.

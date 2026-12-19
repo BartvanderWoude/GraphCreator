@@ -38,6 +38,7 @@ export const CODE_SYSTEMS = [
   'icd-10-gm',
   'icd-10',
   'atc',
+  'atc-de',
 ] as const
 export type CodeSystem = (typeof CODE_SYSTEMS)[number]
 
