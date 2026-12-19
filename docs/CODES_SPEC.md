@@ -1,6 +1,6 @@
 # Medical codes design
 
-**Status:** design agreed 2026-12-19; waves 36–38 (phases 80–88) are implemented: the contracts, the parts, and the wiring into the editor with end-to-end tests. Better code suggestions (sections 3.7 and 4.9, agreed 2026-12-19) are implemented too (waves 39–41, phases 89–93). This document is the brief for the implementation sessions. It extends [SPEC.md](SPEC.md), whose sections 3–7 stay binding; where this document changes a rule of SPEC.md, it says so. Phases and waves are numbered on from SPEC.md (phase 80, wave 36). Find status with `grep -n "^### Wave\|^#### Phase" docs/CODES_SPEC.md`.
+**Status:** design agreed 2026-12-19; waves 36–38 (phases 80–88) are implemented: the contracts, the parts, and the wiring into the editor with end-to-end tests. Better code suggestions (sections 3.7 and 4.9, agreed 2026-12-19) are implemented too (waves 39–41, phases 89–93). The node type that follows LOINC, with file format 0.2 (sections 3.8 and 4.10, agreed 2026-12-19), is designed and not implemented yet (waves 42–44, phases 94–98). This document is the brief for the implementation sessions. It extends [SPEC.md](SPEC.md), whose sections 3–7 stay binding; where this document changes a rule of SPEC.md, it says so. Phases and waves are numbered on from SPEC.md (phase 80, wave 36). Find status with `grep -n "^### Wave\|^#### Phase" docs/CODES_SPEC.md`.
 
 ## 1. Purpose
 
@@ -84,6 +84,8 @@ edges:
 ```
 
 The schema stays `graphcreator/0.1`. The new keys are optional, so every older file is still valid and nothing is migrated.
+
+From wave 42 the file is `graphcreator/0.2`, and `var_type` is replaced by `type` and `subtype` (3.8). In the example above, Age and HbA1c become `type: quantitative` with `subtype: continuous`, and the two yes/no variables become `type: nominal`.
 
 Node keys, in writing order (new ones in bold):
 
@@ -202,6 +204,8 @@ export function typeForKind(kind: LoincKind): VarType | undefined
 - `kindFitsType`: false only for `numeric` with a categorical or ordinal type, and for `coded` with a continuous or discrete type. An untyped node and kind `other` always fit.
 - `typeForKind`: `numeric` gives `continuous`, `coded` gives `categorical`, `other` gives `undefined`.
 
+From wave 42, `LoincKind`, `loincKind`, `kindFitsType` and `typeForKind` are replaced by `CodeType`, `typeFromSynonyms`, `typeFromScale` and `typeFits` (3.8).
+
 ### 3.5 NLM client (`src/lib/terminology.ts`)
 
 No React, no store. Every function takes an optional `fetchFn` (default `globalThis.fetch`) and an optional `AbortSignal`, so tests pass a fake.
@@ -243,7 +247,7 @@ export const LOOKUP_TIMEOUT_MS = 8000
 | `isValidUcum` | `GET https://ucum.nlm.nih.gov/ucum-service/v1/isValidUCUM/<encodeURIComponent(unit)>` | the text `true` or `false` |
 | `searchUcum` | `GET https://clinicaltables.nlm.nih.gov/api/ucum/v3/search?terms=<terms>&maxList=<max, default 7>&df=cs_code,name` | `[total, [codes], null, [[code, name]...]]` |
 
-`units` in the LOINC answer is `null` or a list of `{unit: "%"}`; the client flattens it to `string[]`. Verified on 2026-12-19: both hosts answer with `Access-Control-Allow-Origin: *`; `4548-4` returns datatype `REAL` and unit `%`; `72166-2` (Tobacco smoking status) returns `CNE`; an unknown code returns `[0, [], null, []]`; `isValidUCUM` returns `true` for `mg/dL` and `kg/m2` and `false` for `years` and `mmHg`.
+`units` in the LOINC answer is `null` or a list of `{unit: "%"}`; the client flattens it to `string[]`. From wave 42, `LoincItem.datatype` is replaced by `type`, and the client gains `lookupLoincTypes` and `lookupScale` (3.8). Verified on 2026-12-19: both hosts answer with `Access-Control-Allow-Origin: *`; `4548-4` returns datatype `REAL` and unit `%`; `72166-2` (Tobacco smoking status) returns `CNE`; an unknown code returns `[0, [], null, []]`; `isValidUCUM` returns `true` for `mg/dL` and `kg/m2` and `false` for `years` and `mmHg`.
 
 NLM's conditions that the client and the app respect: no key or registration; an advised maximum of 25 requests per second (the store sends at most 4 at a time); no availability promise; NLM logs the caller's IP address and the request; no patient data in requests.
 
@@ -355,7 +359,103 @@ export function unitFamily(display: string): 'molar' | 'mass' | null
 export function orderForUnit(items: CodeCandidate[], unit: string | undefined): CodeCandidate[]
 ```
 
-`CodeCandidate` has the shape of `LoincItem` (3.5), so a `LoincItem[]` can be passed as it is. The rules are in 4.9.
+`CodeCandidate` has the shape of `LoincItem` (3.5), so a `LoincItem[]` can be passed as it is. The rules are in 4.9. From wave 42, `datatype` in `CommonCode`, `CodeCandidate` and the data file is replaced by `type` (3.8).
+
+### 3.8 Node type and file format 0.2
+
+A node's type follows LOINC's scale, the property LOINC uses to say how a result is reported. The app and the lesson call it "type" and never "scale"; only FORMAT.md names LOINC's term, in its mapping table, so readers can trace the standard.
+
+**Types.** Three, written in the file in lower case:
+
+| `type` | On screen | Canvas letter | LOINC scales it stands for | Levels | Unit, subtype |
+|---|---|---|---|---|---|
+| `quantitative` | Quantitative | Q | `Qn`, `SemiQn` | no | yes |
+| `ordinal` | Ordinal | O | `Ord`, `OrdQn` | yes | no |
+| `nominal` | Nominal | N | `Nom` | yes | no |
+
+LOINC's other scales (`Nar` narrative text, `Doc` a document, `Multi` several results in one text, `Set` a group of attachments) are not variables: a code with one of them has the code type `other`. LOINC's `-` (no scale) is unknown.
+
+**Subtype.** `subtype` is `continuous` (any value) or `discrete` (whole numbers, such as a count). It is an optional simulation detail of a quantitative node; missing means not set. LOINC has no such distinction, so nothing sets it automatically.
+
+**File format 0.2.** `SCHEMA_ID` becomes `graphcreator/0.2` and `KNOWN_SCHEMAS` is `['graphcreator/0.1', 'graphcreator/0.2']`. Node keys, in writing order:
+
+`name`, `role`, `type`, `subtype`, `levels`, `shares`, `description`, `codes`, `unit`, `unit_label`, `form`, `pos`
+
+| Key | Type | Required | Meaning |
+|---|---|---|---|
+| `type` | `quantitative`, `ordinal` or `nominal` | no | How the variable is measured. Missing means not known yet. |
+| `subtype` | `continuous` or `discrete` | no | Only with `quantitative`; otherwise an error, like `unit`. |
+
+`var_type` is no longer a key of 0.2: a 0.2 file with it gets the usual unknown-key error.
+
+**Silent upgrade of 0.1.** A colleague has files made with the app before this change, so 0.1 files keep opening. `parseYaml` passes the parsed YAML through `upgradeFile(data: unknown): unknown` (exported from `src/model/yaml.ts`) before the zod check. When `data` is a map whose `schema` is `graphcreator/0.1`, `upgradeFile` returns a copy with `schema: graphcreator/0.2` and, in every node map that has `var_type`, that key replaced by:
+
+| 0.1 `var_type` | 0.2 `type` | 0.2 `subtype` |
+|---|---|---|
+| `categorical` | `nominal` | |
+| `ordinal` | `ordinal` | |
+| `continuous` | `quantitative` | `continuous` |
+| `discrete` | `quantitative` | `discrete` |
+
+Any other value is left as `var_type`, so the file fails with the usual message. A 0.1 file with a `type` key also fails as an unknown key. Everything else passes unchanged: a week-old file (format as of commit `f1598da`) and today's 0.1 differ only in the optional `codes` and `unit_label`. There is no warning, notice or toast. `toYaml` always writes 0.2, so saving finishes the upgrade. The autosave in localStorage is YAML read by `parseYaml`, so a graph left open in a browser upgrades the same way, and so does a share link.
+
+The mapping lives in one pure function in `src/model/schema.ts`, used by the YAML upgrade and by the exchange formats:
+
+```ts
+export function fromVarType(value: unknown): { type: NodeType; subtype?: Subtype } | null
+```
+
+**Exchange formats** write the same names: DAGitty `gc.type` and `gc.subtype`; DOT `gc_type` and `gc_subtype`; GML and NetworkX JSON `type` and `subtype`. Reading them also accepts the old key (`gc.var_type`, `gc_var_type`, `var_type`) through `fromVarType`, so files exported before the change still import. The validation messages name the new keys (`gc.type must be one of quantitative, ordinal, nominal.`).
+
+**Schema and graph** (`src/model/schema.ts`, `src/model/graph.ts`):
+
+```ts
+export const SCHEMA_ID = 'graphcreator/0.2'
+export const KNOWN_SCHEMAS = ['graphcreator/0.1', 'graphcreator/0.2'] as const
+export const NODE_TYPES = ['quantitative', 'ordinal', 'nominal'] as const
+export type NodeType = (typeof NODE_TYPES)[number]
+export const LEVELED_TYPES = ['ordinal', 'nominal'] as const
+export const SUBTYPES = ['continuous', 'discrete'] as const
+export type Subtype = (typeof SUBTYPES)[number]
+export function isLeveledType(t: NodeType | undefined): boolean
+export function isQuantitative(t: NodeType | undefined): boolean
+```
+
+`VAR_TYPES`, `VarType`, `NUMERIC_TYPES` and `isNumericType` go. `GNode.varType` becomes `type?: NodeType`, and `GNode` gains `subtype?: Subtype`. `updateNode` removes `unit`, `unitLabel` and `subtype` when the resulting node is not quantitative, and `subtype` joins the keys deleted when `undefined`.
+
+**Code types** (`src/model/codes.ts`):
+
+```ts
+export type CodeType = NodeType | 'other' | null
+export function typeFromSynonyms(synonyms: string | null): CodeType
+export function typeFromScale(scale: string | null): CodeType
+export function typeFits(code: CodeType, node: NodeType | undefined): boolean
+```
+
+- `typeFromSynonyms`: splits LOINC's synonyms (`RELATEDNAMES2`) on `;`, trims each part, and looks for the exact words `Quantitative` → `quantitative`, `Ordinal` → `ordinal`, `Nominal` → `nominal`, `Narrative` or `Document` → `other`. None found → `null`. Checked on 2026-12-19 against LOINC's own scale for 400 random codes of the common list: right for all 385 with such a word; the 20 without one were 13 `SemiQn`, 6 `OrdQn` and one `-`, which is why step 3 of 4.10 exists.
+- `typeFromScale`: LOINC's scale code: `Qn`, `SemiQn` → `quantitative`; `Ord`, `OrdQn` → `ordinal`; `Nom` → `nominal`; `Nar`, `Doc`, `Multi`, `Set` → `other`; anything else (`-`, `null`) → `null`.
+- `typeFits`: true when `code` is `null` or `other`, or `node` is `undefined`; otherwise `code === node`. (`other` gets its own warning, 4.10.)
+
+**Client** (`src/lib/terminology.ts`): `LoincItem` is `{ code, display, type: CodeType, units: string[] }`.
+
+```ts
+export const TX_LOOKUP_URL = 'https://tx.fhir.org/r4/CodeSystem/$lookup'
+export function lookupLoincTypes(codes: string[], opts?: ClientOpts): Promise<Lookup<Record<string, CodeType>>>
+export function lookupScale(code: string, opts?: ClientOpts): Promise<Lookup<CodeType>>
+```
+
+| Function | Request | Answer |
+|---|---|---|
+| `searchLoinc` | as in 3.5, with `ef=units` (no `datatype`, no synonyms: they would make the answer about four times bigger, 160 kB instead of 40 kB for 500 results) | items with `type: null` |
+| `lookupLoinc` | as in 3.5, with `ef=RELATEDNAMES2,units` | the item with `type` from `typeFromSynonyms` |
+| `lookupLoincTypes` | one `GET` of the LOINC search URL with `terms=` (empty), `q=LOINC_NUM:(<c1> OR <c2> …)`, `maxList=<codes.length>`, `df=LOINC_NUM`, `ef=RELATEDNAMES2`; an empty `codes` list sends nothing and answers `{ ok: true, value: {} }` | a map from code to `typeFromSynonyms`; codes NLM does not return are absent |
+| `lookupScale` | `GET <TX_LOOKUP_URL>?system=http://loinc.org&code=<code>&property=SCALE_TYP` with the header `Accept: application/fhir+json` | the `parameter` entry named `property` whose part `code` is `SCALE_TYP`; its part `description` (`valueString`, such as `Qn`) goes through `typeFromScale`. A 404 or a missing property is `{ ok: true, value: null }` |
+
+`TerminologyClient` gains both functions. The same failure rules and the 8-second timeout apply. Verified on 2026-12-19: tx.fhir.org answers browser requests (`Access-Control-Allow-Origin` echoes the origin) in about 0.4 seconds, and returns `Qn` for `2160-0` and `SemiQn` for `2756-5`. tx.fhir.org is HL7's community terminology server; it has no availability promise, so a failure only leaves a type unknown.
+
+**Common list.** An entry is `{ code, display, type, unit, si?, us? }`: `type` replaces `datatype`, with the values `quantitative`, `ordinal`, `nominal`, `other` or `null`. The build script fills it from `lookupScale`'s request (tx.fhir.org, at most 4 at a time), falling back to NLM's synonyms when tx.fhir.org has no scale. `CommonCode` and `CodeCandidate` carry `type: CodeType` instead of `datatype`.
+
+**Units.** LOINC's example units were compared with NLM's units on the same 400 codes: NLM's list is LOINC's `EXAMPLE_UCUM_UNITS` split on `;`, in the same order, for all 266 codes with units; the other 134 have none in either. The unit rules of 4.5 and 4.6 stay as they are.
 
 ## 4. Behaviour
 
@@ -388,8 +488,8 @@ The editor cannot produce the errors: the Codes block refuses an empty code and 
 | LOINC code with status `unknown` | `LOINC does not know the code "C" of "N".` |
 | LOINC code `ok`, the official name starts with `Deprecated` | `The LOINC code "C" of "N" is deprecated.` |
 | LOINC code `ok`, `display` present and different from the official name | `The label of LOINC code "C" on "N" differs from the official one ("<official>").` |
-| LOINC code `ok`, `kindFitsType` false, kind `numeric` | `LOINC code "C" is a number, but "N" is <categorical/ordinal>.` |
-| LOINC code `ok`, `kindFitsType` false, kind `coded` | `LOINC code "C" is a choice from a list, but "N" is <continuous/discrete>.` |
+| LOINC code `ok`, `kindFitsType` false, kind `numeric` | `LOINC code "C" is a number, but "N" is <categorical/ordinal>.` (From wave 42: the type rows of 4.10.) |
+| LOINC code `ok`, `kindFitsType` false, kind `coded` | `LOINC code "C" is a choice from a list, but "N" is <continuous/discrete>.` (From wave 42: the type rows of 4.10.) |
 | `unit` with status `unknown` | `The unit "U" of "N" is not a UCUM unit.` followed by ` Did you mean "<suggestUcum(U)>"?` when there is a suggestion |
 | LOINC code `ok` with example units, the node's `unit` is `ok` but not among them | `The unit "U" of "N" is not one LOINC lists for code "C" (<units, comma separated>).` |
 
@@ -472,6 +572,8 @@ When a code is added from a suggestion or a search result, with `item` the chose
 
 Adding a code by hand fills nothing in; the automatic lookup then checks it.
 
+From wave 42, step 1 uses the code's type of 4.10 instead of `typeForKind`, and step 2 applies to quantitative nodes.
+
 ### 4.6 Unit field (`UnitField.tsx`)
 
 The unit field moves out of `NodeEditor.tsx` into its own component and becomes two fields, shown for continuous and discrete nodes:
@@ -510,7 +612,7 @@ The same ranking serves the suggestions in the Codes block (4.3) and the result 
 
 **Candidates.** The pool is NLM's results plus `matchCommon(terms, common)`: the entries of the common list in whose `display` every search word is the start of a word. Entries are joined by code; NLM's fields win, and an NLM entry without units gets the common entry's `unit`. `searchWords` lower-cases the text and splits it on everything that is not a letter or digit.
 
-**Noise.** `isNoise` is true when `loincKind(datatype)` (3.4) is neither numeric nor coded, or when `display` matches, whatever the case: `deprecated`, `panel`, `value set`, `device`, `goal`, `narrative`, `[PhenX]`, or ends in `note`. Suggestions drop noise. The dialog passes `keepNoise: true`, which keeps those entries and sorts them after all others.
+**Noise.** (From wave 42 the first condition is "the code type is `other`", 4.10.) `isNoise` is true when `loincKind(datatype)` (3.4) is neither numeric nor coded, or when `display` matches, whatever the case: `deprecated`, `panel`, `value set`, `device`, `goal`, `narrative`, `[PhenX]`, or ends in `note`. Suggestions drop noise. The dialog passes `keepNoise: true`, which keeps those entries and sorts them after all others.
 
 **Order.** `rankCandidates` sorts by, in this order:
 
@@ -555,6 +657,43 @@ Rule 3 is what finds measurements that are not lab tests, without any list: LOIN
 | alcohol | `111840-5` in the first four |
 
 A row the rule cannot meet is reported, not hidden by a special case for that name.
+
+### 4.10 Where a code's type comes from, and what it does
+
+**Order of sources.** For a LOINC code the app takes the first of:
+
+1. the common list's `type`, when the code is in it and the type is not `null`;
+2. NLM's synonyms (`typeFromSynonyms`), through `lookupLoinc` for a code on a node and `lookupLoincTypes` for a list of candidates;
+3. tx.fhir.org (`lookupScale`), only for a code still `null` after steps 1 and 2.
+
+When a step fails or finds nothing, the type stays `null`: no autofill, no warning, no error shown. NLM's `datatype` is not used anywhere any more.
+
+**Suggestions and the dialog.** `rankedSearch(terms, opts)` ranks as in 4.9, then takes the pool (the first `SUGGESTION_POOL`, 12, for suggestions; the first 25 for the dialog, `opts.pool`), and fills each candidate's `type` by the order above: one `lookupLoincTypes` request for all candidates without a common-list type, then `lookupScale` for those still `null`, at most 4 at a time. Candidates of type `other` are dropped, or with `keepNoise` sorted after all others. The order is otherwise unchanged. If a type request fails, the candidates keep `type: null` and are shown.
+
+**Codes on nodes.** `checkGraph` gets the type with `lookupLoinc` (synonyms); when that gives `null`, it asks `lookupScale` once for the code and stores the answer in the cache entry's `item.type`. Both requests go through the queue of 3.6.
+
+**Warnings** (replacing the two type rows of 4.2):
+
+| Condition | Message |
+|---|---|
+| LOINC code `ok`, `typeFits(item.type, node.type)` false | `LOINC code "C" is <code type>, but "N" is <node type>.` with the lower-case type names, such as `LOINC code "8480-6" is quantitative, but "Blood pressure" is nominal.` |
+| LOINC code `ok`, `item.type` is `other` | `LOINC code "C" of "N" is text or a document, not a variable.` |
+
+**Autofill** (4.5, step 1): when the node has no type and the code's type is `quantitative`, `ordinal` or `nominal`, set it. Step 2 applies when the node is then quantitative. The subtype is never set. The toast names the type with its screen label: `Added LOINC 8480-6. Set the type to Quantitative and the unit to mm[Hg].`
+
+**Privacy.** The rule of 4.8 grows by one server:
+
+> **No backend.** The app is static files. Graphs live in the browser (localStorage) and in files the user downloads and opens. A graph's structure, descriptions, notes and evidence never leave the browser. To find and check codes, the browser asks the US National Library of Medicine directly: it sends codes, units, typed search words and the names of nodes opened in the editor, and nothing else. To learn how a LOINC code is measured, when NLM does not say, it sends the code, and nothing else, to HL7's terminology server tx.fhir.org ([CODES_SPEC.md](CODES_SPEC.md)).
+
+The in-app notes `CODES.sentNote` and `CODES.dialogSentNote` add: `LOINC codes may also be sent to HL7's terminology server.`
+
+**Screen texts** (`src/lib/copy.ts`): `VAR_TYPE_LABELS` becomes `TYPE_LABELS: Record<NodeType, string>` (Quantitative, Ordinal, Nominal); new `SUBTYPE_LABELS: Record<Subtype, string>` (Continuous, Discrete); `FIELD_TIPS.varType` becomes `FIELD_TIPS.type`: `Type: how the variable is measured, as LOINC describes it. Ordinal and nominal variables have levels; quantitative variables can have a unit.`; new `FIELD_TIPS.subtype`: `Subtype: whether a quantitative variable takes any value (continuous) or whole numbers, such as a count (discrete). Optional.`; `FIELD_TIPS.unit` says "a quantitative variable" instead of "a continuous or discrete variable"; `DISPLAY_TIPS.types`: `Variable types: a small letter on each typed variable: Q quantitative, O ordinal, N nominal.` Every text stays within the 30-word limit that `copy.test.ts` checks.
+
+**Editor.** The Type select offers Untyped, Quantitative, Ordinal, Nominal. The Subtype select (Not set, Continuous, Discrete) sits in the Simulation section and shows for quantitative nodes only; `hasSimulationDetails` counts a subtype. The Simulation section's muted line ("Add causes or levels…") now shows only when no field applies, which is an untyped root node.
+
+**Simulation.** `isNominal` and `hasClasses` test `type === 'nominal'`. The validation messages of SPEC.md that say "categorical with more than two levels" say "nominal with more than two levels"; "only categorical and ordinal variables can have levels" becomes "only ordinal and nominal variables can have levels"; "only continuous and discrete variables can have a unit" becomes "only quantitative variables can have a unit"; a new error `Node "N" has a subtype, but only quantitative variables can have a subtype.`
+
+**Variables lesson** (`src/lessons/variables.ts`). The step "Variable types" teaches the three types as LOINC describes them (a measured number, ordered categories, unordered categories) and asks to make Birth weight quantitative. "Levels" asks to make SES ordinal with low, mid and high. A new step "Subtype", after "Levels", explains continuous and discrete and asks to give Birth weight the subtype continuous in its Simulation section. The lesson says "type", never "scale".
 
 ## 5. Changes to existing modules
 
@@ -639,6 +778,15 @@ The notices appear at the foot of the Find a code dialog, in README.md and in FO
 | A mark for common codes | None; the order is the signal | A "common" badge | Keeps the rows quiet. |
 | ATC editions | `atc` is the WHO code book; `atc-de` is the German edition | One short name for the German edition only; WHO only | User's choice on 2026-12-19: the tool is universal, so WHO is the standard, with the German edition as an extra, like `icd-10` and `icd-10-gm`. |
 | Place of the Codes block | Between Role and Type | Below Description, as first built | User's choice on 2026-12-19 after trying it: a code sets the type and the unit, so it is the logical thing to choose first; what it sets can be changed afterwards. |
+| Node type | LOINC's scale: `quantitative`, `ordinal`, `nominal` | GraphCreator's own four types (recommended at first) | User's choice on 2026-12-19: adopt the reporting standard instead of a home-made list. |
+| Which scales | Three; `SemiQn` counts as quantitative, `OrdQn` as ordinal; `Nar`, `Doc`, `Multi`, `Set` are not variables | Also `OrdQn` as its own type; all nine scales | User's choice: only the three describe a variable a DAG can model. SemiQn (pH, titers) is reported as numbers with units. |
+| Name in file and on screen | Key `type`, values in lower-case words; screen "Type" with Quantitative, Ordinal, Nominal | Key `scale` with `Qn`, `Ord`, `Nom` (recommended); keep `var_type` | User's choice: they dislike the word "scale"; words read better in a file. |
+| Continuous and discrete | Optional `subtype` on quantitative nodes, in the Simulation section | Keep them as types; `values`; a `count` flag | User's choice: LOINC does not separate them, but they matter for simulation. |
+| File format | `graphcreator/0.2`, 0.1 upgraded silently on open, saved as 0.2 | Break old files (nobody else used the app); a visible upgrade notice | User's choice: a colleague has week-old files; they must open without fuss. |
+| Old keys in exchange formats | Read `var_type` through `fromVarType` | Only the new keys | Files exported before the change still import; costs one function. |
+| Where a code's type comes from | Common list, then NLM synonyms, then tx.fhir.org live for codes still unknown | Live tx.fhir.org for every code; build time only; synonyms only | User's choice: about 95% of codes need no second server, and the rest stays current with LOINC. NLM's `datatype` was wrong for `8480-6` (CNE) and dipstick tests (ST). |
+| Synonyms in the search | Only for the pool, in one extra request | In every search | Synonyms make a 500-result answer about four times bigger (160 kB). |
+| Variables lesson | Rewritten for the three types and a Subtype step | Only swap the words | User's choice, saying "type", never "scale". |
 | The unit tip in `e2e/editing.spec.ts` | Phase 80 also updates the test's own copy of the tip | Leave it to phase 88 | Deviation found while building: the test hard-codes the text, so the suite failed without it. The tip was also shortened to fit the 30-word limit that `copy.test.ts` checks. |
 
 ## 8. Implementation phases
@@ -665,6 +813,11 @@ The general rules of SPEC.md section 8 apply to every phase: read both documents
 | 91 | Wider NLM search | 89 | 40 | `src/lib/terminology.ts`, `src/lib/terminology.test.ts` |
 | 92 | Reader doc for the common list | 89 | 40 | `README.md`, `docs/FORMAT.md`, `docs/IDEAS.md` |
 | 93 | Ranked suggestions in the editor | 90–92 | 41 | `src/store/lookupStore.ts` (+ test), `src/components/CodesSection.tsx`, `src/components/FindCodeDialog.tsx`, `src/lib/copy.ts` (+ test), `e2e/codes.spec.ts`, `e2e/fixtures.ts`, this document's status lines |
+| 94 | Node types and format 0.2 | 93 | 42 | every source, test, fixture and e2e file that names a variable type (the list of phase 94), except those of phases 95–98 named there |
+| 95 | Code types from LOINC | 94 | 43 | `src/model/codes.ts` (+ test), `src/lib/terminology.ts` (+ test), `src/model/commonCodes.ts` (+ test), `src/lib/commonLoinc.ts`, `scripts/build-common-loinc.mjs`, `scripts/README.md`, `src/data/commonLoinc.json`, `src/model/__fixtures__/loincSearch/*.json` |
+| 96 | Subtype field and Variables lesson | 94 | 43 | `src/components/NodeEditor.tsx`, `src/lessons/variables.ts` (+ test), `docs/LESSONS.md`, `e2e/lessons.spec.ts`, `e2e/simulation.spec.ts` |
+| 97 | Reader docs for types and format 0.2 | 94 | 43 | `docs/SPEC.md`, `docs/FORMAT.md`, `README.md`, `CLAUDE.md` |
+| 98 | Code types in the editor | 95–97 | 44 | `src/store/lookupStore.ts` (+ test), `src/components/addLoincCode.ts`, `src/components/CodesSection.tsx`, `src/components/FindCodeDialog.tsx`, `src/lib/copy.ts` (+ test), `e2e/codes.spec.ts`, `e2e/fixtures.ts`, this document's status lines |
 
 ### Wave 36: Code contracts [x]
 
@@ -860,6 +1013,87 @@ Phases: 93. Parallel: single phase. Integration check after the wave: all checks
 - **Done when:** all checks pass, and a run of the built app against the real NLM service shows `4548-4` first for a node named HbA1c.
 - **Out of scope:** everything in Open issues and IDEAS.md.
 
+### Wave 42: Node types and format 0.2 [ ]
+
+Phases: 94. Parallel: single phase (the rename touches almost every module at once). Integration check after the wave: all checks.
+
+#### Phase 94: Node types and format 0.2 [ ]
+
+- **Goal:** the app runs on `type` (`quantitative`, `ordinal`, `nominal`) and `subtype`, reads 0.1 files by upgrading them silently, and writes 0.2. Code lookup behaves as before.
+- **Depends on:** 93.
+- **Owns files:** `src/model/schema.ts`, `graph.ts`, `yaml.ts`, `validate.ts`, `simulation.ts`, `dagitty.ts`, `dot.ts`, `gml.ts`, `networkx.ts`, `exchange.ts`, `codes.ts` (with their tests and `formats.reference.test.ts`), `src/model/__fixtures__/**` (except `loincSearch`), `src/lib/display.ts`, `imageScene.ts`, `copy.ts` (+ tests of these three and of `imageExport`, `pdfExport`), `src/lib/terminology.ts`, `src/lib/commonLoinc.ts`, `src/model/commonCodes.ts` (+ test), `src/store/lookupStore.ts` (+ test), `src/store/graphStore.test.ts`, `src/store/autosave.test.ts`, `src/components/NodeEditor.tsx`, `Canvas.tsx`, `canvas/CircleNode.tsx`, `addLoincCode.ts`, `src/lessons/*.ts` (+ tests), `e2e/*.spec.ts`. No doc file.
+- **Contracts used:** 3.8, 4.10 (texts, messages, letters).
+- **Work:**
+  - `schema.ts`: the constants, types and `fromVarType` of 3.8; `FileNodeSchema` with `type` and `subtype` instead of `var_type`.
+  - `graph.ts`: `type`, `subtype`, the `updateNode` rules of 3.8. `yaml.ts`: `upgradeFile`, read and write `type` and `subtype` in the key order of 3.8, write `graphcreator/0.2`. `validate.ts`: the messages of 4.10 and the subtype error. `simulation.ts`: `isNominal`, `hasClasses`, `hasSimulationDetails` as in 4.10.
+  - The four exchange formats and `exchange.ts`: new keys, old keys read through `fromVarType` (3.8).
+  - `codes.ts`: `CodeType`, `typeFromSynonyms`, `typeFromScale`, `typeFits` as specified in 3.8 (all four fully built, with tests); remove `LoincKind`, `loincKind`, `kindFitsType`, `typeForKind`.
+  - Temporary bridge so behaviour stays as today until wave 44: `LoincItem`, `CommonCode` and `CodeCandidate` get `type: CodeType` instead of `datatype`. `terminology.ts` and `commonLoinc.ts` fill it from NLM's `datatype` with a private `typeFromDatatype`: `REAL` → `quantitative`, `CNE`/`CWE` → `nominal`, otherwise `other` (the JSON file keeps `datatype` until phase 95). `isNoise` tests `type === 'other'`. `lookupStore` warns with the two messages of 4.10 using `typeFits`; `addLoincCode` sets the type when the code's type is one of `NODE_TYPES`.
+  - Display: `TYPE_LETTERS` Q, O, N; `copy.ts` texts of 4.10 (`TYPE_LABELS`, `SUBTYPE_LABELS`, the tips); NodeEditor's Type select with the three types (the Subtype field is phase 96).
+  - Lessons: every lesson graph and check moves to the new types by the table of 3.8 (a continuous node becomes quantitative with `subtype: continuous`, and so on). The Variables lesson only changes its words and checks here; its rewrite is phase 96.
+  - Fixtures: every `.dag.yaml` fixture becomes 0.2. Add `src/model/__fixtures__/v0.1/simulation.dag.yaml` and `smoking.dag.yaml`, copied unchanged from commit `f1598da` (`git show f1598da:src/model/__fixtures__/simulation.dag.yaml`), as the week-old files.
+  - Every test and e2e spec that names an old type moves to the new ones.
+- **Tests:** `yaml.test.ts`: `upgradeFile` per row of the 3.8 table, a missing `var_type`, an unknown value failing, a 0.2 file with `var_type` failing, a 0.1 file with `type` failing; both v0.1 fixtures open with no issue and write back as 0.2 with the expected types. `schema` or `yaml` test for `fromVarType`. `graph.test.ts`: `updateNode` drops `subtype` off quantitative. `validate.test.ts`: the subtype error and the renamed messages. Each exchange format: writes the new keys and reads the old one. `codes.test.ts`: the three new functions, every scale and synonym case of 3.8.
+- **Done when:** all checks pass, and `grep -rnE "var_?[Tt]ype|VarType|categorical|continuous'|'discrete" src e2e` finds only `fromVarType`, the upgrade code and its tests, the old fixtures and the subtype values.
+- **Out of scope:** the Subtype field, the lesson rewrite, synonyms and tx.fhir.org, docs.
+
+### Wave 43: Type parts [ ]
+
+Phases: 95, 96, 97. Parallel: yes. Integration check after the wave: all checks.
+
+#### Phase 95: Code types from LOINC [ ]
+
+- **Goal:** the client and the common list give real LOINC types; NLM's `datatype` is gone.
+- **Depends on:** 94.
+- **Owns files:** see the task graph.
+- **Contracts used:** 3.8 (client table, common list), 4.10.
+- **Work:**
+  - `terminology.ts`: `searchLoinc` with `ef=units` and `type: null`; `lookupLoinc` with `ef=RELATEDNAMES2,units`; `lookupLoincTypes`, `lookupScale`, `TX_LOOKUP_URL`; both added to `TerminologyClient`; remove `typeFromDatatype`.
+  - `scripts/build-common-loinc.mjs`: step 3 asks NLM for `display`, `units` and `RELATEDNAMES2`, then tx.fhir.org for each code's `SCALE_TYP` (at most 4 at a time, the request of `lookupScale`); `type` from `typeFromScale`, falling back to `typeFromSynonyms`; write `type` instead of `datatype`. The script cannot import TypeScript, so it carries its own copy of the two mappings, with a note in `scripts/README.md` that they must match `codes.ts`. Rebuild `src/data/commonLoinc.json` and print how many entries got each type.
+  - `commonLoinc.ts`: read `type` from the file; remove the bridge.
+  - Re-record the fixtures with the script's `fixtures` command, which now asks with `ef=units`.
+  - `commonCodes.ts`: `isNoise` as in 4.9 with `type === 'other'`; nothing else changes.
+- **Tests:** `terminology.test.ts`: request URLs and parsing of the four LOINC functions, the empty list, a 404 from tx.fhir.org, the header. `commonCodes.test.ts`: the acceptance table still passes; the data file's entries all have a `type` key with a valid value; `8480-6` is quantitative, `20454-5` ordinal, `72166-2` nominal, `2756-5` quantitative.
+- **Done when:** all checks pass, and the script's printout shows no entry left `null` except those tx.fhir.org and NLM both leave without a scale.
+- **Out of scope:** the lookup store and the components (phase 98).
+
+#### Phase 96: Subtype field and Variables lesson [ ]
+
+- **Goal:** a quantitative node's subtype can be set in the Simulation section, and the Variables lesson teaches the new types.
+- **Depends on:** 94.
+- **Owns files:** see the task graph.
+- **Contracts used:** 4.10 (Editor, Variables lesson), `SUBTYPE_LABELS`, `FIELD_TIPS.subtype`.
+- **Work:** in `NodeEditor.tsx`'s `NodeSimulation`, a Subtype select (Not set, Continuous, Discrete) with `FieldLabel` and its tip, for quantitative nodes, disabled when locked, one undo step per change; the muted line rule of 4.10. The lesson steps of 4.10 and their checks; `docs/LESSONS.md` to match.
+- **Tests:** `variables.test.ts` for the new steps; `e2e/simulation.spec.ts`: setting the subtype writes `subtype: discrete` to the file and the section's mark shows; changing the type to ordinal removes it; `e2e/lessons.spec.ts`: the Variables lesson can be finished.
+- **Done when:** all checks pass.
+- **Out of scope:** any other lesson's wording beyond phase 94.
+
+#### Phase 97: Reader docs for types and format 0.2 [ ]
+
+- **Goal:** the reader and maintainer docs describe format 0.2.
+- **Depends on:** 94.
+- **Owns files:** see the task graph.
+- **Contracts used:** 3.8, 4.10.
+- **Work:** `docs/FORMAT.md`: `type` and `subtype` in the node table and example, version 0.2, a short section on 0.1 files (opened and upgraded, with the table of 3.8), and a table mapping each type to LOINC's scales, naming LOINC's term "scale" there only. `docs/SPEC.md`: every rule, table, text and letter that names the old types (its sections on the data model, validation, exchange formats, display, copy texts and simulation), with a line that CODES_SPEC.md 3.8 changed them. `README.md` and `CLAUDE.md`: the privacy rule of 4.10; README's mention of types.
+- **Tests:** none (docs); `npm run lint` and Prettier still pass.
+- **Done when:** `grep -nE "categorical|continuous|discrete|var_type" docs/FORMAT.md docs/SPEC.md README.md` finds only the subtype values, the 0.1 upgrade section and history in SPEC.md's decision table.
+- **Out of scope:** CODES_SPEC.md, LESSONS.md.
+
+### Wave 44: Code types in the editor [ ]
+
+Phases: 98. Parallel: single phase. Integration check after the wave: all checks, and a run of the built app against the real NLM and tx.fhir.org.
+
+#### Phase 98: Code types in the editor [ ]
+
+- **Goal:** suggestions, the dialog, checks and autofill use the real LOINC types.
+- **Depends on:** 95–97.
+- **Owns files:** see the task graph.
+- **Contracts used:** 3.8, 4.10.
+- **Work:** `rankedSearch` with `opts.pool` and the type filling of 4.10; `checkGraph` with the `lookupScale` fallback; `suggestFor` passes `pool: SUGGESTION_POOL`; `FindCodeDialog` passes `pool: 25`; the warnings and autofill of 4.10; the privacy notes in `copy.ts`. `e2e/fixtures.ts`: `mockNlm` answers `ef=RELATEDNAMES2` and `q=LOINC_NUM:(…)` requests from a `synonyms` field per code; a new `mockTx(page, { scales?, down? })` answers `https://tx.fhir.org/**`; the default fixture answers tx.fhir.org quietly with a 404.
+- **Tests:** `lookupStore.test.ts`: the order of sources, one `lookupLoincTypes` request per search, `lookupScale` only for unknown codes, `other` dropped or sorted last, failures leave `null`, both warnings, the fallback in `checkGraph`. `e2e/codes.spec.ts`: adding systolic blood pressure (synonyms Quantitative, NLM datatype CNE) sets Quantitative and the unit; a dipstick test is suggested and sets Ordinal; smoking status sets Nominal; urine pH (no scale word, tx.fhir.org `SemiQn`) sets Quantitative; a quantitative code on a nominal node shows the warning; with tx.fhir.org down the pH code fills no type and shows no warning.
+- **Done when:** all checks pass, and the built app against the real services adds `8480-6` as Quantitative, suggests a dipstick test for "protein urine" that sets Ordinal, sets Nominal for "smoking", and Quantitative for "pH urine".
+- **Out of scope:** levels from answer lists (IDEAS.md).
+
 ## 9. Tests
 
 | File | Checks |
@@ -871,7 +1105,10 @@ Phases: 93. Parallel: single phase. Integration check after the wave: all checks
 | `src/lib/terminology.test.ts` | Request URLs, parsing, failure cases. |
 | `src/store/lookupStore.test.ts` | Cache, queue, retry, every lookup warning, status marks. |
 | `src/model/commonCodes.test.ts` | Words, closeness, noise, unit pairs, the acceptance table of 4.9, the shape of the data file. |
-| `e2e/codes.spec.ts` | The flows listed in phases 88 and 93, with NLM mocked. |
+| `e2e/codes.spec.ts` | The flows listed in phases 88, 93 and 98, with NLM and tx.fhir.org mocked. |
+| `src/model/yaml.test.ts` (wave 42) | The 0.1 upgrade, the week-old fixtures, the 0.2 key order. |
+| `src/model/codes.test.ts` (wave 42) | `typeFromSynonyms`, `typeFromScale`, `typeFits`. |
+| Exchange format tests (wave 42) | New keys written, old `var_type` keys read. |
 
 ## 10. Open issues
 
@@ -888,7 +1125,10 @@ Phases: 93. Parallel: single phase. Integration check after the wave: all checks
 - **The common list ships LOINC names:** allowed with LOINC's notice; the exact wording is GitHub issue #14.
 - **Vague node names:** tested live, "BMI" and "temperature" put the usual code second or third (for "BMI" the first is "Estimated BMI greater than 40"), and "pregnant" finds survey questions; "Body temperature" and "Pregnancy status" find the right code. The acceptance table of 4.9 measures this.
 - **Console noise when NLM is down:** a failed request shows as a browser console error; the app itself copes.
-- **Ordinal against categorical:** NLM does not expose LOINC's scale, so the type check cannot tell them apart.
+- **Ordinal against categorical:** NLM does not expose LOINC's scale as a field, so the type check could not tell them apart. Solved by 3.8 and 4.10 (waves 42–44): the scale is read from the synonyms, and from tx.fhir.org when they have none.
+- **tx.fhir.org as a dependency:** HL7's community server, no availability promise. It is only asked for codes whose synonyms name no scale (about 5%), and the build script uses it for the common list. If it goes away, those codes stay untyped; LOINC's own FHIR server needs a login.
+- **The synonyms are a side door:** NLM returns LOINC's `RELATEDNAMES2` as it is. If LOINC ever drops the scale words from it, `typeFromSynonyms` gives `null` and step 3 of 4.10 takes over.
+- **Levels from answer lists:** NLM returns a pick-list code's answers in order with scores (`AnswerLists`). Filling a node's levels from them is in IDEAS.md.
 - **ICD-10-GM pattern:** the format check accepts the common forms; special suffixes beyond `!`, `*` and `+` would show a false warning.
 - **Units in other formats:** dagitty, GML, DOT and networkx now export the UCUM code and lose the label.
 - **Deferred, in [IDEAS.md](IDEAS.md):** codes per level, search for diagnoses and ontologies, codes in the other export formats, a coded node list in a report, JSON-LD or FHIR export, OMOP and UMLS ids.
