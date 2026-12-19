@@ -5,7 +5,7 @@ import {
   equalShares,
   hasClasses,
   hasSimulationDetails,
-  isNominal,
+  hasThreeOrMoreClasses,
   setLevels,
   sharesTotal,
   signBadge,
@@ -73,16 +73,24 @@ function pair(parent: End, child: End): { graph: Graph; edge: GEdge } {
   return { graph: { nodes, edges: [e] }, edge: e }
 }
 
-describe('isNominal', () => {
+describe('hasThreeOrMoreClasses', () => {
   it('is true only for nominal nodes with three or more levels', () => {
-    expect(isNominal(node('a', 'nominal', ['a', 'b', 'c']))).toBe(true)
-    expect(isNominal(node('a', 'nominal', ['a', 'b', 'c', 'd']))).toBe(true)
-    expect(isNominal(node('a', 'nominal', ['no', 'yes']))).toBe(false)
-    expect(isNominal(node('a', 'nominal', []))).toBe(false)
-    expect(isNominal(node('a', 'nominal'))).toBe(false)
-    expect(isNominal(node('a', 'ordinal', ['low', 'mid', 'high']))).toBe(false)
-    expect(isNominal(node('a', 'quantitative'))).toBe(false)
-    expect(isNominal(node('a'))).toBe(false)
+    expect(hasThreeOrMoreClasses(node('a', 'nominal', ['a', 'b', 'c']))).toBe(
+      true,
+    )
+    expect(
+      hasThreeOrMoreClasses(node('a', 'nominal', ['a', 'b', 'c', 'd'])),
+    ).toBe(true)
+    expect(hasThreeOrMoreClasses(node('a', 'nominal', ['no', 'yes']))).toBe(
+      false,
+    )
+    expect(hasThreeOrMoreClasses(node('a', 'nominal', []))).toBe(false)
+    expect(hasThreeOrMoreClasses(node('a', 'nominal'))).toBe(false)
+    expect(
+      hasThreeOrMoreClasses(node('a', 'ordinal', ['low', 'mid', 'high'])),
+    ).toBe(false)
+    expect(hasThreeOrMoreClasses(node('a', 'quantitative'))).toBe(false)
+    expect(hasThreeOrMoreClasses(node('a'))).toBe(false)
   })
 })
 

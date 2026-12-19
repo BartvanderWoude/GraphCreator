@@ -388,7 +388,7 @@ nodes = {node["name"]: node for node in graph.get("nodes") or []}
 edges = graph.get("edges") or []
 
 
-def is_nominal(node):
+def has_three_or_more_classes(node):
     return node.get("type") == "nominal" and len(node.get("levels", [])) >= 3
 
 
@@ -406,9 +406,9 @@ def sign(edge):
     """One sign, or a dict from levels to signs, or None."""
     cause, effect = nodes[edge["from"]], nodes[edge["to"]]
     value = edge.get("sign")
-    if is_nominal(cause) and is_nominal(effect):
+    if has_three_or_more_classes(cause) and has_three_or_more_classes(effect):
         return None
-    if is_nominal(effect):
+    if has_three_or_more_classes(effect):
         levels = effect["levels"]
     elif has_classes(cause):
         levels = cause["levels"]

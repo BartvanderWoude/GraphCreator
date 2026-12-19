@@ -691,7 +691,7 @@ The in-app notes `CODES.sentNote` and `CODES.dialogSentNote` add: `LOINC codes m
 
 **Editor.** The Type select offers — (no type, as before), Quantitative, Ordinal, Nominal. The Subtype select (Not set, Continuous, Discrete) sits in the Simulation section and shows for quantitative nodes only; `hasSimulationDetails` counts a subtype. The Simulation section's muted line ("Add causes or levels…") now shows only when no field applies, which is an untyped root node.
 
-**Simulation.** `isNominal` and `hasClasses` test `type === 'nominal'`. The validation messages of SPEC.md that say "categorical with more than two levels" say "nominal with more than two levels"; "only categorical and ordinal variables can have levels" becomes "only ordinal and nominal variables can have levels"; "only continuous and discrete variables can have a unit" becomes "only quantitative variables can have a unit"; a new error `Node "N" has a subtype, but only quantitative variables can have a subtype.`
+**Simulation.** `hasThreeOrMoreClasses` and `hasClasses` test `type === 'nominal'`. The validation messages of SPEC.md that say "categorical with more than two levels" say "nominal with more than two levels"; "only categorical and ordinal variables can have levels" becomes "only ordinal and nominal variables can have levels"; "only continuous and discrete variables can have a unit" becomes "only quantitative variables can have a unit"; a new error `Node "N" has a subtype, but only quantitative variables can have a subtype.`
 
 **Variables lesson** (`src/lessons/variables.ts`). The step "Variable types" teaches the three types as LOINC describes them (a measured number, ordered categories, unordered categories) and asks to make Birth weight quantitative. "Levels" asks to make SES ordinal with low, mid and high. A new step "Subtype", after "Levels", explains continuous and discrete and asks to give Birth weight the subtype continuous in its Simulation section. The lesson says "type", never "scale".
 
@@ -1028,7 +1028,7 @@ Phases: 94. Parallel: single phase (the rename touches almost every module at on
 - **Contracts used:** 3.8, 4.10 (texts, messages, letters).
 - **Work:**
   - `schema.ts`: the constants, types and `fromVarType` of 3.8; `FileNodeSchema` with `type` and `subtype` instead of `var_type`.
-  - `graph.ts`: `type`, `subtype`, the `updateNode` rules of 3.8. `yaml.ts`: `upgradeFile`, read and write `type` and `subtype` in the key order of 3.8, write `graphcreator/0.2`. `validate.ts`: the messages of 4.10 and the subtype error. `simulation.ts`: `isNominal`, `hasClasses`, `hasSimulationDetails` as in 4.10.
+  - `graph.ts`: `type`, `subtype`, the `updateNode` rules of 3.8. `yaml.ts`: `upgradeFile`, read and write `type` and `subtype` in the key order of 3.8, write `graphcreator/0.2`. `validate.ts`: the messages of 4.10 and the subtype error. `simulation.ts`: `hasThreeOrMoreClasses`, `hasClasses`, `hasSimulationDetails` as in 4.10.
   - The four exchange formats and `exchange.ts`: new keys, old keys read through `fromVarType` (3.8).
   - `codes.ts`: `CodeType`, `typeFromSynonyms`, `typeFromScale`, `typeFits` as specified in 3.8 (all four fully built, with tests); remove `LoincKind`, `loincKind`, `kindFitsType`, `typeForKind`.
   - Temporary bridge so behaviour stays as today until wave 44: `LoincItem`, `CommonCode` and `CodeCandidate` get `type: CodeType` instead of `datatype`. `terminology.ts` and `commonLoinc.ts` fill it from NLM's `datatype` with a private `typeFromDatatype`: `REAL` → `quantitative`, `CNE`/`CWE` → `nominal`, otherwise `other` (the JSON file keeps `datatype` until phase 95). `isNoise` tests `type === 'other'`. `lookupStore` warns with the two messages of 4.10 using `typeFits`; `addLoincCode` sets the type when the code's type is one of `NODE_TYPES`.
@@ -1082,7 +1082,7 @@ Phases: 95, 96, 97. Parallel: yes. Integration check after the wave: all checks.
 - **Done when:** `grep -nE "categorical|continuous|discrete|var_type" docs/FORMAT.md docs/SPEC.md README.md` finds only the subtype values, the 0.1 upgrade section and history in SPEC.md's decision table.
 - **Out of scope:** CODES_SPEC.md, LESSONS.md.
 
-### Wave 44: Code types in the editor [x]
+### Wave 44: Code types in the editor [x] (50ffb6b)
 
 Phases: 98. Parallel: single phase. Integration check after the wave: all checks, and a run of the built app against the real NLM and tx.fhir.org.
 

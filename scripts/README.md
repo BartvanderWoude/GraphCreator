@@ -60,8 +60,10 @@ sudo apt install liblapack-dev libblas-dev gfortran
 Rscript -e 'install.packages("https://cran.r-project.org/src/contrib/Archive/bnlearn/bnlearn_4.9.4.tar.gz", repos = NULL, type = "source")'
 ```
 
+Run it in an English locale: R sorts node names by the locale, and the reference was made with `en_US.UTF-8`.
+
 ```bash
-~/.venvs/graphcreator-formats/bin/python scripts/check-formats.py
+LC_ALL=en_US.UTF-8 ~/.venvs/graphcreator-formats/bin/python scripts/check-formats.py
 ```
 
 ## `build-common-loinc.mjs`

@@ -1206,7 +1206,7 @@ export const FORMS = ['linear', 'smooth', 'threshold'] as const
 export type Sign = (typeof SIGNS)[number]
 export type Strength = (typeof STRENGTHS)[number]
 export type Form = (typeof FORMS)[number]
-/** One sign for the edge, or one per level of its nominal end (keys are level names). */
+/** One sign for the edge, or one per level of the end whose levels carry signs (keys are level names). */
 export type EdgeSign = Sign | Record<string, Sign>
 
 // additions to GNode (3.2)
@@ -1219,7 +1219,7 @@ strength?: Strength
 
 **Levels in signs.** The two ends of an edge use different thresholds, because they ask different questions:
 
-- A node is *nominal with more than two levels* (`isNominal`) when its `type` is `nominal` and it has three or more levels. An ordinal node never is: its levels are ordered, so one sign has a meaning. The **effect** side and the `none` rule use this; below, "nominal" in the sign shapes means this. An effect's levels are alternatives whose chances add up to 1, so a binary effect needs only one sign: if "yes" becomes more likely, "no" becomes less likely.
+- A node is *nominal with more than two levels* (`hasThreeOrMoreClasses`) when its `type` is `nominal` and it has three or more levels. An ordinal node never is: its levels are ordered, so one sign has a meaning. The **effect** side and the `none` rule use this; below, "nominal" in the sign shapes means this. An effect's levels are alternatives whose chances add up to 1, so a binary effect needs only one sign: if "yes" becomes more likely, "no" becomes less likely.
 - A node *has levels for signs* when its `type` is `nominal` and it has two or more levels (`hasClasses`). The **cause** side uses this. A cause's levels are not alternatives in one sum, so every level, the first included, has its own answer to "does being in this level raise or lower the effect?" — a two-level cause as much as a three-level one.
 
 #### Meaning
@@ -1232,18 +1232,18 @@ strength?: Strength
   - Noise is left to the simulator. A form on a node without causes means nothing (warning).
 - **Strength** is the size of the effect, whatever its sign. The bands are named. As guidance on a standardised scale (a standardised coefficient or comparable), small is about 0.1–0.3, medium 0.3–0.6 and large 0.6–1.0. A reader may use other numbers, but these are the shared default. With per-level signs, the strength applies to each signed level.
 - **Sign**, by the shape of the edge (`signShape` below):
-  - `single`, when the child is not nominal and the parent has no levels for signs: one word. `positive` means a higher cause gives a higher effect, and `negative` a lower one. For an ordinal cause a later level counts as higher; for a binary child, `positive` means its later level ("yes") becomes more likely.
-  - `child-levels`, when the child is nominal: a map from child levels to signs. `positive` means the cause makes that level more likely, `negative` less likely. Levels left out are unspecified. The child wins over the parent, so an edge from a two-level cause into a nominal child is `child-levels`.
-  - `parent-levels`, when the child is not nominal and the parent has levels for signs: a map from **all** the parent's levels to signs. `B: positive` means that being in level B gives a higher child than the average over the parent's levels, and `negative` a lower one. There is no reference level: every level can be signed, and levels left out are unspecified. Any combination is allowed, every level positive included, because the graph may describe a sample that is not a representative population sample; GraphCreator neither restricts nor warns about the combination, and a reader whose model needs the level effects to cancel out centres them itself.
+  - `single`, when the child is not nominal with three or more levels and the parent has no levels for signs: one word. `positive` means a higher cause gives a higher effect, and `negative` a lower one. For an ordinal cause a later level counts as higher; for a binary child, `positive` means its later level ("yes") becomes more likely.
+  - `child-levels`, when the child is nominal with three or more levels: a map from child levels to signs. `positive` means the cause makes that level more likely, `negative` less likely. Levels left out are unspecified. The child wins over the parent, so an edge from a two-level cause into a nominal child is `child-levels`.
+  - `parent-levels`, when the child is not nominal with three or more levels and the parent has levels for signs: a map from **all** the parent's levels to signs. `B: positive` means that being in level B gives a higher child than the average over the parent's levels, and `negative` a lower one. There is no reference level: every level can be signed, and levels left out are unspecified. Any combination is allowed, every level positive included, because the graph may describe a sample that is not a representative population sample; GraphCreator neither restricts nor warns about the combination, and a reader whose model needs the level effects to cancel out centres them itself.
     - **A single word** on a `parent-levels` edge is accepted when the parent has exactly two levels, and means a sign on the second level, the first unspecified ("yes raises it"). This is how a file written before per-level signs reads, and such a file keeps its meaning, its badge and its text. With three or more levels a word does not fit (warning below).
-  - `none`, when both ends are nominal: no sign is allowed (a level × level table is too detailed to edit). A sign gives a warning; strength is still allowed.
+  - `none`, when both ends are nominal with three or more levels: no sign is allowed (a level × level table is too detailed to edit). A sign gives a warning; strength is still allowed.
 - `sign` and `strength` are independent; either can be set alone.
 
 #### Helpers (`src/model/simulation.ts`, pure, phases 49 and 63)
 
 ```ts
 export type SignShape = 'single' | 'child-levels' | 'parent-levels' | 'none'
-export function isNominal(node: GNode): boolean                      // type nominal with three or more levels
+export function hasThreeOrMoreClasses(node: GNode): boolean                      // type nominal with three or more levels
 export function hasClasses(node: GNode): boolean                     // type nominal with two or more levels
 export function signShape(graph: Graph, edge: GEdge): SignShape     // missing endpoints count as neither
 /** The node whose levels key a sign map: the child for 'child-levels', the parent for 'parent-levels', else undefined. */
@@ -1340,7 +1340,7 @@ Warnings, after the existing ones: node warnings in node order, then edge warnin
 - A sign on a `none` edge (a word or a map): `The edge from "A" to "B" has a sign, but "A" and "B" are both nominal with more than two levels, so a sign has no clear meaning.`
 - A word where `signLevelMap` gives `undefined`, that is on a `child-levels` edge or on a `parent-levels` edge whose parent has three or more levels: `The edge from "A" to "B" has one sign, but "B" is nominal with more than two levels. Give a sign per level instead.` (the name is that of the node whose levels key the map). A word on a `parent-levels` edge whose parent has exactly two levels is the shorthand above and gives no warning.
 - A map on a `single` edge: `The edge from "A" to "B" has a sign per level, but neither "A" nor "B" is nominal with more than two levels. Give one sign instead.`
-- A map key that is not a level of the nominal end: `The edge from "A" to "B" has a sign for level "X", but "B" has no such level.` (one warning per key).
+- A map key that is not a level of the end whose levels carry signs: `The edge from "A" to "B" has a sign for level "X", but "B" has no such level.` (one warning per key).
 - A `child-levels` map that covers every child level with the same sign: `The edge from "A" to "B" makes every level of "B" more likely, but their chances add up to 100%, so at least one must become less likely.` For `negative`, the warning reads `less likely` … `more likely`. There is deliberately **no** matching warning for a `parent-levels` map whose levels all share a sign: a cause's levels are not one sum, and the graph may describe a sample that is not representative.
 
 **3.3 addition (phase 49):** `Issue` gains `edgeId?: string`, set on issues about one edge. `IssueList` and `IssuesDialog` show such issues as buttons that select the edge (5.9).
@@ -3412,7 +3412,7 @@ Check after the wave: all checks, then in the browser:
 - **Goal:** `validateGraph` gives the errors and warnings of 4.16 "Validation".
 - **Depends on:** phase 49.
 - **Owns files:** see the task graph row.
-- **Contracts used:** `signShape`, `signLevelsNode`, `isNominal` and `sharesTotal` (4.16), `Issue.edgeId`.
+- **Contracts used:** `signShape`, `signLevelsNode`, `hasThreeOrMoreClasses` and `sharesTotal` (4.16), `Issue.edgeId`.
 - **Work:** add the checks in the stated order, with the exact messages, `nodeId` on node issues and `edgeId` on edge issues.
 - **Tests:** the `validate.test.ts` additions (section 9).
 - **Done when:** all checks pass.
@@ -3679,7 +3679,7 @@ Phases: 63. Parallel: single phase. Check after the wave: all checks. In the app
 - **Owns files:** see the task graph row.
 - **Contracts used:** `GNode`/`GEdge` and `updateEdge` (3.2), `Issue` (3.3), the sign helpers (4.16 "Helpers"), the warnings of 4.4 and 4.16, the tooltip rules (5.3, 5.7.8).
 - **Work:**
-  - **`simulation.ts`:** add `hasClasses`; `signShape` uses it for the parent and keeps `isNominal` for the child and for `none`, with the child's precedence unchanged; add `signLevelMap` and `signFits` (4.16 "Helpers"). `isNominal`, `signLevelsNode`, `signBadge`, `equalShares`, `sharesTotal`, `setLevels` and `hasSimulationDetails` keep their behaviour.
+  - **`simulation.ts`:** add `hasClasses`; `signShape` uses it for the parent and keeps `hasThreeOrMoreClasses` for the child and for `none`, with the child's precedence unchanged; add `signLevelMap` and `signFits` (4.16 "Helpers"). `hasThreeOrMoreClasses`, `signLevelsNode`, `signBadge`, `equalShares`, `sharesTotal`, `setLevels` and `hasSimulationDetails` keep their behaviour.
   - **`validate.ts`:** in `signWarnings`, drop the reference-level warning, and warn about a word on a level shape only when `signLevelMap` is `undefined`. The `none`, map-on-`single`, unknown-key and `child-levels` all-same warnings stay as they are, and the first level is now a valid key.
   - **`copy.ts`:** the new `FIELD_TIPS.sign` (5.9 "Copy").
   - **`simulation.dag.yaml`:** sign all three wound classes, as the 4.16 example now does. `yaml.ts` needs no change: `writeSign` already orders keys by `signLevelsNode`'s levels.
@@ -4083,7 +4083,7 @@ Import and export (phases 31–40):
   - every lesson can be started from the dialog and closed again, leaving the user's graph unchanged.
 
 - `src/model/simulation.test.ts` (phase 49):
-  - `isNominal` and `signShape` for every combination of nominal (2 and 3 levels), ordinal (3 levels), quantitative and untyped ends, and a missing endpoint;
+  - `hasThreeOrMoreClasses` and `signShape` for every combination of nominal (2 and 3 levels), ordinal (3 levels), quantitative and untyped ends, and a missing endpoint;
   - `signLevelsNode` per shape;
   - `signBadge` for a word, a uniform map, a mixed map, an empty map and `undefined`;
   - `equalShares(1..4)` (sums to 1 exactly after rounding) and `sharesTotal`;

@@ -3,7 +3,7 @@ import type { EdgeSign, Sign } from './schema'
 
 export type SignShape = 'single' | 'child-levels' | 'parent-levels' | 'none'
 
-export function isNominal(node: GNode): boolean {
+export function hasThreeOrMoreClasses(node: GNode): boolean {
   return node.type === 'nominal' && (node.levels?.length ?? 0) >= 3
 }
 
@@ -23,10 +23,10 @@ function endpoints(
 
 export function signShape(graph: Graph, edge: GEdge): SignShape {
   const { parent, child } = endpoints(graph, edge)
-  const parentNominal = parent !== undefined && isNominal(parent)
-  const childNominal = child !== undefined && isNominal(child)
-  if (parentNominal && childNominal) return 'none'
-  if (childNominal) return 'child-levels'
+  const parentMany = parent !== undefined && hasThreeOrMoreClasses(parent)
+  const childMany = child !== undefined && hasThreeOrMoreClasses(child)
+  if (parentMany && childMany) return 'none'
+  if (childMany) return 'child-levels'
   if (parent !== undefined && hasClasses(parent)) return 'parent-levels'
   return 'single'
 }

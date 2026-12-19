@@ -1232,7 +1232,7 @@
         "exposures": [
           "Gr__e__"
         ],
-        "gc_attributes": 7,
+        "gc_attributes": 8,
         "keeps_details": true,
         "latents": [],
         "outcomes": [
@@ -4186,7 +4186,7 @@
         "exposures": [
           "Maternal_smoking"
         ],
-        "gc_attributes": 9,
+        "gc_attributes": 10,
         "keeps_details": true,
         "latents": [
           "Genetic_factors"
